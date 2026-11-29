@@ -8,7 +8,14 @@ class WatchesController < ApplicationController
     @watchable = watchable_class.find(params[:watchable_id])
     @watch = current_user.watches.build(watchable: @watchable)
 
-    head :unprocessable_entity unless @watch.save
+    if @watch.save
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_back(fallback_location: root_path) }
+      end
+    else
+      head :unprocessable_entity
+    end
   end
 
   def destroy
