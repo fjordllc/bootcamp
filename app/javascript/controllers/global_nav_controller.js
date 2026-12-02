@@ -4,7 +4,12 @@ export default class extends Controller {
   static targets = ['toggle']
 
   connect() {
-    this.collapsed = sessionStorage.getItem('global-nav-collapsed') === 'true'
+    this.collapsed = false
+    try {
+      this.collapsed = sessionStorage.getItem('global-nav-collapsed') === 'true'
+    } catch {
+      // Storage may be unavailable; start with the navigation expanded.
+    }
     this.element.querySelectorAll('.global-nav-links__link').forEach((link) => {
       const label = link.querySelector('.global-nav-links__link-label')
       if (!link.title && label) link.title = label.textContent.trim()
@@ -14,7 +19,11 @@ export default class extends Controller {
 
   toggle() {
     this.collapsed = !this.collapsed
-    sessionStorage.setItem('global-nav-collapsed', String(this.collapsed))
+    try {
+      sessionStorage.setItem('global-nav-collapsed', String(this.collapsed))
+    } catch {
+      // Persistence is optional; keep the navigation usable in memory.
+    }
     this.render()
   }
 
