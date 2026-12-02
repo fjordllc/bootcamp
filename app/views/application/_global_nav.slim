@@ -86,17 +86,23 @@ nav.global-nav aria-label="メインナビゲーション"
       h2.global-nav-links__heading コミュニティ
       ul.global-nav-links__items
         li.global-nav-links__item
-          = link_to users_path, class: "global-nav-links__link #{current_link(/^users-(index|show)/)}" do
+          = link_to 'https://classroom.fjord.jp/', class: 'global-nav-links__link', target: '_blank', rel: 'noopener', title: 'クラスルーム（別タブで開きます）' do
             .global-nav-links__link-icon
-              i.fa-solid.fa-users
+              i.fa-solid.fa-door-open
             .global-nav-links__link-label
-              | ユーザー
+              | クラスルーム ↗
         li.global-nav-links__item
           = link_to events_path, class: "global-nav-links__link #{current_link(/^events|^regular_events/)}" do
             .global-nav-links__link-icon
               i.fa-solid.fa-beer
             .global-nav-links__link-label
               | イベント
+        li.global-nav-links__item
+          = link_to users_path, class: "global-nav-links__link #{current_link(/^users-(index|show)/)}" do
+            .global-nav-links__link-icon
+              i.fa-solid.fa-users
+            .global-nav-links__link-label
+              | ユーザー
         li.global-nav-links__item
           = link_to portfolios_path, class: "global-nav-links__link #{current_link(/^works/)}" do
             .global-nav-links__link-icon
