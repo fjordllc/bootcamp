@@ -83,7 +83,8 @@
 }
 
 .header-links__link.is-account {
-  width: 6.5rem;
+  width: auto;
+  max-width: 6.5rem;
   padding-inline: 0.75rem;
 }
 
