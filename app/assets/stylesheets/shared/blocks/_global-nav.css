@@ -168,3 +168,8 @@ input:checked + .global-nav .global-nav__background.a-overlay {
     margin-left: 0;
   }
 }
+
+.global-nav__inner {
+  --scrollbar-thumb: color-mix(in srgb, var(--main), var(--reversal-text) 40%);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--main), var(--reversal-text) 65%);
+}
