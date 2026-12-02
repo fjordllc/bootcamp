@@ -286,7 +286,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
          params: { product: { practice_id: practice.id, body: 'APIから提出します。', wip: false } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not update product with read scope' do
@@ -297,7 +297,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
           params: { product: { body: 'APIから更新します。' } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not delete product with read scope' do
@@ -309,7 +309,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns validation error when creating invalid product' do

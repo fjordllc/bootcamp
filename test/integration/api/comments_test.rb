@@ -106,7 +106,7 @@ class API::CommentsTest < ActionDispatch::IntegrationTest
          params: { comment: { description: 'New report comment' } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns not found when creating comment on missing report' do
@@ -249,7 +249,7 @@ class API::CommentsTest < ActionDispatch::IntegrationTest
          params: { comment: { description: 'New product comment' } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns not found when creating comment on missing product' do
@@ -444,7 +444,7 @@ class API::CommentsTest < ActionDispatch::IntegrationTest
       assert_no_private_comment_mutation(comment.commentable, comment) do
         mutate_comment(action, comment, @read_token)
         assert_response :forbidden
-        assert_equal 'invalid_scope', response.parsed_body['error']
+        assert_equal 'insufficient_scope', response.parsed_body['error']
       end
     end
   end
@@ -457,7 +457,7 @@ class API::CommentsTest < ActionDispatch::IntegrationTest
            headers: { Authorization: "Bearer #{@read_token.token}" },
            params: { comment: { description: 'Read-only private comment' } }
       assert_response :forbidden
-      assert_equal 'invalid_scope', response.parsed_body['error']
+      assert_equal 'insufficient_scope', response.parsed_body['error']
     end
   end
 
