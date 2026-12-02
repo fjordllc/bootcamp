@@ -50,8 +50,7 @@
                           .a-meta__icon
                             i.fa-brands.fa-discord
                             | #{user.discord_profile.account_name}
-              .card-list-item__row
-                = render 'users/sns', user: user
+        = render 'users/sns', user: user
         - if user.student_or_trainee?
           .card-counts.is-users(class='!mt-3')
             = render 'users/activity_counts', user: user
