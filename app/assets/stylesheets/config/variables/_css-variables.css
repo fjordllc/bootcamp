@@ -76,8 +76,8 @@
   --input-focus-shadow: rgb(87 82 232 / 40%) 0 0 1px 2px;
   --header-height__md-up: 3.125rem;
   --header-height__sm-down: 2.75rem;
-  --global-nav-width: 5.75rem;
-  --global-nav-width-sm: 13rem;
+  --global-nav-width: 14rem;
+  --global-nav-width-sm: 17rem;
   --thread-header-author: 4.75rem;
   --side-nav-width: 17rem;
 }

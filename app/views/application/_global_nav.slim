@@ -1,12 +1,13 @@
 nav.global-nav aria-label="メインナビゲーション"
   .global-nav__inner
     .global-nav-links
+      h2.global-nav-links__heading 共通
       ul.global-nav-links__items
         li.global-nav-links__item
           = link_to root_path, class: "global-nav-links__link #{current_link(/^home/)}" do
             .global-nav-links__link-icon
               i.fa-solid.fa-home
-            .global-nav-links__link-label.is-sm
+            .global-nav-links__link-label
               | ダッシュボード
         li.global-nav-links__item
           = link_to announcements_path, class: "global-nav-links__link #{current_link(/^announcements/)}" do
@@ -14,6 +15,17 @@ nav.global-nav aria-label="メインナビゲーション"
               i.fa-solid.fa-bullhorn
             .global-nav-links__link-label
               | お知らせ
+        li.global-nav-links__item
+          = link_to action_uncompleted_index_path(current_user.talk), class: "global-nav-links__link #{current_link(/talk/)}" do
+            .global-nav-links__link-icon
+              i.fa-solid.fa-comment-dots
+            - if admin_login? && Talk.action_uncompleted.count.positive?
+              .global-nav__item-count.a-notification-count.is-only-mentor
+                = Talk.action_uncompleted.count
+            .global-nav-links__link-label 相談
+    .global-nav-links
+      h2.global-nav-links__heading 学習
+      ul.global-nav-links__items
         li.global-nav-links__item
           - anchor = "category-#{@current_user_practice.category_active_or_unstarted_practice.id}" if @current_user_practice.category_active_or_unstarted_practice.present?
           = link_to course_practices_path(current_user.course, anchor:), class: "global-nav-links__link #{current_link(/^(courses-practices|practices)-/)}" do
@@ -30,11 +42,7 @@ nav.global-nav aria-label="メインナビゲーション"
               .global-nav__item-count.a-notification-count.is-only-mentor
                 = Cache.unchecked_report_count
             .global-nav-links__link-label
-              | 日報
-              br.is-hidden-sm-down
-              span.is-hidden-md-up
-                | ・
-              | ブログ
+              | 日報・ブログ
         - if staff_login?
           li.global-nav-links__item
             - products_link = admin_or_mentor_login? ? products_unassigned_index_path : products_path
@@ -61,11 +69,7 @@ nav.global-nav aria-label="メインナビゲーション"
             // TODO ペアワークを本番リリースしたらこの分岐は削除
             - if pair_work_available?
               .global-nav-links__link-label
-                | Q&A
-                br.is-hidden-sm-down
-                span.is-hidden-md-up
-                  | ・
-                | ペアワーク
+                | Q&A・ペアワーク
             - else
               .global-nav-links__link-label
                 | Q&A
@@ -78,12 +82,9 @@ nav.global-nav aria-label="メインナビゲーション"
                 | Docs・動画
               - else
                 | Docs
-        li.global-nav-links__item
-          = link_to portfolios_path, class: "global-nav-links__link #{current_link(/^works/)}" do
-            .global-nav-links__link-icon
-              i.fa-solid.fa-rocket
-            .global-nav-links__link-label
-              | ポートフォリオ
+    .global-nav-links
+      h2.global-nav-links__heading コミュニティ
+      ul.global-nav-links__items
         li.global-nav-links__item
           = link_to users_path, class: "global-nav-links__link #{current_link(/^users-(index|show)/)}" do
             .global-nav-links__link-icon
@@ -97,16 +98,43 @@ nav.global-nav aria-label="メインナビゲーション"
             .global-nav-links__link-label
               | イベント
         li.global-nav-links__item
-          = link_to action_uncompleted_index_path(current_user.talk), class: "global-nav-links__link #{current_link(/talk/)}" do
+          = link_to portfolios_path, class: "global-nav-links__link #{current_link(/^works/)}" do
             .global-nav-links__link-icon
-              i.fa-solid.fa-comment-dots
-            - if admin_login? && Talk.action_uncompleted.count.positive?
-              .global-nav__item-count.a-notification-count.is-only-mentor
-                = Talk.action_uncompleted.count
-            .global-nav-links__link-label 相談
+              i.fa-solid.fa-rocket
+            .global-nav-links__link-label
+              | ポートフォリオ
         - if Switchlet.enabled?(:micro_report) && (admin_or_mentor_login? || (Rails.env.in? %w[development test]))
           li.global-nav-links__item
             = link_to "#{user_micro_reports_path(current_user, page: current_user.latest_micro_report_page)}#latest-micro-report", class: "global-nav-links__link #{current_link(/micro_reports/)}" do
               .global-nav-links__link-icon
                 i.fa-solid.fa-clock
               .global-nav-links__link-label 分報
+    .global-nav-links
+      h2.global-nav-links__heading サポート
+      ul.global-nav-links__items
+        li.global-nav-links__item
+          = link_to page_path('help'), class: "global-nav-links__link #{@page&.slug == 'help' ? 'is-active' : ''}" do
+            .global-nav-links__link-icon
+              i.fa-solid.fa-circle-info
+            .global-nav-links__link-label ヘルプ
+        - if current_user.admin? || current_user.adviser?
+          li.global-nav-links__item
+            = link_to page_path('help-adviser'), class: "global-nav-links__link #{@page&.slug == 'help-adviser' ? 'is-active' : ''}" do
+              .global-nav-links__link-icon
+                i.fa-solid.fa-circle-info
+              .global-nav-links__link-label アドバイザー用ヘルプ
+    - if admin_or_mentor_login?
+      .global-nav-links
+        h2.global-nav-links__heading 運営
+        ul.global-nav-links__items
+          li.global-nav-links__item
+            = link_to mentor_root_path, class: "global-nav-links__link #{current_link(/^mentor-|^articles/)}" do
+              .global-nav-links__link-icon
+                i.fa-solid.fa-chalkboard-user
+              .global-nav-links__link-label メンターページ
+          - if current_user.admin?
+            li.global-nav-links__item
+              = link_to admin_root_path, class: "global-nav-links__link #{current_link(/^admin-|^oauth/)}" do
+                .global-nav-links__link-icon
+                  i.fa-solid.fa-gear
+                .global-nav-links__link-label 管理ページ
