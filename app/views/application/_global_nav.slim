@@ -48,7 +48,7 @@ nav.global-nav aria-label="メインナビゲーション"
             - products_link = admin_or_mentor_login? ? products_unassigned_index_path : products_path
             = link_to products_link, class: "global-nav-links__link #{current_link(/^products/)}" do
               .global-nav-links__link-icon
-                i.fa-solid.fa-hand-paper
+                i.fa-solid.fa-file-lines
               - if admin_or_mentor_login? && Cache.unassigned_product_count.positive?
                 .global-nav__item-count.a-notification-count.is-only-mentor
                   = Cache.unassigned_product_count
@@ -106,7 +106,7 @@ nav.global-nav aria-label="メインナビゲーション"
         li.global-nav-links__item
           = link_to portfolios_path, class: "global-nav-links__link #{current_link(/^works/)}" do
             .global-nav-links__link-icon
-              i.fa-solid.fa-rocket
+              i.fa-solid.fa-briefcase
             .global-nav-links__link-label
               | ポートフォリオ
         - if Switchlet.enabled?(:micro_report) && (admin_or_mentor_login? || (Rails.env.in? %w[development test]))
@@ -144,3 +144,13 @@ nav.global-nav aria-label="メインナビゲーション"
                 .global-nav-links__link-icon
                   i.fa-solid.fa-gear
                 .global-nav-links__link-label 管理ページ
+  - if local_assigns[:collapsible]
+    button.global-nav__toggle.is-hidden-sm-down[
+      type="button"
+      data-action="global-nav#toggle"
+      data-global-nav-target="toggle"
+      aria-label="左ナビを閉じる"
+      aria-expanded="true"
+      title="左ナビを閉じる"
+    ]
+      i.fa-solid.fa-angles-left aria-hidden="true"
