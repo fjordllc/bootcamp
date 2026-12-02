@@ -118,13 +118,15 @@ input:checked + .global-nav .global-nav__background.a-overlay {
   width: 1.25rem;
   height: 2rem;
   border-radius: 0 0.25rem 0.25rem 0;
-  color: var(--reversal-text);
-  background-color: var(--main);
+  font-size: .625rem;
+  color: var(--muted-text);
+  background-color: var(--background);
   cursor: pointer;
 }
 
 .global-nav__toggle:hover {
-  background-color: var(--main-shade);
+  color: var(--main);
+  background-color: var(--border-tint);
 }
 
 .global-nav__toggle:focus-visible {
