@@ -119,14 +119,13 @@ input:checked + .global-nav .global-nav__background.a-overlay {
   height: 2rem;
   border-radius: 0 0.25rem 0.25rem 0;
   font-size: .625rem;
-  color: var(--muted-text);
-  background-color: var(--background);
+  color: var(--reversal-text);
+  background-color: var(--main);
   cursor: pointer;
 }
 
 .global-nav__toggle:hover {
-  color: var(--main);
-  background-color: var(--border-tint);
+  background-color: var(--main-shade);
 }
 
 .global-nav__toggle:focus-visible {
