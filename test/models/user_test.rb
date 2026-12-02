@@ -132,6 +132,36 @@ class UserTest < ActiveSupport::TestCase
     assert_equal custom_blob, user.reload.avatar.blob
   end
 
+  test '#avatar_url reuses the custom avatar blob created by a concurrent request' do
+    user = users(:komagata)
+    reset_avatar(user)
+    custom_key = "avatars/#{user.login_name}.webp"
+    competing_blob = nil
+    original_find_by = ActiveStorage::Blob.method(:find_by)
+    create_competing_blob = lambda do |*args|
+      key = args.first.is_a?(Hash) ? args.first[:key] : nil
+      if key == custom_key && competing_blob.nil?
+        competing_blob = ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new('concurrent avatar'),
+          filename: "#{user.login_name}.webp",
+          content_type: 'image/webp',
+          key: custom_key,
+          identify: false
+        )
+        nil
+      else
+        original_find_by.call(*args)
+      end
+    end
+
+    ActiveStorage::Blob.stub(:find_by, create_competing_blob) do
+      assert_nothing_raised { user.avatar_url }
+    end
+
+    assert_equal 1, ActiveStorage::Blob.where(key: custom_key).count
+    assert_equal competing_blob, user.reload.avatar.blob
+  end
+
   test '#avatar_url returns the default image when the original avatar is missing' do
     user = users(:komagata)
     user.login_name = 'new-login-name'

@@ -1002,7 +1002,15 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
       variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
       io = StringIO.new(variant_avatar.download)
 
-      custom_blob = ActiveStorage::Blob.create_and_upload!(
+      custom_blob = create_custom_avatar_blob(io, custom_key)
+    end
+
+    attach_avatar_blob(custom_blob)
+  end
+
+  def create_custom_avatar_blob(io, custom_key)
+    ActiveStorage::Blob.transaction(requires_new: true) do
+      ActiveStorage::Blob.create_and_upload!(
         io:,
         filename: "#{login_name}.#{AVATAR_FORMAT}",
         content_type: "image/#{AVATAR_FORMAT}",
@@ -1010,7 +1018,16 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
         identify: false
       )
     end
-    avatar.attach(custom_blob)
+  rescue ActiveRecord::RecordNotUnique
+    ActiveStorage::Blob.find_by!(key: custom_key)
+  end
+
+  def attach_avatar_blob(custom_blob)
+    User.transaction(requires_new: true) do
+      avatar.attach(custom_blob)
+    end
+  rescue ActiveRecord::RecordNotUnique
+    reload
   end
 
   def log_avatar_error(context, error)
