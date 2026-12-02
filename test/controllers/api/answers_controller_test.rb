@@ -33,6 +33,6 @@ class API::AnswersControllerTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 end
