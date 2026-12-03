@@ -1011,7 +1011,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   # 旧方式で変換済みのblobはキーが avatars/ で始まる。ログイン名の変更後もそのまま使う。
   def custom_avatar?(blob)
-    blob.metadata[CUSTOM_AVATAR_METADATA_KEY] == true || blob.key.start_with?('avatars/')
+    blob.metadata[CUSTOM_AVATAR_METADATA_KEY] || blob.key.start_with?('avatars/')
   end
 
   def log_avatar_error(context, error)
