@@ -768,6 +768,8 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   end
 
   def follow(other_user, watch:)
+    return if other_user == self
+
     active_relationships.create(followed: other_user, watch:)
   end
 
@@ -994,7 +996,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   # 変換後のアバターは固定キーを使わず、ActiveStorage標準のランダムなキーで保存する。
   # 固定キーを別のblobと共有すると、古いblobの削除で新しいファイルが消えることがあるため。
   # create_and_upload!はアップロード後にレコードを作るので、レコードがあればファイルも存在する。
-  # 詳細は docs/adr/0003-avatar-blob-keys.md を参照。
+  # 詳細は docs/adr/0006-avatar-blob-keys.md を参照。
   def attach_custom_avatar
     variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
     custom_blob = ActiveStorage::Blob.create_and_upload!(

@@ -9,6 +9,11 @@ class UserSessionsController < ApplicationController
 
   def new
     @user = User.new
+
+    respond_to do |format|
+      format.html
+      format.any { head :not_acceptable }
+    end
   end
 
   def create
