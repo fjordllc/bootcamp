@@ -37,11 +37,17 @@ tables = %i[
   notifications
   participations
   practices
+  practice_quizzes
+  practice_quiz_questions
+  practice_quiz_choices
+  practice_quiz_attempts
+  practice_quiz_answers
   categories_practices
   pages
   books
   practices_books
   products
+  product_ai_reviews
   questions
   submission_answers
   reactions
@@ -79,4 +85,5 @@ tables = %i[
 ]
 
 ActiveRecord::FixtureSet.create_fixtures 'db/fixtures', tables
+
 Bootcamp::Setup.attachment if Rails.env.development? || ENV['DB_NAME'] == 'bootcamp_staging'

@@ -2,20 +2,12 @@
 
 class HomeController < ApplicationController
   skip_before_action :require_active_user_login, raise: false
+  before_action :deny_inactive_user_login, if: :inactive_login?, only: %i[index]
 
   def index
-    if current_user
-      display_dashboard
-      display_events_on_dashboard
-      display_pair_works_on_dashboard
-      display_welcome_message_for_adviser
-      set_required_fields
-      display_products_for_mentor
-      render action: :index
-    else
-      @mentors = User.visible_sorted_mentors
-      @featured_articles = Article.featured
-      render template: 'welcome/index', layout: 'lp'
+    respond_to do |format|
+      format.html { current_user ? render_dashboard : render_welcome }
+      format.any { head :not_acceptable }
     end
   end
 
@@ -23,8 +15,27 @@ class HomeController < ApplicationController
 
   private
 
+  def render_dashboard
+    display_dashboard
+    display_events_on_dashboard
+    display_pair_works_on_dashboard
+    display_welcome_message_for_adviser
+    set_required_fields
+    display_products_for_mentor if current_user.mentor? && !current_user.adviser?
+    render action: :index
+  end
+
+  def render_welcome
+    @mentors = User.visible_sorted_mentors
+    @featured_articles = Article.featured
+    render template: 'welcome/index', layout: 'lp'
+  end
+
   def set_required_fields
     @required_fields = RequiredField.new(
+      description: current_user.description,
+      job: current_user.job,
+      os: current_user.os,
       avatar_attached: current_user.avatar.attached?,
       tag_list_count: current_user.tag_list.size,
       after_graduation_hope: current_user.after_graduation_hope,
@@ -42,7 +53,8 @@ class HomeController < ApplicationController
     @bookmark_count = current_user.bookmarks.count
     @completed_learnings = current_user.learnings.where(status: 3).includes(:practice).order(updated_at: :desc)
     @inactive_students = User.with_attached_avatar.inactive_students_and_trainees.order(last_activity_at: :desc)
-    @job_seeking_users = User.with_attached_avatar.job_seeking.includes(:reports, :products, :works, :course, :company)
+    @job_seeking_users = User.with_attached_avatar.job_seeking.includes(:course, :company)
+    @job_seeking_counts = JobSeekingUserCounts.new(@job_seeking_users.map(&:id)) if current_user.adviser_or_mentor?
     @colleague_trainees = current_user.colleague_trainees.with_attached_avatar.includes(:reports, :products, :comments)
     @colleague_trainees_recent_reports = ColleagueTraineesRecentReportsQuery.new(current_user:).call.limit(10)
     @recent_reports = Report.with_avatar.where(wip: false).order(reported_on: :desc, created_at: :desc).limit(10)

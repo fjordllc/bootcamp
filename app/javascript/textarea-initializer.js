@@ -1,10 +1,12 @@
 import Tribute from 'tributejs'
+import guardTributeMenuClicks from 'tribute-menu-events'
 import TextareaAutocomplteEmoji from 'textarea-autocomplte-emoji'
 import TextareaAutocomplteMention from 'textarea-autocomplte-mention'
 import TextareaMarkdownModule from 'textarea-markdown'
 import { full as MarkdownItEmoji } from 'markdown-it-emoji'
 import MarkdownItTaskLists from 'markdown-it-task-lists'
 import MarkdownItMention from 'markdown-it-mention'
+import MarkdownItWikiLink from 'markdown-it-wiki-link'
 import MarkdownItUserIcon from 'markdown-it-user-icon'
 import MarkdownOption from 'markdown-it-option'
 import autosize from 'autosize'
@@ -61,6 +63,7 @@ export default class {
       const tribute = new Tribute({
         collection
       })
+      guardTributeMenuClicks(tribute)
 
       textareas.forEach((textarea) => {
         if (!textarea.dataset.tribute) {
@@ -95,6 +98,7 @@ export default class {
         plugins: [
           MarkdownItEmoji,
           MarkdownItMention,
+          MarkdownItWikiLink,
           MarkdownItUserIcon,
           MarkdownItTaskLists,
           MarkDownItContainerMessage,
@@ -121,6 +125,7 @@ export default class {
     textareas.forEach((textarea) => {
       const cloneTextarea = textarea.cloneNode(true)
       delete cloneTextarea.dataset.textareaMarkdownInitialized
+      delete cloneTextarea.dataset.tribute
       textarea.parentNode.replaceChild(cloneTextarea, textarea)
     })
   }

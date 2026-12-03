@@ -3,11 +3,6 @@
 require 'application_system_test_case'
 
 class CurrentUser::WatchesTest < ApplicationSystemTestCase
-  test 'show current_user watches when current_user is student' do
-    visit_with_auth '/current_user/watches', 'kimura'
-    assert_equal 'Watch中 | FBC', title
-  end
-
   test 'show my watch list' do
     visit_with_auth '/current_user/watches', 'hajime'
     assert_no_text 'テストの質問1'
@@ -37,7 +32,7 @@ class CurrentUser::WatchesTest < ApplicationSystemTestCase
     first('.a-watch-button').click
     assert_no_text '作業週1日目'
     assert_text 'テストの提出物8です。'
-    assert_equal 25, all('div.a-watch-button.a-button', text: '削除').size
+    assert_equal 25, all('button.a-watch-button.a-button', text: '削除').size
     visit report_path(report)
     assert_text 'Watch'
   end

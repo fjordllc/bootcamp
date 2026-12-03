@@ -3,207 +3,137 @@
 require 'test_helper'
 
 class API::BookmarksTest < ActionDispatch::IntegrationTest
-  test 'GET /api/bookmarks.json' do
-    get api_bookmarks_path(format: :json)
+  test 'unauthenticated request cannot delete a bookmark' do
+    bookmark = bookmarks(:bookmark_report)
+
+    assert_no_difference('Bookmark.count') do
+      delete api_bookmark_path(bookmark, format: :json)
+    end
+
     assert_response :unauthorized
-
-    token = create_token('komagata', 'testtest')
-    get api_bookmarks_path(format: :json),
-        headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :ok
+    assert Bookmark.exists?(bookmark.id)
   end
 
-  test 'POST /api/bookmarks.json' do
-    report = reports(:report1)
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'machida',
-           bookmarkable: report.id,
-           bookmarkable_type: 'Report'
-         }
-    assert_response :unauthorized
+  %i[jwt session].each do |authentication|
+    test "#{authentication} owner can delete own bookmark" do
+      bookmark = bookmarks(:bookmark_report)
+      headers = authenticate_user(:kimura, authentication)
 
-    token = create_token('machida', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'machida',
-           bookmarkable_id: report.id,
-           bookmarkable_type: 'Report'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
+      assert_difference('Bookmark.count', -1) do
+        delete api_bookmark_path(bookmark, format: :json), headers:
+      end
+
+      assert_response :no_content
+      assert_not Bookmark.exists?(bookmark.id)
+    end
+
+    %i[hajime komagata].each do |user|
+      test "#{authentication} #{user} cannot delete another user's bookmark" do
+        bookmark = bookmarks(:bookmark_report)
+        headers = authenticate_user(user, authentication)
+
+        assert_no_difference('Bookmark.count') do
+          delete api_bookmark_path(bookmark, format: :json), headers:
+        end
+
+        assert_response :not_found
+        assert Bookmark.exists?(bookmark.id)
+      end
+    end
+
+    test "#{authentication} deletion of a missing bookmark returns not found" do
+      headers = authenticate_user(:kimura, authentication)
+
+      assert_no_difference('Bookmark.count') do
+        delete api_bookmark_path(Bookmark.maximum(:id) + 1, format: :json), headers:
+      end
+
+      assert_response :not_found
+    end
   end
 
-  test 'DELETE /api/bookmarks/1234.json' do
-    bookmark = bookmarks(:bookmark1)
-    delete api_bookmark_path(bookmark.id, format: :json)
-    assert_response :unauthorized
+  test 'OAuth read scope cannot delete own bookmark' do
+    bookmark = bookmarks(:bookmark_report)
+    headers = oauth_headers(:kimura, 'read')
 
-    token = create_token('komagata', 'testtest')
-    delete api_bookmark_path(bookmark.id, format: :json),
-           headers: { 'Authorization' => "Bearer #{token}" }
+    assert_no_difference('Bookmark.count') do
+      delete api_bookmark_path(bookmark, format: :json), headers:
+    end
+
+    assert_response :forbidden
+    assert_equal 'insufficient_scope', response.parsed_body['error']
+    assert Bookmark.exists?(bookmark.id)
+  end
+
+  test 'OAuth read scope is checked before missing bookmark lookup' do
+    headers = oauth_headers(:kimura, 'read')
+
+    assert_no_difference('Bookmark.count') do
+      delete api_bookmark_path(Bookmark.maximum(:id) + 1, format: :json), headers:
+    end
+
+    assert_response :forbidden
+    assert_equal 'insufficient_scope', response.parsed_body['error']
+  end
+
+  test 'OAuth write scope owner can delete own bookmark' do
+    bookmark = bookmarks(:bookmark_report)
+    headers = oauth_headers(:kimura, 'read write')
+
+    assert_difference('Bookmark.count', -1) do
+      delete api_bookmark_path(bookmark, format: :json), headers:
+    end
+
     assert_response :no_content
+    assert_not Bookmark.exists?(bookmark.id)
   end
 
-  test 'POST question' do
-    question = questions(:question2)
-    token = create_token('kimura', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'kimura',
-           bookmarkable_id: question.id,
-           bookmarkable_type: 'Question'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
+  %i[hajime komagata].each do |user|
+    test "OAuth write scope #{user} cannot delete another user's bookmark" do
+      bookmark = bookmarks(:bookmark_report)
+      headers = oauth_headers(user, 'read write')
+
+      assert_no_difference('Bookmark.count') do
+        delete api_bookmark_path(bookmark, format: :json), headers:
+      end
+
+      assert_response :not_found
+      assert Bookmark.exists?(bookmark.id)
+    end
   end
 
-  test 'POST product' do
-    product = products(:product2)
-    token = create_token('kimura', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'kimura',
-           bookmarkable_id: product.id,
-           bookmarkable_type: 'Product'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
+  test 'OAuth write scope deletion of a missing bookmark returns not found' do
+    headers = oauth_headers(:kimura, 'read write')
+
+    assert_no_difference('Bookmark.count') do
+      delete api_bookmark_path(Bookmark.maximum(:id) + 1, format: :json), headers:
+    end
+
+    assert_response :not_found
   end
 
-  test 'POST page' do
-    page = pages(:page2)
-    token = create_token('kimura', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'kimura',
-           bookmarkable_id: page.id,
-           bookmarkable_type: 'Page'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
+  private
+
+  def authenticate_user(user, authentication)
+    if authentication == :session
+      sign_in(user)
+      {}
+    else
+      token = create_token(users(user).login_name, 'testtest')
+      { Authorization: "Bearer #{token}" }
+    end
   end
 
-  test 'POST talk' do
-    talk = talks(:talk2)
-    token = create_token('komagata', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: 'komagata',
-           bookmarkable_id: talk.id,
-           bookmarkable_type: 'Talk'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-  end
-
-  test 'duplicate POST page' do
-    page = pages(:page1)
-    token = create_token('komagata', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: page.user_id,
-           bookmarkable_id: page.id,
-           bookmarkable_type: 'Page'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: page.user_id,
-           bookmarkable_id: page.id,
-           bookmarkable_type: 'Page'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :no_content
-  end
-
-  test 'duplicate POST product' do
-    product = products(:product1)
-    token = create_token('mentormentaro', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: product.user_id,
-           bookmarkable_id: product.id,
-           bookmarkable_type: 'Product'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: product.user_id,
-           bookmarkable_id: product.id,
-           bookmarkable_type: 'Product'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :no_content
-  end
-
-  test 'duplicate POST question' do
-    question = questions(:question1)
-    token = create_token('machida', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: question.user_id,
-           bookmarkable_id: question.id,
-           bookmarkable_type: 'Question'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: question.user_id,
-           bookmarkable_id: question.id,
-           bookmarkable_type: 'Question'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :no_content
-  end
-
-  test 'duplicate POST report' do
-    report = reports(:report4)
-    token = create_token('machida', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: report.user_id,
-           bookmarkable_id: report.id,
-           bookmarkable_type: 'Report'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: report.user_id,
-           bookmarkable_id: report.id,
-           bookmarkable_type: 'Report'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :no_content
-  end
-
-  test 'duplicate POST talk' do
-    talk = talks(:talk1)
-    token = create_token('machida', 'testtest')
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: talk.user_id,
-           bookmarkable_id: talk.id,
-           bookmarkable_type: 'Talk'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :created
-
-    post api_bookmarks_path(format: :json),
-         params: {
-           user: talk.user_id,
-           bookmarkable_id: talk.id,
-           bookmarkable_type: 'Talk'
-         },
-         headers: { 'Authorization' => "Bearer #{token}" }
-    assert_response :no_content
+  def oauth_headers(user, scopes)
+    application = Doorkeeper::Application.create!(
+      name: 'Bookmark API Test',
+      redirect_uri: 'urn:ietf:wg:oauth:2.0:oob'
+    )
+    token = Doorkeeper::AccessToken.create!(
+      application:,
+      resource_owner_id: users(user).id,
+      scopes:
+    )
+    { Authorization: "Bearer #{token.token}" }
   end
 end

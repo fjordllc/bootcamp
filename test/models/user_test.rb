@@ -23,6 +23,27 @@ class UserTest < ActiveSupport::TestCase
     assert_not users(:kensyu).training_completed?
   end
 
+  test '#mcp_available?' do
+    assert users(:mentormentaro).mcp_available?
+    assert users(:komagata).mcp_available?
+    assert users(:kimura).mcp_available?
+    assert users(:kensyu).mcp_available?
+    assert_not users(:advijirou).mcp_available?
+    assert_not users(:sotugyou).mcp_available?
+
+    student = users(:kimura)
+    student.hibernated_at = Time.current
+    assert_not student.mcp_available?
+
+    trainee = users(:kensyu)
+    trainee.training_completed_at = Time.current
+    assert_not trainee.mcp_available?
+
+    mentor = users(:mentormentaro)
+    mentor.hibernated_at = Time.current
+    assert_not mentor.mcp_available?
+  end
+
   test '#retired?' do
     assert users(:yameo).retired?
     assert_not users(:komagata).retired?
@@ -92,6 +113,54 @@ class UserTest < ActiveSupport::TestCase
     user_with_custom_avatar = users(:komagata)
     reset_avatar(user_with_custom_avatar)
     assert_includes user_with_custom_avatar.avatar_url, "#{user_with_custom_avatar.login_name}.webp"
+  end
+
+  test '#avatar_url converts an uploaded avatar into a blob with a random key' do
+    user = users(:komagata)
+    reset_avatar(user)
+
+    user.avatar_url
+
+    blob = user.reload.avatar.blob
+    assert blob.metadata['custom_avatar']
+    assert_not blob.key.start_with?('avatars/')
+    assert blob.service.exist?(blob.key)
+  end
+
+  test '#avatar_url does not convert a converted avatar again after the login name changes' do
+    user = users(:komagata)
+    reset_avatar(user)
+    user.avatar_url
+    converted_blob = user.reload.avatar.blob
+
+    user.update!(login_name: 'new-login-name')
+    user.avatar_url
+
+    assert_equal converted_blob, user.reload.avatar.blob
+  end
+
+  test '#avatar_url keeps a legacy avatar blob with a fixed key' do
+    user = users(:komagata)
+    user.avatar.attach(
+      io: StringIO.new('legacy avatar'),
+      filename: 'old-login-name.webp',
+      content_type: 'image/webp',
+      key: 'avatars/old-login-name.webp'
+    )
+    legacy_blob = user.avatar.blob
+
+    user.avatar_url
+
+    assert_equal legacy_blob, user.reload.avatar.blob
+  end
+
+  test '#avatar_url returns the default image when the original avatar is missing' do
+    user = users(:komagata)
+    user.login_name = 'new-login-name'
+
+    user.avatar.stub(:variant, ->(*) { raise ActiveStorage::FileNotFoundError }) do
+      assert_equal '/images/users/avatars/default.png', user.avatar_url
+    end
   end
 
   test '#generation' do
@@ -307,8 +376,34 @@ class UserTest < ActiveSupport::TestCase
     hatsuno = users(:hatsuno)
     kimura.follow(hatsuno, watch: true)
     assert Following.find_by(follower_id: kimura.id, followed_id: hatsuno.id, watch: true)
-    kimura.change_watching(hatsuno, false)
+    assert kimura.change_watching(hatsuno, false)
     assert Following.find_by(follower_id: kimura.id, followed_id: hatsuno.id, watch: false)
+    assert kimura.change_watching(hatsuno, true)
+    assert Following.find_by(follower_id: kimura.id, followed_id: hatsuno.id, watch: true)
+  end
+
+  test '#change_watching without following' do
+    kimura = users(:kimura)
+    hatsuno = users(:hatsuno)
+    other_following = users(:hajime).follow(hatsuno, watch: true)
+
+    assert_no_difference 'Following.count' do
+      assert_not kimura.change_watching(hatsuno, false)
+    end
+    assert_not kimura.following?(hatsuno)
+    assert other_following.reload.watch?
+  end
+
+  test '#change_watching after unfollowing' do
+    kimura = users(:kimura)
+    hatsuno = users(:hatsuno)
+    kimura.follow(hatsuno, watch: true)
+    kimura.unfollow(hatsuno)
+
+    assert_no_difference 'Following.count' do
+      assert_not kimura.change_watching(hatsuno, true)
+    end
+    assert_not kimura.following?(hatsuno)
   end
 
   test '#unfollow' do
@@ -365,17 +460,6 @@ class UserTest < ActiveSupport::TestCase
     assert Following.find_by(follower_id: kimura.id, followed_id: hatsuno.id)
     hajime.unfollow(hatsuno)
     assert Following.find_by(follower_id: kimura.id, followed_id: hatsuno.id)
-  end
-
-  test '#update_user_mentor_memo' do
-    user = users(:kimura)
-    assert_equal 'kimuraさんのメモ', user.mentor_memo
-    user.updated_at = Time.zone.local(2020, 1, 1, 0, 0, 0)
-    user.update_mentor_memo('新規メモ')
-    travel_to Time.zone.local(2020, 1, 1, 0, 0, 0) do
-      assert user.updated_at
-    end
-    assert_equal '新規メモ', user.mentor_memo
   end
 
   test '.delayed when there are users within 2 weeks from completion of last practice' do
@@ -829,5 +913,33 @@ class UserTest < ActiveSupport::TestCase
     expected_ids = (user.participate_events.ids + Event.where(user_id: user.id).ids).uniq.sort
     actual_ids = user.involved_events.ids.sort
     assert_equal expected_ids, actual_ids
+  end
+
+  test 'student can sign up without description, job and os when profile is deferred' do
+    user = User.new(login_name: 'later', email: 'later@example.com', name: 'テスト 後子', name_kana: 'テスト アトコ',
+                    password: 'testtest', nda: true, course: courses(:course1))
+    assert_not user.valid?
+    assert user.errors.key?(:description)
+
+    user.profile_deferred = user.profile_deferrable_signup?
+    assert user.valid?, user.errors.full_messages.join(', ')
+  end
+
+  test 'profile is not deferrable for trainee sign up' do
+    user = User.new(trainee: true)
+    assert_not user.profile_deferrable_signup?
+  end
+
+  test 'user who has not entered description yet can be updated' do
+    user = users(:hatsuno)
+    user.update_columns(description: nil, job: nil, os: nil) # rubocop:disable Rails/SkipsModelValidations
+    user.reload
+    assert user.update(mail_notification: false)
+  end
+
+  test 'user cannot clear description once entered' do
+    user = users(:hatsuno)
+    assert_not user.update(description: '')
+    assert user.errors.key?(:description)
   end
 end

@@ -36,6 +36,17 @@ Rollbar.configure do |config|
   # You can also specify a callable, which will be called with the exception instance.
   # config.exception_level_filters.merge!('MyCriticalException' => lambda { |e| 'critical' })
 
+  config.exception_level_filters['ActionController::InvalidAuthenticityToken'] = 'ignore'
+
+  # Rails handles invalid request MIME types; its response and diagnostic logging remain unchanged.
+  config.exception_level_filters['ActionDispatch::Http::MimeNegotiation::InvalidType'] = 'ignore'
+
+  config.exception_level_filters['ActionController::BadRequest'] = lambda do |exception|
+    invalid_path_parameter_encoding = exception.message.start_with?('Invalid path parameters:') &&
+                                      exception.cause.is_a?(Rack::QueryParser::InvalidParameterError)
+    'ignore' if invalid_path_parameter_encoding
+  end
+
   # Enable asynchronous reporting (uses girl_friday or Threading if girl_friday
   # is not installed)
   # config.use_async = true

@@ -22,6 +22,7 @@ test/visual/screenshots/**/*.diff.png
 test/visual/screenshots/**/*.latest.png
 test/visual/screenshots/**/*.committed.png
 test/visual/screenshots/**/.attempts/
+test/visual/screenshots/*.png
 
 /node_modules
 /yarn-error.log
@@ -56,4 +57,7 @@ yarn-debug.log*
 .yarn-integrity
 .claude
 .DS_Store
-.agents
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/bootcamp-ui-design/

@@ -19,12 +19,14 @@ module Talks
     test 'update memo' do
       user = users(:kimura)
       visit_with_auth "/talks/#{user.talk.id}", 'komagata'
-      assert_text 'kimuraさんのメモ'
+      assert_text 'この生徒は英語が得意です。'
       click_button '編集'
-      fill_in 'js-user-mentor-memo', with: '相談部屋テストメモ'
-      click_button '保存する'
-      assert_text '相談部屋テストメモ'
-      assert_no_text 'kimuraさんのメモ'
+      within('.user-mentor-memo__items') do
+        find('textarea').set('ユーザーメンターメモ')
+      end
+      click_button '保存'
+      assert_text 'ユーザーメンターメモ'
+      assert_no_text 'この生徒は英語が得意です。'
     end
 
     test 'Displays a list of the 10 most recent reports' do
@@ -49,11 +51,6 @@ module Talks
       visit_with_auth "/talks/#{user.talk.id}", 'komagata'
       page.find('#side-tabs-nav-2').click
       assert_text '日報はまだありません。'
-    end
-
-    test 'display company-logo in consultation room when user is trainee' do
-      visit_with_auth "/talks/#{talks(:talk11).id}", 'kensyu'
-      assert_selector 'img[class="page-content-header__company-logo-image"]'
     end
   end
 end

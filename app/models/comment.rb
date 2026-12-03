@@ -1,6 +1,20 @@
 # frozen_string_literal: true
 
 class Comment < ApplicationRecord
+  COMMENTABLE_CLASSES = {
+    'Announcement' => Announcement,
+    'CorporateTrainingInquiry' => CorporateTrainingInquiry,
+    'PairWork' => PairWork,
+    'Page' => Page,
+    'Inquiry' => Inquiry,
+    'Talk' => Talk,
+    'Movie' => Movie,
+    'RegularEvent' => RegularEvent,
+    'Event' => Event,
+    'Product' => Product,
+    'Report' => Report
+  }.freeze
+
   include Reactionable
   include Searchable
   include Mentioner
@@ -19,6 +33,10 @@ class Comment < ApplicationRecord
   mentionable_as :description, hook_name: :after_commit
 
   scope :without_private_comment, -> { where.not(commentable_type: %w[Talk Inquiry CorporateTrainingInquiry]) }
+  scope :with_user_details, -> { includes(user: [{ avatar_attachment: :blob }, { company: { logo_attachment: :blob } }]) }
+  scope :before_comment, lambda { |comment|
+    where('created_at < ? OR (created_at = ? AND id < ?)', comment.created_at, comment.created_at, comment.id)
+  }
 
   def self.ransackable_attributes(_auth_object = nil)
     %w[description commentable_type commentable_id created_at updated_at user_id]
@@ -29,6 +47,10 @@ class Comment < ApplicationRecord
   end
 
   class << self
+    def commentable_class(type)
+      COMMENTABLE_CLASSES[type] if type.is_a?(String)
+    end
+
     def commented_users
       User.with_attached_avatar
           .joins(:comments)

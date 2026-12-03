@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class RegularEventsController < ApplicationController # rubocop:disable Metrics/ClassLength
+class RegularEventsController < ApplicationController
   before_action :set_regular_event, only: %i[edit update destroy]
 
   def index
@@ -71,7 +71,7 @@ class RegularEventsController < ApplicationController # rubocop:disable Metrics/
     path = if @regular_event.publish_with_announcement?
              new_announcement_path(regular_event_id: @regular_event.id)
            else
-             Redirection.determin_url(self, @regular_event)
+             WipRedirectUrl.resolve(self, @regular_event)
            end
     redirect_to path, notice: notice_message(@regular_event)
   end

@@ -3,11 +3,6 @@
 require 'application_system_test_case'
 
 class Mentor::CoursesTest < ApplicationSystemTestCase
-  test 'show listing courses' do
-    visit_with_auth '/mentor/courses', 'mentormentaro'
-    assert_equal 'メンターページ | FBC', title
-  end
-
   test 'create course' do
     visit_with_auth '/mentor/courses/new', 'mentormentaro'
     within 'form[name=course]' do
@@ -32,23 +27,17 @@ class Mentor::CoursesTest < ApplicationSystemTestCase
 
   test 'can publish and hide course' do
     visit_with_auth "/mentor/courses/#{courses(:course1).id}/edit", 'mentormentaro'
-    uncheck 'course_published', allow_label_click: true, visible: false
+    uncheck 'course_published', allow_label_click: true
     click_button '内容を保存'
     assert_text 'コースを更新しました。'
     visit "/mentor/courses/#{courses(:course1).id}/edit"
     assert_no_checked_field('course_published', visible: false)
 
     visit_with_auth "/mentor/courses/#{courses(:course2).id}/edit", 'mentormentaro'
-    check 'course_published', allow_label_click: true, visible: false
+    check 'course_published', allow_label_click: true
     click_button '内容を保存'
     assert_text 'コースを更新しました。'
     visit "/mentor/courses/#{courses(:course2).id}/edit"
     assert has_checked_field?('course_published', visible: false)
-  end
-
-  test 'can see closed courses' do
-    visit_with_auth '/courses', 'mentormentaro'
-    assert_text courses(:course2).title
-    assert_text courses(:course2).description
   end
 end

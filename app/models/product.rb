@@ -17,7 +17,11 @@ class Product < ApplicationRecord # rubocop:todo Metrics/ClassLength
   belongs_to :practice
   belongs_to :user, touch: true
   belongs_to :checker, class_name: 'User', optional: true
+  has_one :product_ai_review, dependent: :destroy
   alias sender user
+
+  after_save :clear_ai_review, if: :ai_review_input_changed?
+  after_save :enqueue_ai_review, if: :ai_review_input_changed?
 
   after_create ProductCallbacks.new
   after_update ProductCallbacks.new
@@ -200,5 +204,31 @@ class Product < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   def search_title
     practice.title
+  end
+
+  private
+
+  def ai_review_input_changed?
+    saved_change_to_id? || saved_change_to_body? || saved_change_to_wip? || saved_change_to_practice_id?
+  end
+
+  def clear_ai_review
+    reload_product_ai_review&.update!(content: nil)
+  end
+
+  def enqueue_ai_review
+    return if @ai_review_enqueue_pending
+
+    @ai_review_enqueue_pending = true
+    self.class.current_transaction.after_rollback { @ai_review_enqueue_pending = false }
+    ActiveRecord.after_all_transactions_commit do
+      @ai_review_enqueue_pending = false
+      next if wip?
+
+      Rails.logger.warn "[ProductAiReviewJob] Enqueue failed product_id=#{id} failure=false" unless ProductAiReviewJob.perform_later(id)
+    rescue StandardError => e
+      # A queue failure must not prevent saving the submission.
+      Rails.logger.warn "[ProductAiReviewJob] Enqueue failed product_id=#{id} failure=#{e.class}"
+    end
   end
 end

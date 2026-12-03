@@ -31,6 +31,164 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test 'GET /api/products without a JSON format is not acceptable' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path, headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+  end
+
+  test 'GET /api/products.html is not acceptable' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path(format: :html), headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+  end
+
+  test 'GET /api/products accepting any format returns JSON' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path, headers: { 'Authorization' => "Bearer #{token}", 'Accept' => '*/*' }
+
+    assert_response :ok
+    assert_equal 'application/json', response.media_type
+    assert response.parsed_body.key?('products')
+  end
+
+  test 'GET /api/products without a JSON format requires login first' do
+    get api_products_path
+
+    assert_response :unauthorized
+  end
+
+  test 'GET /api/products/:id.json returns review information' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :ok
+
+    json = response.parsed_body
+
+    assert_equal product.body, json['body']
+
+    assert_equal product.practice.id, json['practice']['id']
+    assert_equal product.practice.title, json['practice']['title']
+    assert_equal product.practice.description,
+                 json['practice']['description']
+  end
+
+  test 'GET /api/products/:id.json returns check information' do
+    product = products(:product2)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :ok
+
+    json = JSON.parse(response.body)
+
+    check = checks(:product2_check_komagata)
+
+    assert_equal check.id, json['check']['id']
+    assert_equal 'komagata', json['check']['user']['login_name']
+    assert_equal check.created_at.as_json, json['check']['created_at']
+  end
+
+  test 'GET /api/products/:id.json returns comments list' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :ok
+
+    json = response.parsed_body
+
+    comments = json['comments']['list']
+
+    assert_equal 2, comments.size
+
+    [comments(:comment10), comments(:comment13)].each do |comment|
+      response_comment = comments.find { |item| item['id'] == comment.id }
+
+      assert_equal comment.description, response_comment['description']
+      assert_equal comment.user.login_name, response_comment.dig('user', 'login_name')
+      assert_equal comment.created_at.as_json, response_comment['created_at']
+      assert_equal comment.updated_at.as_json, response_comment['updated_at']
+    end
+  end
+
+  test 'GET /api/products/:id.json returns forbidden for incomplete practice by student' do
+    product = products(:product6)
+
+    token = create_token('kimura', 'testtest')
+
+    get api_product_path(product, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :forbidden
+  end
+
+  test 'GET /api/products/:id.json allows the student who submitted the product' do
+    product = products(:product5)
+
+    token = create_token('kimura', 'testtest')
+
+    get api_product_path(product, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :success
+  end
+
+  test 'GET /api/products/:id returns not acceptable for an HTML request without raising' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => 'text/html' }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+    assert_nil request.get_header('action_dispatch.exception')
+  end
+
+  test 'GET /api/products/:id returns JSON when any format is accepted' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => '*/*' }
+
+    assert_response :ok
+    assert_equal 'application/json', response.media_type
+    assert_equal product.id, response.parsed_body['id']
+  end
+
+  test 'GET /api/products/:id returns forbidden for an HTML request to an incomplete practice by student' do
+    product = products(:product6)
+
+    token = create_token('kimura', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => 'text/html' }
+
+    assert_response :forbidden
+  end
+
   test 'returns json error with invalid token' do
     get api_products_path(format: :json),
         headers: { Authorization: 'Bearer invalid-token' }
@@ -131,16 +289,6 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     assert_equal practice.id, response.parsed_body['practice_id']
   end
 
-  test 'enqueues Pjord product review when creating submitted product with write scope' do
-    practice = first_unsubmitted_practice(@user)
-
-    assert_enqueued_with(job: PjordProductReviewJob) do
-      post api_products_path(format: :json),
-           headers: { Authorization: "Bearer #{@write_token.token}" },
-           params: { product: { practice_id: practice.id, body: 'APIから提出します。', wip: false } }
-    end
-  end
-
   test 'can update own product with write scope' do
     product = products(:product8)
 
@@ -155,26 +303,6 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     assert_nil product.published_at
     assert_equal product.body, response.parsed_body['body']
     assert response.parsed_body['wip']
-  end
-
-  test 'enqueues Pjord product review when updating WIP product to submitted with write scope' do
-    product = products(:product5)
-
-    assert_enqueued_with(job: PjordProductReviewJob, args: [{ product_id: product.id }]) do
-      patch api_product_path(product, format: :json),
-            headers: { Authorization: "Bearer #{@write_token.token}" },
-            params: { product: { body: 'APIから提出します。', wip: false } }
-    end
-  end
-
-  test 'does not enqueue Pjord product review when updating submitted product with write scope' do
-    product = products(:product8)
-
-    assert_no_enqueued_jobs only: PjordProductReviewJob do
-      patch api_product_path(product, format: :json),
-            headers: { Authorization: "Bearer #{@write_token.token}" },
-            params: { product: { body: 'APIから更新します。', wip: false } }
-    end
   end
 
   test 'can delete own product with write scope' do
@@ -195,7 +323,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
          params: { product: { practice_id: practice.id, body: 'APIから提出します。', wip: false } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not update product with read scope' do
@@ -206,7 +334,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
           params: { product: { body: 'APIから更新します。' } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not delete product with read scope' do
@@ -218,7 +346,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns validation error when creating invalid product' do

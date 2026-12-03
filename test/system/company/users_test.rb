@@ -1,11 +1,20 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require 'browserless_system_test_case'
 
-class Company::UsersTest < ApplicationSystemTestCase
+class Company::UsersTest < BrowserlessSystemTestCase
   test 'show users' do
     visit_with_auth "/companies/#{companies(:company1).id}/users", 'kimura'
     assert_equal 'Lokka Inc.所属ユーザー | FBC', title
+  end
+
+  test 'profile X links use x.com' do
+    user = users(:komagata)
+    visit_with_auth "/companies/#{companies(:company1).id}/users?target=all", 'kimura'
+
+    within('.users-item', text: user.name) do
+      assert_selector "a[href='https://x.com/#{user.twitter_account}'] i.fa-x-twitter", visible: :all
+    end
   end
 
   test 'show users by user category' do

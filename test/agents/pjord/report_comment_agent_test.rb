@@ -7,7 +7,12 @@ class Pjord::ReportCommentAgentTest < ActiveSupport::TestCase
     report = reports(:report1)
     chat = AgentChatFake.new
 
-    RubyLLM.stub(:chat, chat) do
+    RubyLLM.stub(:chat, lambda { |model:, provider:, assume_model_exists:|
+      assert_equal 'claude-opus-5-5', model
+      assert_equal :anthropic, provider
+      assert assume_model_exists
+      chat
+    }) do
       assert_equal 'コメント本文', Pjord::ReportCommentAgent.comment(report, intent: 'struggling')
     end
 
@@ -23,8 +28,23 @@ class Pjord::ReportCommentAgentTest < ActiveSupport::TestCase
     assert_includes chat.instructions, '日報を書いたユーザーに「見られる状態にしてください」「内容を教えてください」と質問しないでください。'
     assert_includes chat.asked_message, report.title
     assert_includes chat.asked_message, report.description
-    assert_equal [BootcampSearchTool, UserInfoTool, ExternalContentTool], chat.tools
+    assert_equal [AiTools::BootcampSearchTool, AiTools::UserInfoTool, AiTools::ExternalContentTool], chat.tools
     assert_equal PjordResponse, chat.schema
+  end
+
+  test '.comment uses saved common and report comment prompts' do
+    AiPrompt.create!(key: 'pjord', body: '保存した共通プロンプト')
+    AiPrompt.create!(key: 'report_comment', body: '保存した日報コメントプロンプト')
+    chat = AgentChatFake.new
+
+    RubyLLM.stub(:chat, chat) do
+      Pjord::ReportCommentAgent.comment(reports(:report1), intent: 'general')
+    end
+
+    assert_includes chat.instructions, '保存した共通プロンプト'
+    assert_includes chat.instructions, '保存した日報コメントプロンプト'
+    assert_includes chat.instructions, 'general'
+    assert_includes chat.instructions, reports(:report1).user.login_name
   end
 
   test '.comment includes general intent instructions' do
@@ -39,6 +59,17 @@ class Pjord::ReportCommentAgentTest < ActiveSupport::TestCase
     assert_includes chat.instructions, '無理にアドバイスを足さず'
   end
 
+  test 'public response schema preserves a required string body with RubyLLM' do
+    RubyLLM.config.stub(:anthropic_api_key, 'fictional-test-key') do
+      chat = RubyLLM.chat(model: 'claude-opus-5', provider: :anthropic, assume_model_exists: true)
+      schema = chat.with_schema(PjordResponse).schema.fetch(:schema)
+
+      assert_equal ['body'], schema[:required]
+      assert_equal 'string', schema.dig(:properties, :body, :type)
+      assert_not schema[:additionalProperties]
+    end
+  end
+
   class AgentChatFake
     attr_reader :asked_message, :instructions, :schema, :tools
 
@@ -46,7 +77,7 @@ class Pjord::ReportCommentAgentTest < ActiveSupport::TestCase
       @tools = []
     end
 
-    def with_instructions(instructions)
+    def with_instructions(instructions, **)
       @instructions = instructions
       self
     end
@@ -63,7 +94,7 @@ class Pjord::ReportCommentAgentTest < ActiveSupport::TestCase
 
     def ask(message, with: nil) # rubocop:disable Lint/UnusedMethodArgument
       @asked_message = message
-      Struct.new(:content).new({ body: 'コメント本文' })
+      RubyLLM::Message.new(role: :assistant, content: { body: 'コメント本文' }.to_json)
     end
   end
 end

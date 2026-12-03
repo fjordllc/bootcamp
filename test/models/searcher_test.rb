@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'supports/avatar_helper'
 
 class SearcherTest < ActiveSupport::TestCase
+  include AvatarHelper
   include SearchHelper
   SEARCHABLE_CLASSES = [Report, Page, Practice, Question, Announcement, Event, RegularEvent, Comment, Answer, CorrectAnswer, User].freeze
 
@@ -492,7 +494,7 @@ class SearcherTest < ActiveSupport::TestCase
     end
 
     # Invalid type should raise error
-    assert_raises ArgumentError do
+    assert_raises Searcher::InvalidDocumentTypeError do
       Searcher.new(keyword: 'test', document_type: :invalid_type, current_user:)
     end
 
@@ -500,6 +502,20 @@ class SearcherTest < ActiveSupport::TestCase
     assert_nothing_raised do
       Searcher.new(keyword: 'test', document_type: 'report', current_user:)
     end
+  end
+
+  test 'rejects document_type that is neither a string nor a symbol' do
+    [['report'], { name: 'report' }, 1].each do |document_type|
+      assert_raises Searcher::InvalidDocumentTypeError do
+        Searcher.new(keyword: 'test', document_type:, current_user:)
+      end
+    end
+  end
+
+  test 'uses all types when document_type is nil' do
+    searcher = Searcher.new(keyword: 'test', document_type: nil, current_user:)
+
+    assert_equal :all, searcher.document_type
   end
 
   test 'search_label returns text label for all resources including User' do
@@ -519,6 +535,7 @@ class SearcherTest < ActiveSupport::TestCase
   test 'search_thumbnail returns avatar_url for User and nil for others' do
     user = users(:komagata)
     report = reports(:report1)
+    reset_avatar(user)
 
     # User should return avatar_url
     user_thumbnail = user.search_thumbnail

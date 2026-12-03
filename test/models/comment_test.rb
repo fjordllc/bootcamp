@@ -14,6 +14,22 @@ class CommentTest < ActiveSupport::TestCase
     AbstractNotifier.delivery_mode = @delivery_mode
   end
 
+  test '.commentable_class resolves supported exact type names' do
+    types = %w[Announcement CorporateTrainingInquiry PairWork Page Inquiry Talk Movie RegularEvent Event Product Report]
+    models = [Announcement, CorporateTrainingInquiry, PairWork, Page, Inquiry, Talk, Movie, RegularEvent, Event, Product, Report]
+
+    types.zip(models).each do |type, model|
+      assert_same model, Comment.commentable_class(type)
+    end
+  end
+
+  test '.commentable_class rejects unsupported names and non-string values' do
+    ['User', 'Kernel', 'Object', 'UnknownResource', 'Question', '', ' ',
+     'report', '::Report', 'Report ', Report, nil, {}, [], :Report, true, false, 123].each do |type|
+      assert_nil Comment.commentable_class(type), "Expected #{type.inspect} to be rejected"
+    end
+  end
+
   test '.without_private_comment' do
     non_talk_comment_count = Comment.without_private_comment.count
     all_comment_count = Comment.count
@@ -53,6 +69,29 @@ class CommentTest < ActiveSupport::TestCase
       kind: 'mentioned',
       sender: kimura
     )
+  end
+
+  test 'notifies admins when the owner comments on their talk room' do
+    kimura = users(:kimura)
+
+    perform_enqueued_jobs do
+      Comment.create!(user: kimura, commentable: kimura.talk, description: 'test')
+    end
+
+    assert_equal ['kimuraさんの相談部屋でkimuraさんからコメントが届きました。'], talk_notification_messages(users(:machida), kimura.talk)
+    assert_empty talk_notification_messages(kimura, kimura.talk)
+  end
+
+  test 'notifies the owner and the other admins when an admin comments on a talk room' do
+    kimura = users(:kimura)
+
+    perform_enqueued_jobs do
+      Comment.create!(user: users(:komagata), commentable: kimura.talk, description: 'test')
+    end
+
+    assert_equal ['相談部屋でkomagataさんからコメントがありました。'], talk_notification_messages(kimura, kimura.talk)
+    assert_equal ['kimuraさんの相談部屋でkomagataさんからコメントが届きました。'], talk_notification_messages(users(:machida), kimura.talk)
+    assert_empty talk_notification_messages(users(:komagata), kimura.talk)
   end
 
   test 'not notify mentor watching product of submitted when comment on product' do
@@ -163,5 +202,11 @@ class CommentTest < ActiveSupport::TestCase
   test '#title returns commentable title if present' do
     comment = comments(:comment1)
     assert_equal '作業週1日目', comment.title
+  end
+
+  private
+
+  def talk_notification_messages(user, talk)
+    Notification.where(user:, kind: :came_comment, link: "/talks/#{talk.id}#latest-comment").map(&:message)
   end
 end

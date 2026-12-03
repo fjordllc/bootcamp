@@ -49,7 +49,7 @@ header.page-header
   .container.is-xxl
     .row.is-gutter-width-32.justify-center
       .col-xl-7.col-lg-9.col-md-11.col-xs-12
-        .page-content.is-product
+        article.page-content.is-product
           .page-body__rows
             .page-body__row
               = render 'product_header', product: @product
@@ -61,6 +61,11 @@ header.page-header
               = render 'practice_memo', practice_id: @practice.id
             .page-body__row
               = render 'product_body', product: @product
+            - if current_user.mentor? || current_user.admin?
+              - review = @product.product_ai_review
+              - if review&.content.present?
+                .page-body__row.is-only-mentor
+                  = render 'ai_review', review: review
 
         = render 'comments/comments',
           commentable: @product,
@@ -71,7 +76,7 @@ header.page-header
 
       .is-only-mentor class=current_user.product_sidebar_class
         - if current_user.mentor? || current_user.admin?
-          .side-tabs
+          aside.side-tabs
             input.a-toggle-checkbox#side-tabs-1(
               type='radio'
               name='side-tabs-contents'
@@ -89,7 +94,7 @@ header.page-header
               type='radio'
               name='side-tabs-contents'
             )
-            .side-tabs-nav
+            nav.side-tabs-nav aria-label="ユーザー情報ナビゲーション"
               .side-tabs-nav__items
                 .side-tabs-nav__item
                   label.side-tabs-nav__item-link#side-tabs-nav-1(
@@ -129,7 +134,7 @@ header.page-header
                         user_course_practice: @product.user_course_practice
                     - if @product.skipped_practices.present?
                       .user-data__row
-                        .user-metas.is-only-mentor
+                        section.user-metas.is-only-mentor
                           h2.user-metas__title
                             | スキップするプラクティス一覧
                           .user-metas__items
@@ -147,4 +152,4 @@ header.page-header
   .sticky-message
     .container
       p
-        | このプラクティスは、OKをもらっていなくても他の人の提出物を閲覧できます。
+        | このプラクティスは、合格をもらっていなくても他の人の提出物を閲覧できます。

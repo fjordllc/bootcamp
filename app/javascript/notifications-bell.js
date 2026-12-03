@@ -30,7 +30,7 @@ class NotificationsBell {
 
     this.targetStatus = 'unread'
     this.notifications = null
-    this.unreadNotifications = null
+    this.unreadCount = null
     this.loadNotificationsController = null
 
     this.bindEvents()
@@ -38,16 +38,9 @@ class NotificationsBell {
   }
 
   bindEvents() {
-    this.bellButton.addEventListener('click', () => {
-      this.showDropdown()
+    this.container.addEventListener('notifications-dropdown:opened', () => {
+      this.loadNotifications()
     })
-
-    this.background.addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) {
-        this.hideDropdown()
-      }
-    })
-
     this.unreadTab.addEventListener('click', () => {
       this.setTargetStatus('unread')
     })
@@ -59,27 +52,6 @@ class NotificationsBell {
     this.openAllTabs.addEventListener('click', () => {
       this.openUnconfirmedItems()
     })
-
-    // Close dropdown on escape key
-    document.addEventListener('keydown', (e) => {
-      if (
-        e.key === 'Escape' &&
-        !this.dropdown.classList.contains('is-hidden')
-      ) {
-        this.hideDropdown()
-      }
-    })
-  }
-
-  showDropdown() {
-    this.dropdown.classList.remove('is-hidden')
-    this.bellButton.setAttribute('aria-expanded', 'true')
-    this.loadNotifications()
-  }
-
-  hideDropdown() {
-    this.dropdown.classList.add('is-hidden')
-    this.bellButton.setAttribute('aria-expanded', 'false')
   }
 
   setTargetStatus(status) {
@@ -106,13 +78,13 @@ class NotificationsBell {
 
     try {
       const request = new FetchRequest('get', this.apiUrl, {
-        query: { status: 'unread' }
+        query: { status: 'unread', page: 1, per: 1 }
       })
       const response = await request.perform()
 
       if (response.ok) {
         const data = await response.json
-        this.unreadNotifications = data.notifications
+        this.unreadCount = data.total_count
         this.updateBellBadge()
       } else {
         console.warn(
@@ -141,7 +113,7 @@ class NotificationsBell {
       const query =
         this.targetStatus === 'all'
           ? { page: 1, per: 10 }
-          : { status: this.targetStatus }
+          : { status: this.targetStatus, page: 1, per: 20 }
 
       const request = new FetchRequest('get', this.apiUrl, { query, signal })
       const response = await request.perform()
@@ -173,9 +145,9 @@ class NotificationsBell {
   }
 
   updateBellBadge() {
-    if (!this.unreadNotifications) return
+    if (this.unreadCount == null) return
 
-    const count = this.unreadNotifications.length
+    const count = this.unreadCount
 
     if (count > 0) {
       const displayCount = count > 99 ? '99+' : count.toString()

@@ -2,6 +2,7 @@
 
 Rails.application.routes.draw do
   namespace :admin do
+    get 'performance', to: 'performance#index', as: :performance
     root to: "home#index", as: :root
     resources :companies, except: %i(show)
     resources :users, only: %i(index show edit update destroy) do
@@ -20,5 +21,6 @@ Rails.application.routes.draw do
     resources :grant_course_applications, only: %i(index show)
     resources :course_diffs, only: %i(index show)
     resources :embedding_status, only: %i(index)
+    resources :ai_prompts, only: %i(index edit update), param: :key
   end
 end

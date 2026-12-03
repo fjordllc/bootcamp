@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Report < ApplicationRecord # rubocop:todo Metrics/ClassLength
+class Report < ApplicationRecord
   include Commentable
   include Checkable
   include Footprintable
@@ -26,6 +26,9 @@ class Report < ApplicationRecord # rubocop:todo Metrics/ClassLength
   has_and_belongs_to_many :practices # rubocop:disable Rails/HasAndBelongsToMany
   belongs_to :user, touch: true
   alias sender user
+
+  # PostgreSQLの文字列型はNULLバイトを保存できないため、取り除いてから保存する
+  normalizes :title, :description, with: ->(value) { value.delete("\u0000") }
 
   validates :title, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 255 }
   validates :description, presence: true
@@ -54,7 +57,7 @@ class Report < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   scope :list, lambda {
     with_avatar
-      .preload([:comments, { checks: { user: { avatar_attachment: :blob } } }])
+      .preload(comments: { user: { avatar_attachment: :blob } }, checks: { user: { avatar_attachment: :blob } })
       .default_order
   }
 
@@ -147,9 +150,7 @@ class Report < ApplicationRecord # rubocop:todo Metrics/ClassLength
   end
 
   def save_uniquely
-    transaction do
-      save
-    end
+    transaction { save }
   rescue ActiveRecord::RecordNotUnique
     errors.add(:base, '学習日はすでに存在します')
     false

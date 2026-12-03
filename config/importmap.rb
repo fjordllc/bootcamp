@@ -5,7 +5,10 @@ pin_all_from "app/javascript"
 pin_all_from "app/javascript/controllers", under: "controllers"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
+pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: true
 pin "@notus.sh/cocooned", to: "https://ga.jspm.io/npm:@notus.sh/cocooned@3.0.1/index.js" # @3.0.1
+# esm.sh provides the polyfill as a single bundled module.
+pin "core-js/actual/disposable-stack", to: "https://esm.sh/core-js@3.50.0/es2022/actual/disposable-stack.bundle.mjs", preload: false # @3.50.0
 pin "@rails/request.js", to: "https://ga.jspm.io/npm:@rails/request.js@0.0.13/src/index.js" # @0.0.13
 pin "@rails/ujs", to: "https://ga.jspm.io/npm:@rails/ujs@7.1.3-4/app/assets/javascripts/rails-ujs.esm.js" # @7.1.3-4
 pin "@yaireo/tagify", to: "https://ga.jspm.io/npm:@yaireo/tagify@4.37.1/dist/tagify.esm.js" # @4.37.1
@@ -19,12 +22,12 @@ pin "emoji-data"
 pin "escape-html", to: "https://ga.jspm.io/npm:escape-html@1.0.3/index.js" # @1.0.3
 pin "escape-string-regexp", to: "https://ga.jspm.io/npm:escape-string-regexp@5.0.0/index.js" # @5.0.0
 pin "heic2any", to: "https://ga.jspm.io/npm:heic2any@0.0.4/dist/heic2any.js" # @0.0.4
-pin "markdown-it", to: "https://ga.jspm.io/npm:markdown-it@12.3.2/index.js" # @12.3.2
+pin "markdown-it", to: "markdown-it.js" # @14.3.2 (official UMD distribution with an isolated ESM adapter)
 pin "markdown-it-anchor", to: "https://ga.jspm.io/npm:markdown-it-anchor@9.2.0/dist/markdownItAnchor.mjs" # @9.2.0
-pin "markdown-it-container", to: "https://ga.jspm.io/npm:markdown-it-container@3.0.0/index.js" # @3.0.0
-pin "markdown-it-container-figure", to: "https://ga.jspm.io/npm:markdown-it-container-figure@1.1.3/index.js" # @1.1.3
+pin "markdown-it-container" # @3.0.0
+pin "markdown-it-container-figure" # @1.1.3
 pin "markdown-it-emoji", to: "https://ga.jspm.io/npm:markdown-it-emoji@3.0.0/index.mjs" # @3.0.0
-pin "markdown-it-link-attributes", to: "https://ga.jspm.io/npm:markdown-it-link-attributes@4.0.1/index.js" # @4.0.1
+pin "markdown-it-link-attributes" # @4.0.1
 pin "markdown-it-regexp", to: "https://ga.jspm.io/npm:markdown-it-regexp@0.4.0/index.js" # @0.4.0
 pin "markdown-it-task-lists", to: "https://ga.jspm.io/npm:markdown-it-task-lists@2.1.1/index.js" # @2.1.1
 pin "prismjs", to: "https://ga.jspm.io/npm:prismjs@1.30.0/prism.js" # @1.30.0
@@ -83,3 +86,5 @@ pin "prismjs/components/prism-sql", to: "prismjs--components--prism-sql.js" # @1
 pin "prismjs/components/prism-tsx", to: "prismjs--components--prism-tsx.js" # @1.30.0
 pin "prismjs/components/prism-typescript", to: "prismjs--components--prism-typescript.js" # @1.30.0
 pin "prismjs/components/prism-yaml", to: "prismjs--components--prism-yaml.js" # @1.30.0
+
+pin "web-vitals", to: "web-vitals.js", preload: false # @5.1.0 standard ESM

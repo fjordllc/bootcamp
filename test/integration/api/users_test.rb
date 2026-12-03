@@ -3,7 +3,7 @@
 require 'test_helper'
 
 class API::UsersTest < ActionDispatch::IntegrationTest
-  fixtures :users
+  fixtures :users, :mentor_memos
 
   def setup
     @application = Doorkeeper::Application.create!(
@@ -28,6 +28,49 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'GET /api/users.json filters users by search_word' do
+    token = create_token('kimura', 'testtest')
+    get api_users_path(format: :json, search_word: 'kimura'),
+        headers: { 'Authorization' => "Bearer #{token}" }
+    assert_response :ok
+
+    login_names = response.parsed_body.fetch('users').pluck('login_name')
+    assert_includes login_names, 'kimura'
+    assert_includes login_names, 'kimuramitai'
+    assert_not_includes login_names, 'hatsuno'
+  end
+
+  test 'GET /api/users.json returns no users for a blank search_word' do
+    token = create_token('kimura', 'testtest')
+    ['', '   ', "\u3000"].each do |word|
+      get api_users_path(format: :json, search_word: word),
+          headers: { 'Authorization' => "Bearer #{token}" }
+      assert_response :ok
+      assert_empty response.parsed_body.fetch('users')
+    end
+  end
+
+  test 'GET /api/users.json filters retired users by search_word for a mentor' do
+    token = create_token('mentormentaro', 'testtest')
+    get api_users_path(format: :json, target: 'retired', search_word: 'yame'),
+        headers: { 'Authorization' => "Bearer #{token}" }
+    assert_response :ok
+
+    login_names = response.parsed_body.fetch('users').pluck('login_name')
+    assert_includes login_names, 'yameo'
+    assert_not_includes login_names, 'taikai'
+  end
+
+  test 'GET /api/users.json excludes retired users from search_word results for a student' do
+    token = create_token('kimura', 'testtest')
+    get api_users_path(format: :json, target: 'retired', search_word: 'yame'),
+        headers: { 'Authorization' => "Bearer #{token}" }
+    assert_response :ok
+
+    login_names = response.parsed_body.fetch('users').pluck('login_name')
+    assert_not_includes login_names, 'yameo'
+  end
+
   test 'GET /api/users/1234.json as admin' do
     get api_users_path(users(:kimura).id, format: :json)
     assert_response :unauthorized
@@ -36,7 +79,10 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_equal(users(:kimura).mentor_memo, JSON.parse(@response.body)['mentor_memo'])
+    assert_equal(
+      [mentor_memos(:kimura).content, mentor_memos(:newer_kimura).content, mentor_memos(:migrated_kimura).content],
+      JSON.parse(@response.body)['mentor_memos'].map { |memo| memo['content'] }
+    )
   end
 
   test 'GET /api/users/1234.json as mentor' do
@@ -47,7 +93,21 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_equal(users(:kimura).mentor_memo, JSON.parse(@response.body)['mentor_memo'])
+    assert_equal(
+      [mentor_memos(:kimura).content, mentor_memos(:newer_kimura).content, mentor_memos(:migrated_kimura).content],
+      JSON.parse(@response.body)['mentor_memos'].map { |memo| memo['content'] }
+    )
+  end
+
+  test 'GET /api/users/1234.json includes unknown created_at for migrated memo, sorted last' do
+    token = create_token('komagata', 'testtest')
+    get api_user_path(users(:kimura).id, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+    assert_response :ok
+
+    memos = JSON.parse(@response.body)['mentor_memos']
+    assert_equal '作成日不明', memos.last['created_at']
+    assert_equal mentor_memos(:migrated_kimura).id, memos.last['id']
   end
 
   test 'GET /api/users/1234.json as adviser' do
@@ -58,7 +118,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_nil(JSON.parse(@response.body)['mentor_memo'])
+    assert_nil(JSON.parse(@response.body)['mentor_memos'])
   end
 
   test 'GET /api/users/1234.json as trainee' do
@@ -69,7 +129,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_nil(JSON.parse(@response.body)['mentor_memo'])
+    assert_nil(JSON.parse(@response.body)['mentor_memos'])
   end
 
   test 'GET /api/users/1234.json as graduate' do
@@ -80,7 +140,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_nil(JSON.parse(@response.body)['mentor_memo'])
+    assert_nil(JSON.parse(@response.body)['mentor_memos'])
   end
 
   test 'GET /api/users/1234.json as student' do
@@ -91,7 +151,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     get api_user_path(users(:kimura).id, format: :json),
         headers: { 'Authorization' => "Bearer #{token}" }
     assert_response :ok
-    assert_nil(JSON.parse(@response.body)['mentor_memo'])
+    assert_nil(JSON.parse(@response.body)['mentor_memos'])
   end
 
   test 'returns only authorized user information for admin user with doorkeeper token' do
@@ -106,7 +166,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
 
     response_body = JSON.parse(@response.body)
-    authorized_keys = %w[id login_name email long_name url roles primary_role joining_status icon_title adviser avatar_url company mentor_memo]
+    authorized_keys = %w[id login_name email long_name url roles primary_role joining_status icon_title adviser avatar_url company mentor_memos]
     assert_equal authorized_keys.sort, response_body.keys.sort
   end
 
@@ -122,7 +182,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
 
     response_body = JSON.parse(@response.body)
-    authorized_keys = %w[id login_name email long_name url roles primary_role joining_status icon_title adviser avatar_url mentor_memo]
+    authorized_keys = %w[id login_name email long_name url roles primary_role joining_status icon_title adviser avatar_url mentor_memos]
     assert_equal authorized_keys.sort, response_body.keys.sort
   end
 
@@ -232,7 +292,7 @@ class API::UsersTest < ActionDispatch::IntegrationTest
     assert_includes response_body.keys, 'recent_products'
     assert_includes response_body.keys, 'recent_questions'
     assert_includes response_body.keys, 'talk'
-    assert_includes response_body.keys, 'mentor_memo'
+    assert_includes response_body.keys, 'recent_mentor_memos'
     assert_includes response_body.keys, 'learning_progress'
     assert response_body['recent_reports'].size <= API::Users::SupportContextsController::SUPPORT_CONTEXT_LIMIT
   end

@@ -6,20 +6,23 @@ class API::ProductsController < API::BaseController
   before_action :authorize_product, only: %i[update destroy]
 
   def index
-    @company = Company.find(params[:company_id]) if params[:company_id]
-    per = params[:per] || 50
-    @products = Product
-                .list
-                .order_for_all_list
-                .page(params[:page])
-                .per(per)
-    @products_grouped_by_elapsed_days = @products.group_by(&:elapsed_days)
-    @products = @products.joins(:user).where(users: { company_id: params[:company_id] }) if params[:company_id]
-    @products = @products.where(user_id: params[:user_id]) if params[:user_id].present?
+    respond_to do |format|
+      format.json { set_products }
+      format.any { head :not_acceptable }
+    end
   end
 
   def show
-    @product = Product.find(params[:id])
+    @product = Product.includes(comments: :user, checks: :user).find(params[:id])
+
+    if !current_user.student? || current_user.completed_practices.include?(@product.practice) || current_user == @product.user
+      respond_to do |format|
+        format.json
+        format.any { head :not_acceptable }
+      end
+    else
+      head :forbidden
+    end
   end
 
   def create
@@ -29,7 +32,6 @@ class API::ProductsController < API::BaseController
     update_published_at
 
     if @product.save
-      create_pjord_review(wip_before_save: nil)
       ActiveSupport::Notifications.instrument('product.create', product: @product)
       ActiveSupport::Notifications.instrument('product.save', product: @product)
       render_product_json :created
@@ -41,13 +43,11 @@ class API::ProductsController < API::BaseController
   def update
     return render json: { message: '提出物のプラクティスは変更できません。' }, status: :bad_request if product_params.key?(:practice_id)
 
-    wip_before_save = @product.wip?
     @product.assign_attributes(product_attributes)
     apply_wip
     update_published_at
 
     if @product.save
-      create_pjord_review(wip_before_save:)
       ActiveSupport::Notifications.instrument('product.update', { product: @product, current_user: })
       ActiveSupport::Notifications.instrument('product.save', product: @product)
       render_product_json :ok
@@ -62,6 +62,19 @@ class API::ProductsController < API::BaseController
   end
 
   private
+
+  def set_products
+    @company = Company.find(params[:company_id]) if params[:company_id]
+    per = params[:per] || 50
+    @products = Product
+                .list
+                .order_for_all_list
+                .page(params[:page])
+                .per(per)
+    @products_grouped_by_elapsed_days = @products.group_by(&:elapsed_days)
+    @products = @products.joins(:user).where(users: { company_id: params[:company_id] }) if params[:company_id]
+    @products = @products.where(user_id: params[:user_id]) if params[:user_id].present?
+  end
 
   def set_product
     @product = Product.find_by(id: params[:id])
@@ -95,10 +108,6 @@ class API::ProductsController < API::BaseController
     elsif @product.published_at.blank?
       @product.published_at = Time.current
     end
-  end
-
-  def create_pjord_review(wip_before_save:)
-    PjordReview.call(product: @product, wip_before_save:)
   end
 
   def render_product_json(status)

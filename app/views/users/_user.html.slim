@@ -1,5 +1,5 @@
 .col-xxxl-2.col-xxl-3.col-xl-6.col-lg-6.col-md-6.col-xs-12
-  .users-item.is-rails
+  article.users-item.is-rails
     .users-item__inner.a-card
       .users-item__inactive-message-container.is-only-mentor
         - if (current_user.mentor || current_user.admin) && user.student_or_trainee?
@@ -75,7 +75,8 @@
                     | 自社研修生
             - elsif current_user.id != user.id
               li.card-main-actions__item
-                = render 'users/following', user:
+                = turbo_frame_tag "follow_details_#{user.id}" do
+                  = render 'followings/following', user:
             - if current_user.admin && user.talk
               li.card-main-actions__item.is-only-mentor
                 = link_to '相談部屋', user.talk, class: 'a-button is-secondary is-sm is-block'
