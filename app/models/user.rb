@@ -13,6 +13,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   AVATAR_SIZE = [120, 120].freeze
   AVATAR_FORMAT = 'webp'
   DEFAULT_IMAGE_PATH = '/images/users/avatars/default.png'
+  CUSTOM_AVATAR_METADATA_KEY = 'custom_avatar'
   RESERVED_LOGIN_NAMES = %w[adviser all graduate inactive job_seeking mentor retired student student_and_trainee trainee year_end_party].freeze
   MAX_PERCENTAGE = 100
   DEPRESSED_SIZE = 2
@@ -716,9 +717,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   def avatar_url
     if avatar.attached? && avatar.blob.present?
-      custom_key = "avatars/#{login_name}.#{AVATAR_FORMAT}"
-      attach_custom_avatar if avatar.blob.key != custom_key
-      return image_url DEFAULT_IMAGE_PATH unless avatar.blob.service.exist?(avatar.blob.key)
+      attach_custom_avatar unless custom_avatar?(avatar.blob)
 
       "#{avatar.url}?v=#{avatar.created_at.to_i}"
     else
@@ -994,23 +993,25 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     self.subdivision_code = nil if subdivision_code.blank?
   end
 
+  # 変換後のアバターは固定キーを使わず、ActiveStorage標準のランダムなキーで保存する。
+  # 固定キーを別のblobと共有すると、古いblobの削除で新しいファイルが消えることがあるため。
+  # create_and_upload!はアップロード後にレコードを作るので、レコードがあればファイルも存在する。
+  # 詳細は docs/adr/0006-avatar-blob-keys.md を参照。
   def attach_custom_avatar
-    custom_key = "avatars/#{login_name}.#{AVATAR_FORMAT}"
-    custom_blob = ActiveStorage::Blob.find_by(key: custom_key)
-
-    unless custom_blob
-      variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
-      io = StringIO.new(variant_avatar.download)
-
-      custom_blob = ActiveStorage::Blob.create_and_upload!(
-        io:,
-        filename: "#{login_name}.#{AVATAR_FORMAT}",
-        content_type: "image/#{AVATAR_FORMAT}",
-        key: custom_key,
-        identify: false
-      )
-    end
+    variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
+    custom_blob = ActiveStorage::Blob.create_and_upload!(
+      io: StringIO.new(variant_avatar.download),
+      filename: "#{login_name}.#{AVATAR_FORMAT}",
+      content_type: "image/#{AVATAR_FORMAT}",
+      metadata: { CUSTOM_AVATAR_METADATA_KEY => true },
+      identify: false
+    )
     avatar.attach(custom_blob)
+  end
+
+  # 旧方式で変換済みのblobはキーが avatars/ で始まる。ログイン名の変更後もそのまま使う。
+  def custom_avatar?(blob)
+    blob.metadata[CUSTOM_AVATAR_METADATA_KEY] || blob.key.start_with?('avatars/')
   end
 
   def log_avatar_error(context, error)

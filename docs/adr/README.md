@@ -38,3 +38,4 @@ ADR（Architecture Decision Record）は、何を決めたか、なぜそう決�
 | 0003 | [APIの利用に個人アクセストークンを発行する](0003-personal-access-tokens.md) | 採用 | 2026-11-12 |
 | 0004 | [読み取り専用OAuthクライアントに更新トークンを限定する](0004-limit-oauth-refresh-to-opted-in-read-client.md) | 採用 | 2026-11-13 |
 | 0005 | [ブラウザーを使うシステムテストを主要な流れに絞る](0005-test-layer-policy.md) | 提案中 | 2026-11-22 |
+| 0006 | [変換後のアバターを固定キーではなくランダムなキーで保存する](0006-avatar-blob-keys.md) | 提案中 | 2026-12-03 |
