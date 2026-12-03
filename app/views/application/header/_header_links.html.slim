@@ -17,42 +17,33 @@ div[
             i.fa-solid.fa-search
           .header-links__link-label 検索
 
-        - if current_user.admin? || current_user.adviser?
-          li.header-links__item
-            = render 'global_nav_helps'
-        - else
-          li.header-links__item
-            = render 'global_nav_help_link'
-        li.header-links__item
-          button.header-links__link.test-show-menu[
-            data-controller="header-dropdown"
-            data-action="click->header-dropdown#toggle keydown@document->header-dropdown#closeOnEscape"
-          ]
-            .header-current-user
-              span class="a-user-role is-#{current_user.primary_role}"
-                = image_tag current_user.avatar_url,
-                  title: current_user.icon_title,
-                  class: 'header-current-user__icon a-user-icon is-xs'
-            .header-links__link-label Me
-            .header-dropdown
-              .header-dropdown__inner
-                = render 'user_menu'
-                - if current_user.admin?
-                  = render 'admin_menu'
-                - if admin_or_mentor_login?
-                  = render 'mentor_menu'
-        li.header-links__item.is-hidden-md-up
-          button.header-links__link.test-show-menu[
-            data-controller="header-dropdown"
-            data-action="click->header-dropdown#toggle keydown@document->header-dropdown#closeOnEscape"
-          ]
-            i.fa-solid.fa-bars
-            .header-links__link-label Menu
-            .header-dropdown
-              .header-dropdown__inner
-                = render 'global_nav'
-        li.header-links__item
-          = render 'application/header/notifications_bell'
+      li.header-links__item
+        button.header-links__link.test-show-menu.is-account[
+          data-controller="header-dropdown"
+          data-action="click->header-dropdown#toggle keydown@document->header-dropdown#closeOnEscape"
+        ]
+          .header-current-user
+            span class="a-user-role is-#{current_user.primary_role}"
+              = image_tag current_user.avatar_url,
+                title: current_user.icon_title,
+                class: 'header-current-user__icon a-user-icon is-xs'
+          .header-links__link-label(title=current_user.login_name)
+            = current_user.login_name
+          .header-dropdown
+            .header-dropdown__inner
+              = render 'user_menu'
+      li.header-links__item.is-hidden-md-up
+        button.header-links__link.test-show-menu[
+          data-controller="header-dropdown"
+          data-action="click->header-dropdown#toggle keydown@document->header-dropdown#closeOnEscape"
+        ]
+          i.fa-solid.fa-bars
+          .header-links__link-label Menu
+          .header-dropdown
+            .header-dropdown__inner
+              = render 'global_nav'
+      li.header-links__item
+        = render 'application/header/notifications_bell'
 
   .modal#js-modal-search[
     data-modal-switcher-target="modal"
