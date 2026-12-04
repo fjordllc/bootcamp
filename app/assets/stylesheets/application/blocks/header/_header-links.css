@@ -81,3 +81,16 @@
     width: 1.5rem;
   }
 }
+
+.header-links__link.is-account {
+  width: auto;
+  max-width: 6.5rem;
+  padding-inline: 0.75rem;
+}
+
+.header-links__link.is-account .header-links__link-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

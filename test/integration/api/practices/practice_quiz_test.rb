@@ -205,7 +205,7 @@ class API::Practices::PracticeQuizTest < ActionDispatch::IntegrationTest
         post @path, params: quiz_payload, headers: oauth_headers(scopes:), as: :json
       end
       assert_response :forbidden
-      assert_equal 'invalid_scope', response.parsed_body['error']
+      assert_equal 'insufficient_scope', response.parsed_body['error']
     end
   end
 
@@ -213,7 +213,7 @@ class API::Practices::PracticeQuizTest < ActionDispatch::IntegrationTest
     create_quiz
     get @path, headers: oauth_headers(scopes: 'read write')
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'inactive mentor cannot create or read answer keys' do
@@ -666,7 +666,7 @@ class API::Practices::PracticeQuizTest < ActionDispatch::IntegrationTest
       ['mentor', 'write', 'read write'].each do |scopes|
         public_send(method, @path, params: { practice_quiz: { published: true } }, headers: oauth_headers(scopes:), as: :json)
         assert_response :forbidden
-        assert_equal 'invalid_scope', response.parsed_body['error']
+        assert_equal 'insufficient_scope', response.parsed_body['error']
         assert_not_predicate quiz.reload, :published?
       end
     end

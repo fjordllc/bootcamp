@@ -45,7 +45,7 @@ class API::QuestionsControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :forbidden
-      assert_equal 'invalid_scope', response.parsed_body['error']
+      assert_equal 'insufficient_scope', response.parsed_body['error']
       assert_equal original_attributes, @question.reload.attributes
       assert_equal original_tags, @question.tag_list
       assert_equal original_taggings, ActsAsTaggableOn::Tagging.order(:id).map(&:attributes)
@@ -66,7 +66,7 @@ class API::QuestionsControllerTest < ActionDispatch::IntegrationTest
           headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'PATCH /api/questions.json with write scope returns not found for a missing question' do
