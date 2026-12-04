@@ -98,6 +98,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   has_many :pages, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :reports, dependent: :destroy
+  has_many :learning_times, dependent: :destroy
   has_many :checks, dependent: :destroy
   has_many :footprints, dependent: :destroy
   has_many :images, dependent: :destroy
@@ -607,9 +608,9 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
       SELECT
         SUM(EXTRACT(epoch from learning_times.finished_at - learning_times.started_at) / 60 / 60) AS total
       FROM
-        learning_times JOIN reports ON learning_times.report_id = reports.id
+        learning_times
       WHERE
-        reports.user_id = :user_id
+        learning_times.user_id = :user_id
     SQL
 
     learning_time = LearningTime.find_by_sql([sql, { user_id: id }])
