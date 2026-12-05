@@ -27,17 +27,6 @@ module MarkdownHelper
         .gsub('>', '&gt;')
   end
 
-  def process_markdown_case(comment)
-    processed_comment = if comment.is_a?(String) && !comment.empty?
-                          escape_special_chars(comment)
-                        else
-                          comment
-                        end
-
-    html_content = md2html(processed_comment)
-    ActionView::Base.full_sanitizer.sanitize(html_content).gsub(/[\r\n]/, '')
-  end
-
   def md2plain_text(markdown_content)
     return '' if markdown_content.blank?
 
