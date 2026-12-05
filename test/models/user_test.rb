@@ -76,6 +76,9 @@ class UserTest < ActiveSupport::TestCase
     report.learning_times << LearningTime.new(started_at: '2018-01-01 23:00:00', finished_at: '2018-01-02 01:00:00')
     report.save!
     assert_equal 4, user.total_learning_time
+
+    LearningTime.create!(user:, started_at: '2018-01-03 10:00:00', finished_at: '2018-01-03 11:30:00')
+    assert_equal 5.5, user.total_learning_time
   end
 
   test '#reports_with_learning_times' do
@@ -91,6 +94,9 @@ class UserTest < ActiveSupport::TestCase
 
     report_without_learning_times = Report.create!(user_id: user.id, title: 'test', reported_on: '2018-01-03', description: 'test', wip: false, no_learn: true)
     assert_not_includes user.reports_with_learning_times, report_without_learning_times
+
+    LearningTime.create!(user:, started_at: '2018-01-04 10:00:00', finished_at: '2018-01-04 11:00:00')
+    assert_equal reports, user.reports_with_learning_times
   end
 
   test '#elapsed_days' do
