@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -438,7 +438,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000002) do
     t.datetime "finished_at", precision: nil, null: false
     t.bigint "report_id"
     t.datetime "started_at", precision: nil, null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.index ["report_id"], name: "index_learning_times_on_report_id"
     t.index ["user_id"], name: "index_learning_times_on_user_id"
   end

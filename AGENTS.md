@@ -19,7 +19,9 @@
 ## マイグレーション
 - `db/migrate/` にはテーブルや列などのスキーマ変更だけを書きます。
 - 既存データの更新・削除・埋め直しは `db/migrate/` に書かず、data_migrate gemの仕組みを使って `db/data/` に置きます（`bin/rails g data_migration 名前`）。
-- スキーマ変更とデータ変更が順番に依存する場合（列を追加し、データを埋めてからNOT NULLにするなど）は、タイムスタンプの順に別ファイルへ分けます。本番は `bootcamp:migrate` が `db:migrate:with_data` を実行し、両方をタイムスタンプ順に適用します。手元でも `bin/rails db:migrate:with_data` を使います。
+- 本番デプロイ（`.cloudbuild/cloudbuild.yaml`）は、`bin/rails db:migrate`（スキーマ変更だけ）→ デプロイ → `bin/rails db:migrate:with_data`（データ移行）の順に実行します。同じリリースの中では、`db/migrate/` のマイグレーションはすべて `db/data/` のデータ移行より先に動き、タイムスタンプ順にはなりません。
+- そのため、データ移行の結果に依存するスキーマ変更（データを埋めてからNOT NULLにするなど）は、同じリリースに入れません。列の追加とデータ移行を先にリリースし、本番に反映されたことを確認してから、依存するスキーマ変更を次のリリースで入れます。
+- 手元では `bin/rails db:migrate:with_data` を使います。
 
 ## コーディングスタイルと命名規則
 - Ruby: インデントは2スペース、メソッド名はsnake_case、クラス名はCamelCaseとします。RuboCop（`.rubocop.yml`）で検査します。
