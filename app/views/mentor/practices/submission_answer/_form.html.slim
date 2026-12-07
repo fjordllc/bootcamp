@@ -23,5 +23,8 @@
         = f.submit nil, class: 'a-button is-lg is-primary is-block'
       li.form-actions__item.is-sub
         = link_to 'キャンセル', :back, class: 'a-button is-sm is-text'
+      - if submission_answer.persisted?
+        li.form-actions__item.is-muted
+          = link_to '削除', mentor_practice_submission_answer_path(practice), method: :delete, data: { confirm: '本当によろしいですか？' }, class: 'a-button is-sm is-muted-text'
 
   = f.hidden_field :practice_id, value: practice.id
