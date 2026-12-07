@@ -34,7 +34,7 @@ class API::CorrectAnswersTest < ActionDispatch::IntegrationTest
         prepare_answer(action)
 
         assert_rejected_mutation(action, :forbidden, headers: oauth_headers(actor, 'read'))
-        assert_equal 'invalid_scope', response.parsed_body['error']
+        assert_equal 'insufficient_scope', response.parsed_body['error']
       end
     end
 

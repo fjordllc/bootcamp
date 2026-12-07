@@ -59,6 +59,11 @@ class UsersController < ApplicationController # rubocop:todo Metrics/ClassLength
   def new
     @user = User.new(@registration_invitation || params.permit(:course_id, :company_id))
     assign_role(@user)
+
+    respond_to do |format|
+      format.html
+      format.any { head :not_acceptable }
+    end
   end
 
   def create
@@ -72,6 +77,7 @@ class UsersController < ApplicationController # rubocop:todo Metrics/ClassLength
     @user.credit_card_payment = params[:credit_card_payment]
     @user.uploaded_avatar = user_params[:avatar]
     @user.unsubscribe_email_token = SecureRandom.urlsafe_base64
+    @user.profile_deferred = @user.profile_deferrable_signup?
 
     if @user.staff? || @user.trainee?
       create_free_user!

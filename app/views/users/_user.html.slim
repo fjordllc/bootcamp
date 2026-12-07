@@ -50,8 +50,7 @@
                           .a-meta__icon
                             i.fa-brands.fa-discord
                             | #{user.discord_profile.account_name}
-              .card-list-item__row
-                = render 'users/sns', user: user
+        = render 'users/sns', user: user
         - if user.student_or_trainee?
           .card-counts.is-users(class='!mt-3')
             = render 'users/activity_counts', user: user
@@ -75,7 +74,8 @@
                     | 自社研修生
             - elsif current_user.id != user.id
               li.card-main-actions__item
-                = render 'users/following', user:
+                = turbo_frame_tag "follow_details_#{user.id}" do
+                  = render 'followings/following', user:
             - if current_user.admin && user.talk
               li.card-main-actions__item.is-only-mentor
                 = link_to '相談部屋', user.talk, class: 'a-button is-secondary is-sm is-block'

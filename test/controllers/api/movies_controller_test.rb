@@ -175,7 +175,7 @@ class API::MoviesControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :forbidden
-      assert_equal 'invalid_scope', response.parsed_body['error']
+      assert_equal 'insufficient_scope', response.parsed_body['error']
       assert_equal original_attributes, @movie.reload.attributes
       assert_equal original_tags, @movie.tag_list
       assert_equal original_taggings, ActsAsTaggableOn::Tagging.order(:id).map(&:attributes)
@@ -194,7 +194,7 @@ class API::MoviesControllerTest < ActionDispatch::IntegrationTest
           headers: { Authorization: "Bearer #{@read_token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'PATCH /api/movies.json with write scope returns not found for a missing movie' do

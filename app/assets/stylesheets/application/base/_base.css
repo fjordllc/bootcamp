@@ -1,4 +1,7 @@
 html.is-application {
+  --scrollbar-thumb: var(--border-more-shade);
+  --scrollbar-thumb-hover: var(--semi-muted-text);
+
   font-family: var(--sans-serif);
   color: var(--default-text);
 }
@@ -68,5 +71,42 @@ body.is-thanks-page .wrapper {
 @media (width <= 47.9375em) {
   body.is-piyo-background::before {
     background-size: 4.5rem auto;
+  }
+}
+
+
+html.is-application ::-webkit-scrollbar,
+html.is-application::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.is-application ::-webkit-scrollbar-track,
+html.is-application::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+html.is-application ::-webkit-scrollbar-thumb,
+html.is-application::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+html.is-application ::-webkit-scrollbar-thumb:hover,
+html.is-application::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+html.is-application ::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html.is-application,
+  html.is-application * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }

@@ -38,6 +38,8 @@ class Report < ApplicationRecord
   validate :limited_date_within_range
 
   after_create ReportCallbacks.new
+  # 日報の作成者を変えたら、紐づく学習時間の持ち主も合わせる
+  after_update -> { learning_times.update_all(user_id:) }, if: :saved_change_to_user_id? # rubocop:disable Rails/SkipsModelValidations
   after_destroy ReportCallbacks.new
   after_initialize :set_default_emotion, if: :new_record?
 
