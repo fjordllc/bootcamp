@@ -121,6 +121,26 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     assert_login_failed
   end
 
+  test 'replaying used challenge with old session cookie fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+
+    post passkey_session_options_path, as: :json
+    old_cookies = cookies.to_hash
+    credential = @client.get(challenge: response.parsed_body['challenge'], user_verified: true, sign_count: 0,
+                             user_handle: WebAuthn.configuration.encoder.decode(user.reload.webauthn_id))
+    post passkey_sessions_path, params: { credential: }, as: :json
+    assert_response :ok
+
+    reset!
+    old_cookies.each { |name, value| cookies[name] = value }
+    post passkey_sessions_path, params: { credential: }, as: :json
+
+    assert_login_failed
+  end
+
   test 'retired user cannot log in with passkey' do
     user = users(:kimura)
     login_with_password(user)

@@ -959,4 +959,14 @@ class UserTest < ActiveSupport::TestCase
     assert_equal webauthn_id, user.reload.webauthn_id
     assert_equal webauthn_id, user.webauthn_id!
   end
+
+  test '#webauthn_id! does not overwrite user handle saved by another request' do
+    first = User.find(users(:kimura).id)
+    second = User.find(users(:kimura).id)
+
+    webauthn_id = first.webauthn_id!
+
+    assert_equal webauthn_id, second.webauthn_id!
+    assert_equal webauthn_id, users(:kimura).reload.webauthn_id
+  end
 end

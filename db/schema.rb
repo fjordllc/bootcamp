@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1224,6 +1224,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
     t.index ["watchable_type", "watchable_id"], name: "index_watches_on_watchable_type_and_watchable_id"
   end
 
+  create_table "webauthn_challenges", force: :cascade do |t|
+    t.string "challenge", null: false
+    t.datetime "created_at", null: false
+    t.string "purpose", null: false
+    t.bigint "user_id"
+    t.index ["challenge"], name: "index_webauthn_challenges_on_challenge", unique: true
+    t.index ["created_at"], name: "index_webauthn_challenges_on_created_at"
+    t.index ["user_id"], name: "index_webauthn_challenges_on_user_id"
+  end
+
   create_table "works", force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
     t.text "description"
@@ -1328,5 +1338,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
   add_foreign_key "survey_questions", "users"
   add_foreign_key "surveys", "users"
   add_foreign_key "talks", "users"
+  add_foreign_key "webauthn_challenges", "users", on_delete: :cascade
   add_foreign_key "works", "users"
 end

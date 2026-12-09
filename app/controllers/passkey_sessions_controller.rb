@@ -10,23 +10,28 @@ class PasskeySessionsController < ApplicationController
 
   # パスワードログインと同じ「IPごと」の上限を共有する。
   rate_limit to: 100, within: 3.minutes, only: :create, name: 'ip', scope: 'login', with: -> { head :too_many_requests }
+  # チャレンジはDBに記録するため、未ログインでの発行回数もIPごとに制限する。
+  rate_limit to: 100, within: 3.minutes, only: :options, name: 'options-ip', with: -> { head :too_many_requests }
 
   def options
     options = webauthn_relying_party.options_for_authentication(user_verification: 'required')
+    WebauthnChallenge.issue!(options.challenge, purpose: 'authentication')
     session[:passkey_authentication_challenge] = options.challenge
     render json: options
   end
 
   def create
     challenge = session.delete(:passkey_authentication_challenge)
-    return render_login_failure(LOGIN_FAILED_MESSAGE) if challenge.blank?
+    return render_login_failure(LOGIN_FAILED_MESSAGE) unless WebauthnChallenge.consume(challenge, purpose: 'authentication')
 
     credential = WebAuthn::Credential.from_get(webauthn_credential_params, relying_party: webauthn_relying_party)
     passkey = Passkey.find_by(external_id: credential.id)
     return render_login_failure(LOGIN_FAILED_MESSAGE) unless passkey && credential.user_handle == passkey.user.webauthn_id
 
-    credential.verify(challenge, public_key: passkey.public_key, sign_count: passkey.sign_count, user_verification: true)
-    passkey.record_use!(credential.sign_count)
+    passkey.with_lock do
+      credential.verify(challenge, public_key: passkey.public_key, sign_count: passkey.sign_count, user_verification: true)
+      passkey.record_use!(credential.sign_count)
+    end
     login_with_passkey(passkey.user)
   rescue WebAuthn::Error
     render_login_failure(LOGIN_FAILED_MESSAGE)

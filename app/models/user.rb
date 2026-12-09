@@ -99,6 +99,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   has_many :comments, dependent: :destroy
   has_many :reports, dependent: :destroy
   has_many :passkeys, dependent: :destroy
+  has_many :webauthn_challenges, dependent: :delete_all
   has_many :learning_times, dependent: :destroy
   has_many :checks, dependent: :destroy
   has_many :footprints, dependent: :destroy
@@ -974,8 +975,13 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   # パスキーのユーザーハンドル。ログイン名やIDを認証器に渡さないため、ランダムな値を使う。
   def webauthn_id!
-    # 認証用の識別子だけを埋めるため、プロフィールの入力検証は通さない。
-    update_column(:webauthn_id, WebAuthn.generate_user_id) if webauthn_id.blank? # rubocop:disable Rails/SkipsModelValidations
+    return webauthn_id if webauthn_id.present?
+
+    # 初回登録が並行しても先に保存した値を上書きしないよう、行ロック後に読み直してから埋める。
+    with_lock do
+      # 認証用の識別子だけを埋めるため、プロフィールの入力検証は通さない。
+      update_column(:webauthn_id, WebAuthn.generate_user_id) if webauthn_id.blank? # rubocop:disable Rails/SkipsModelValidations
+    end
     webauthn_id
   end
 

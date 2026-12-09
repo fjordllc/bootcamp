@@ -15,13 +15,15 @@ class CurrentUser::PasskeysController < ApplicationController
       exclude: current_user.passkeys.pluck(:external_id),
       authenticator_selection: { resident_key: 'required', user_verification: 'required' }
     )
+    WebauthnChallenge.issue!(options.challenge, purpose: 'registration', user: current_user)
     session[:passkey_registration_challenge] = options.challenge
     render json: options
   end
 
   def create
     challenge = session.delete(:passkey_registration_challenge)
-    return render_registration_error([REGISTRATION_FAILED_MESSAGE]) if challenge.blank?
+    challenge_valid = WebauthnChallenge.consume(challenge, purpose: 'registration', user: current_user)
+    return render_registration_error([REGISTRATION_FAILED_MESSAGE]) unless challenge_valid
 
     credential = webauthn_relying_party.verify_registration(webauthn_credential_params, challenge, user_verification: true)
     passkey = current_user.passkeys.new(
