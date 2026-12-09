@@ -72,6 +72,8 @@ class WelcomeController < ApplicationController
     @frontend_course = Course.preload(categories: :practices).find_by(title: 'フロントエンドエンジニア')
   end
 
+  def omarchy_course; end
+
   private
 
   # TODO: リスキル講座 公開までは管理者のみ見れるようにするので、そのメソッド。

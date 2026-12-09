@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class OmarchyCourseTest < ActionDispatch::IntegrationTest
+  test 'omarchy course landing page is visible without login' do
+    get omarchy_course_path
+
+    assert_response :success
+    assert_select 'h1', 'Webエンジニアコース（Omarchy）'
+    assert_select 'h3', /先着10名に/
+    assert_select 'h3', /貸出PCをそのまま進呈/
+    assert_select "a[href='#{choose_courses_path}']", text: '参加登録'
+  end
+end
