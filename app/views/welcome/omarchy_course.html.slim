@@ -1,0 +1,129 @@
+- title 'Webエンジニアコース（Omarchy）'
+- set_meta_tags(site: 'FJORD BOOT CAMP（フィヨルドブートキャンプ）',
+  description: 'AIエージェントの利用に最適なOS「Omarchy」で、Ruby on RailsのWebアプリ開発を基礎から学ぶプログラミング未経験者向けのコースです。先着10名に学習用PCを無料で貸し出します。')
+
+article.lp
+  header.lp-content.is-lp-bg-main.is-hero
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          .lp-hero-info
+            hgroup.lp-hero-info__titles
+              h1.lp-hero-info__title
+                | Webエンジニアコース（Omarchy）
+              h2.lp-hero-info__catchcopy
+                | AIエージェントの利用に最適なOS
+                br
+                | 「Omarchy」でWeb開発を学ぶ
+            .lp-hero-info__description
+              p
+                | プログラミング未経験者向けの新コースです。
+                | Omarchyを使い、Ruby on RailsでWebアプリ開発を基礎から学びます。
+            .lp-actions
+              ul.lp-actions__items
+                li.lp-actions__item
+                  = link_to new_inquiry_path, class: 'a-button is-xl is-secondary-border is-block' do
+                    | お問い合わせ
+                li.lp-actions__item
+                  = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block' do
+                    | 参加登録
+        .lp-content__end
+          .lp-hero-visual
+            = image_tag('own-machine.svg', class: 'lp-hero-visual__image', alt: '学習用ノートPCのイメージイラスト')
+
+  section.lp-content.is-lp-bg-1.is-top-title#pc-loan
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | 学習用PCの無料貸し出し
+        .lp-content__end
+          .lp-content-stack
+            .lp-content-stack__item
+              .row.is-gutter-width-32
+                .col-xs-12.col-md-6
+                  section.lp-top-image-section
+                    .lp-top-image-section__inner.a-card
+                      h3.lp-card-title.text-center
+                        | 先着10名に
+                        br
+                        | 学習用PCを無料で貸し出し
+                      .lp-card-description
+                        .a-short-text
+                          p
+                            | 自分のPCがなくても受講できます。
+                            | Omarchyが入った学習用PCを、先着10名に無料で貸し出します。
+                .col-xs-12.col-md-6
+                  section.lp-top-image-section
+                    .lp-top-image-section__inner.a-card
+                      h3.lp-card-title.text-center
+                        | 卒業、または12か月以上の受講で
+                        br
+                        | 貸出PCをそのまま進呈
+                      .lp-card-description
+                        .a-short-text
+                          p
+                            | コースを卒業した方、または12か月以上受講した方には、
+                            | 貸し出したPCをそのまま差し上げます。
+
+  section.lp-content.is-lp-bg-2.is-top-title#curriculum
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | Webエンジニアを目指すための学習内容
+        .lp-content__end
+          .l-inner-container.is-md
+            .a-short-text
+              p
+                | OmarchyをAIエージェント時代の「プログラマー養成ギプス」として活用します。
+              p
+                | 最初の課題からOmarchyを使います。
+                | コードを書き、ターミナルで動かし、結果を確かめながら、
+                | AIエージェントと開発するための基礎を身につけます。
+              p
+                | 開講時は「Railsエンジニアコース」と同じカリキュラムを使います。
+                | Omarchyのセットアップ教材や、AIエージェントが変更したコードを読み解き、
+                | 動作を確かめる演習を順次追加します。
+
+  section.lp-content.is-lp-bg-1.is-top-title#about-omarchy
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | Omarchyとは
+        .lp-content__end
+          .l-inner-container.is-md
+            .a-short-text
+              p
+                | OmarchyはRuby on Railsの作者であるDHHが開発したLinux OSです。
+                | エディタやターミナルが設定済みで、AIエージェントを使った開発を始めやすいのが特徴です。
+
+  section.lp-content.is-lp-bg-2.is-top-title#entry
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | お申し込み
+        .lp-content__end
+          .lp-content-stack
+            .lp-content-stack__item
+              .l-inner-container.is-md
+                .a-short-text
+                  p.text-center
+                    | 料金は
+                    = link_to '料金ページ', pricing_path
+                    | をご覧ください。ご不明な点はお気軽にお問い合わせください。
+            .lp-content-stack__item
+              .lp-actions
+                ul.lp-actions__items
+                  li.lp-actions__item
+                    = link_to new_inquiry_path, class: 'a-button is-xl is-primary-border is-block' do
+                      | お問い合わせ
+                  li.lp-actions__item
+                    = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block' do
+                      | 参加登録
