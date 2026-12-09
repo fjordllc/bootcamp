@@ -10,7 +10,7 @@ bootcamp.fjord.jp のUIルールをまとめています。
 - **CSS**: Tailwind CSS v4 + カスタムCSS（CSS変数ベース）
 - **テンプレート**: Slim
 - **コンポーネント**: ViewComponent（`app/components/`）
-- **アイコン**: Font Awesome 6 Pro
+- **アイコン**: Font Awesome 7 Free
 - **フォント**: YakuHanJPs + Noto Sans JP（`--sans-serif`）、Source Code Pro（`--monospace`）
 - **JS**: Hotwire (Turbo + Stimulus) + Vue.js（一部）
 
@@ -117,7 +117,7 @@ bootcamp.fjord.jp のUIルールをまとめています。
 
 ### ページ全体
 - ヘッダー高さ: `3.125rem`（デスクトップ）/ `2.75rem`（モバイル）
-- グローバルナビ幅: `5.75rem`（アイコンのみ）/ `13rem`（展開時）
+- グローバルナビ幅: `13.5rem`（展開時）/ `3.5rem`（折りたたみ時）/ `17rem`（モバイルで開いたとき）
 - サイドナビ幅: `17rem`
 - コンテナ padding: `1.5rem`（デスクトップ）/ `1rem`（モバイル）
 
