@@ -87,6 +87,7 @@ gem 'stripe-i18n', git: 'https://github.com/komagata/stripe-i18n', branch: 'upda
 gem 'switchlet'
 gem 'tzinfo', '~> 2.0', '>= 2.0.6'
 gem 'view_component'
+gem 'webauthn', '~> 3.5'
 
 group :development, :test do
   gem 'benchmark', require: false
