@@ -24,6 +24,11 @@ class EventsTest < BrowserlessSystemTestCase
     assert_text 'kimura (キムラ タダシ)'
   end
 
+  test 'Google Calendar link targets a new tab' do
+    visit_with_auth event_path(events(:event2)), 'kimura'
+    assert_link 'Googleカレンダーに追加', target: '_blank'
+  end
+
   test 'show pagination' do
     visit_with_auth '/events', 'kimura'
     assert_selector 'nav.pagination', count: 2
