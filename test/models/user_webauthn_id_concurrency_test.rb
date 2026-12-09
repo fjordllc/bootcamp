@@ -34,6 +34,6 @@ class UserWebauthnIdConcurrencyTest < ActiveSupport::TestCase
 
     assert_equal 1, handles.uniq.size
     # テストはクエリキャッシュの中で動くため、他の接続が保存した値をキャッシュを通さずに読む。
-    assert_equal handles.first, User.uncached { User.find(@user_id).webauthn_id }
+    assert_equal(handles.first, User.uncached { User.find(@user_id).webauthn_id })
   end
 end
