@@ -39,6 +39,7 @@ ja:
       report: 日報
       learning_time: 学習時間
       page: Docs
+      passkey: パスキー
       question: Q&A
       product: 提出物
       submission_answer: 模範解答
@@ -208,6 +209,8 @@ ja:
       learning_time:
         started_at: 開始時間
         finished_at: 終了時間
+      passkey:
+        name: 名前
       page:
         practice: 関連プラクティス
         title: タイトル

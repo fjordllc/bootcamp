@@ -1,0 +1,84 @@
+- title 'パスキー'
+- set_meta_tags description: 'ログインに使うパスキーの一覧ページです。'
+
+header.page-header
+  .container
+    .page-header__inner
+      .page-header__start
+        h2.page-header__title
+          = title
+
+main.page-main
+  header.page-main-header
+    .container
+      .page-main-header__inner
+        .page-main-header__start
+          h1.page-main-header__title
+            | パスキー一覧
+  hr.a-border
+  .page-body
+    .container.is-lg
+      - if @passkeys.empty?
+        .o-empty-message
+          .o-empty-message__icon
+            i.fa-regular.fa-sad-tear
+          p.o-empty-message__text
+            | 登録済みのパスキーはありません。
+      - else
+        .admin-table
+          table.admin-table__table
+            thead.admin-table__header
+              tr.admin-table__labels
+                th.admin-table__label
+                  | 名前
+                th.admin-table__label
+                  | 登録日時
+                th.admin-table__label
+                  | 最終使用日時
+                th.admin-table__label
+                  | 操作
+            tbody.admin-table__items
+              - @passkeys.each do |passkey|
+                tr.admin-table__item(id="passkey_#{passkey.id}")
+                  td.admin-table__item-value
+                    = passkey.name
+                  td.admin-table__item-value
+                    = l passkey.created_at
+                  td.admin-table__item-value
+                    = passkey.last_used_at ? l(passkey.last_used_at) : '未使用'
+                  td.admin-table__item-value.is-text-align-center
+                    = link_to '削除',
+                      current_user_passkey_path(passkey),
+                      data: { confirm: '本当によろしいですか？削除したパスキーではログインできなくなります。' },
+                      method: :delete,
+                      class: 'a-button is-sm is-muted-text'
+
+    .container.is-md
+      .form(data-controller='passkey-registration'
+        data-passkey-registration-options-url-value=options_current_user_passkeys_path
+        data-passkey-registration-url-value=current_user_passkeys_path)
+        .form__items
+          h3.form__items-title パスキーを登録
+          .form__items-inner
+            .errors(data-passkey-registration-target='errors' hidden)
+              h3.errors__title
+                | パスキーを登録できませんでした
+              .errors__body
+                ul.errors__items(data-passkey-registration-target='errorItems')
+            .form-item(data-passkey-registration-target='unsupported' hidden)
+              p
+                | このブラウザーはパスキーに対応していません。
+            .form-item
+              = label_tag 'passkey_name', '名前', class: 'a-form-label is-required'
+              = text_field_tag 'passkey_name', '', class: 'a-text-input', maxlength: Passkey::NAME_MAX_LENGTH,
+                placeholder: '例: MacBookのTouch ID', data: { passkey_registration_target: 'name' }
+              .a-form-help
+                p
+                  | どの端末やパスワードマネージャーのパスキーか、見分けられる名前を付けてください。
+        .form-actions
+          ul.form-actions__items
+            li.form-actions__item.is-main
+              button.a-button.is-lg.is-primary.is-block(type='button'
+                data-passkey-registration-target='button'
+                data-action='passkey-registration#register')
+                | パスキーを登録する

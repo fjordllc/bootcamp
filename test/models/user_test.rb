@@ -948,4 +948,15 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.update(description: '')
     assert user.errors.key?(:description)
   end
+
+  test '#webauthn_id! generates random user handle once' do
+    user = users(:kimura)
+    assert_nil user.webauthn_id
+
+    webauthn_id = user.webauthn_id!
+
+    assert_not_nil webauthn_id
+    assert_equal webauthn_id, user.reload.webauthn_id
+    assert_equal webauthn_id, user.webauthn_id!
+  end
 end

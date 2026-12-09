@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class UserSessionsController < ApplicationController
+  include LoginRestriction
+
   skip_before_action :require_active_user_login, raise: false
 
   rate_limit to: 100, within: 3.minutes, only: :create, name: 'ip', scope: 'login', with: -> { head :too_many_requests }
@@ -19,13 +21,9 @@ class UserSessionsController < ApplicationController
   def create
     @user = login(params[:user][:login], params[:user][:password], params[:remember])
     if @user
-      if @user.retired_on?
-        logout_with_alert('退会したユーザーです。')
-      elsif @user.training_completed?
-        logout_with_alert('研修終了したユーザーです。')
-      elsif @user.hibernated?
-        link = view_context.link_to '休会復帰ページ', new_comeback_path, target: '_blank', rel: 'noopener'
-        logout_with_alert("休会中です。#{link}から手続きをお願いします。")
+      message = login_restriction_message(@user)
+      if message
+        logout_with_alert(message)
       else
         redirect_back_or_to root_url, notice: 'ログインしました。'
       end

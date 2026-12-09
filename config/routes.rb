@@ -149,6 +149,8 @@ Rails.application.routes.draw do
   get 'auth/failure', to: "user_sessions#failure"
   post "user_sessions" => "user_sessions#create"
   get "logout" => "user_sessions#destroy", as: :logout
+  post "passkey_sessions/options" => "passkey_sessions#options", as: :passkey_session_options
+  post "passkey_sessions" => "passkey_sessions#create", as: :passkey_sessions
   get "portfolios" => "works#index"
   niconico_calendar_constraints = { niconico_calendar: /\d{4}-\d{2}/ }
   get '/', to: 'home#index', as: :niconico_calendar_date, constraints: niconico_calendar_constraints

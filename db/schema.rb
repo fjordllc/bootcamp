@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -612,6 +612,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.index ["user_id"], name: "index_participations_on_user_id"
   end
 
+  create_table "passkeys", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "external_id", null: false
+    t.datetime "last_used_at"
+    t.string "name", null: false
+    t.text "public_key", null: false
+    t.bigint "sign_count", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["external_id"], name: "index_passkeys_on_external_id", unique: true
+    t.index ["user_id"], name: "index_passkeys_on_user_id"
+  end
+
   create_table "practice_quiz_answers", force: :cascade do |t|
     t.boolean "correct", default: false, null: false
     t.datetime "created_at", null: false
@@ -1191,12 +1204,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.string "twitter_account", limit: 255
     t.string "unsubscribe_email_token"
     t.datetime "updated_at", precision: nil
+    t.string "webauthn_id"
     t.index ["course_id"], name: "index_users_on_course_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["github_id"], name: "index_users_on_github_id", unique: true
     t.index ["login_name"], name: "index_users_on_login_name", unique: true
     t.index ["remember_me_token"], name: "index_users_on_remember_me_token"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token"
+    t.index ["webauthn_id"], name: "index_users_on_webauthn_id", unique: true
   end
 
   create_table "watches", force: :cascade do |t|
@@ -1267,6 +1282,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
   add_foreign_key "pair_works", "users", column: "buddy_id"
   add_foreign_key "participations", "events"
   add_foreign_key "participations", "users"
+  add_foreign_key "passkeys", "users"
   add_foreign_key "practice_quiz_answers", "practice_quiz_attempts"
   add_foreign_key "practice_quiz_answers", "practice_quiz_choices"
   add_foreign_key "practice_quiz_attempts", "practice_quizzes"
