@@ -48,6 +48,42 @@ class PracticeTest < ActiveSupport::TestCase
     assert_equal practice_ids.size, LearningMinuteStatistic.count
   end
 
+  test '.save_learning_minute_statistics saves average and median of learning minutes per user' do
+    practice = practices(:practice3)
+    shared_practice = practices(:practice4)
+    create_learning_minute_reports(practice, shared_practice)
+
+    Practice.save_learning_minute_statistics
+
+    assert_equal [60, 30], practice.reload.learning_minute_statistic.values_at(:average, :median)
+    assert_equal [60, 60], shared_practice.reload.learning_minute_statistic.values_at(:average, :median)
+  end
+
+  test '.save_learning_minute_statistics does not save a statistic for a practice without learning time' do
+    practice = practices(:practice3)
+    create_learning_minute_report(users(:komagata), Date.new(2014, 1, 1), [practice], [])
+
+    Practice.save_learning_minute_statistics
+
+    assert_nil practice.reload.learning_minute_statistic
+  end
+
+  test '#learning_minute_per_user sums minutes per user and splits them across the practices of a report' do
+    practice = practices(:practice3)
+    create_learning_minute_reports(practice, practices(:practice4))
+
+    assert_equal [0.0, 30.0, 150.0], practice.learning_minute_per_user
+  end
+
+  test '#learning_minute_per_user does not issue queries per report' do
+    practice = practices(:practice3)
+    create_learning_minute_reports(practice, practices(:practice4))
+
+    assert_queries_count(1) do
+      practice.learning_minute_per_user
+    end
+  end
+
   test '#category' do
     practice = practices(:practice1)
     course = courses(:course1)
@@ -213,5 +249,34 @@ class PracticeTest < ActiveSupport::TestCase
     end
 
     assert_nil practice.reload.template
+  end
+
+  private
+
+  def create_learning_minute_reports(practice, shared_practice)
+    create_learning_minute_report(users(:hajime), Date.new(2014, 1, 1), [practice], [['09:00', '10:00'], ['13:00', '13:30']])
+    create_learning_minute_report(users(:hajime), Date.new(2014, 1, 2), [practice, shared_practice], [['09:00', '11:00']])
+    create_learning_minute_report(users(:kimura), Date.new(2014, 1, 1), [practice], [['09:00', '09:30']])
+    create_learning_minute_report(users(:kimura), Date.new(2014, 1, 2), [practice], [['09:00', '19:00']], wip: true)
+    create_learning_minute_report(users(:komagata), Date.new(2014, 1, 1), [practice], [])
+  end
+
+  def create_learning_minute_report(user, reported_on, practices, time_ranges, wip: false)
+    learning_times = time_ranges.map do |started_at, finished_at|
+      LearningTime.new(
+        started_at: Time.zone.parse("#{reported_on} #{started_at}"),
+        finished_at: Time.zone.parse("#{reported_on} #{finished_at}")
+      )
+    end
+
+    Report.create!(
+      user:,
+      title: "学習時間の統計 #{reported_on}",
+      description: '学習時間の統計を確かめる日報です。',
+      reported_on:,
+      practices:,
+      learning_times:,
+      wip:
+    )
   end
 end
