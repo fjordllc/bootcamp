@@ -14,4 +14,13 @@ module ApplicationHelper
 
     tag.span 'AI', class: 'a-badge is-xs is-info', title: 'AIアシスタント'
   end
+
+  # 日報の持ち主だけが設定でオフにできるので、持ち主にだけ案内する
+  def pjord_comment_opt_out_notice?(comment, user)
+    return false if user.nil? || !user.pjord_comment?
+    return false unless comment.user.login_name == Pjord::LOGIN_NAME
+    return false unless comment.commentable_type == 'Report'
+
+    comment.commentable.user_id == user.id
+  end
 end
