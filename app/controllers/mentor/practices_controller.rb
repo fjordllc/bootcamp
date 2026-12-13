@@ -59,6 +59,7 @@ class Mentor::PracticesController < ApplicationController
       :description,
       :goal,
       :submission,
+      :comment_on_check,
       :open_product,
       :include_progress,
       :completion_image,
