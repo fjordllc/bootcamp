@@ -129,6 +129,19 @@
   }
 }
 
+.thread-comment__pjord-notice {
+  padding: .5rem 1rem;
+  font-size: .75rem;
+  line-height: 1.6;
+  color: var(--muted-text);
+}
+
+@media (width <= 47.9375em) {
+  .thread-comment__pjord-notice {
+    padding-inline: .75rem;
+  }
+}
+
 .thread-comment__user-icon {
   height: 3.5rem;
   width: 3.5rem;
