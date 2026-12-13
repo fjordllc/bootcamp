@@ -28,4 +28,18 @@
           span
             | GitHubアカウントでログイン
 
+  .form-actions(data-controller='passkey-login'
+    data-passkey-login-options-url-value=passkey_session_options_path
+    data-passkey-login-url-value=passkey_sessions_path
+    hidden)
+    .form-actions__items
+      .form-actions__item.is-main
+        button.a-button.is-lg.is-secondary.is-block.is-sm-text.is-left-icon.is-lg-icon(type='button'
+          data-passkey-login-target='button'
+          data-action='passkey-login#login')
+          i.fa-solid.fa-key
+          span
+            | パスキーでログイン
+      p.a-form-help(data-passkey-login-target='error' role='alert')
+
 = render 'forgot_password_modal'

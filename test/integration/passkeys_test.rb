@@ -16,7 +16,7 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
-  test 'user registers passkey' do
+  test 'user registers passkey and logs in with it' do
     user = users(:kimura)
     login_with_password(user)
 
@@ -31,6 +31,14 @@ class PasskeysTest < ActionDispatch::IntegrationTest
 
     get current_user_passkeys_path
     assert_select "#passkey_#{passkey.id}", text: /MacBook/
+
+    reset!
+    login_with_passkey(user)
+
+    assert_response :ok
+    assert_equal root_url, response.parsed_body['location']
+    assert_equal user.id.to_s, session[:user_id]
+    assert_not_nil passkey.reload.last_used_at
   end
 
   test 'registration options exclude registered passkeys and require user verification' do
@@ -66,6 +74,87 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test 'passkey login without user verification fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+
+    login_with_passkey(user, user_verified: false)
+
+    assert_login_failed
+  end
+
+  test 'passkey login with mismatched user handle fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+
+    login_with_passkey(user, user_handle: WebAuthn.generate_user_id)
+
+    assert_login_failed
+  end
+
+  test 'passkey login with unregistered passkey fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    user.passkeys.destroy_all
+    reset!
+
+    login_with_passkey(user)
+
+    assert_login_failed
+  end
+
+  test 'passkey login without challenge fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+
+    credential = @client.get(challenge: WebAuthn.configuration.encoder.encode(SecureRandom.random_bytes(32)),
+                             user_verified: true, user_handle: WebAuthn.configuration.encoder.decode(user.reload.webauthn_id))
+    post passkey_sessions_path, params: { credential: }, as: :json
+
+    assert_login_failed
+  end
+
+  test 'replaying used challenge with old session cookie fails' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+
+    post passkey_session_options_path, as: :json
+    old_cookies = cookies.to_hash
+    credential = @client.get(challenge: response.parsed_body['challenge'], user_verified: true, sign_count: 0,
+                             user_handle: WebAuthn.configuration.encoder.decode(user.reload.webauthn_id))
+    post passkey_sessions_path, params: { credential: }, as: :json
+    assert_response :ok
+
+    reset!
+    old_cookies.each { |name, value| cookies[name] = value }
+    post passkey_sessions_path, params: { credential: }, as: :json
+
+    assert_login_failed
+  end
+
+  test 'retired user cannot log in with passkey' do
+    user = users(:kimura)
+    login_with_password(user)
+    register_passkey(name: 'MacBook')
+    reset!
+    user.update_column(:retired_on, Date.current) # rubocop:disable Rails/SkipsModelValidations
+
+    login_with_passkey(user)
+
+    assert_response :unprocessable_entity
+    assert_equal '退会したユーザーです。', flash[:alert]
+    assert_nil session[:user_id]
+  end
+
   test 'user can delete only own passkey' do
     user = users(:kimura)
     login_with_password(user)
@@ -85,6 +174,14 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     assert_redirected_to current_user_passkeys_path
   end
 
+  test 'passkeys link is shown on profile edit page' do
+    login_with_password(users(:kimura))
+
+    get edit_current_user_path
+
+    assert_select 'a[href=?]', current_user_passkeys_path
+  end
+
   private
 
   def login_with_password(user)
@@ -96,5 +193,20 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     options = response.parsed_body
     credential = @client.create(challenge: options['challenge'], user_verified: true)
     post current_user_passkeys_path, params: { name:, credential: }, as: :json
+  end
+
+  def login_with_passkey(user, user_handle: user.reload.webauthn_id, user_verified: true)
+    post passkey_session_options_path, as: :json
+    options = response.parsed_body
+    credential = @client.get(challenge: options['challenge'], user_verified:,
+                             user_handle: WebAuthn.configuration.encoder.decode(user_handle))
+    post passkey_sessions_path, params: { credential:, remember: '1' }, as: :json
+  end
+
+  def assert_login_failed
+    assert_response :unprocessable_entity
+    assert_equal login_path, response.parsed_body['location']
+    assert_equal 'パスキーでログインできませんでした。', flash[:alert]
+    assert_nil session[:user_id]
   end
 end
