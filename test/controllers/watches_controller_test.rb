@@ -61,12 +61,15 @@ class WatchesControllerTest < ActionDispatch::IntegrationTest
       watchable_id: report.id,
       watchable_type: Report.name
     }
+    referer = report_path(report)
 
     assert_difference -> { Watch.count }, 1 do
-      post watches_path, params:
+      post watches_path, params:,
+                         headers: { referer: referer }
     end
 
     assert_response :redirect
+    assert_redirected_to referer
   end
 
   test 'destroy destroys a watch and replaces the watch toggle with a Turbo Stream' do
