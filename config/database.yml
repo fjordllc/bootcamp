@@ -86,4 +86,5 @@ production:
   username: <%= ENV['DB_USER'] %>
   password: <%= ENV['DB_PASS'] %>
   connection_retries: 5
-  retry_deadline: 5
+  retry_deadline: 2.5
+  connect_timeout: 2
