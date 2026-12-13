@@ -11,7 +11,7 @@ class WatchesController < ApplicationController
     if @watch.save
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_back(fallback_location: root_path) }
+        format.html { redirect_to(url_from(request.referer) || root_path) }
       end
     else
       head :unprocessable_entity
