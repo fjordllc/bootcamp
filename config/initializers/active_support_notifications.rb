@@ -40,6 +40,7 @@ Rails.application.reloader.to_prepare do
   ActiveSupport::Notifications.subscribe('came_comment_in_talk', CommentNotifierForAdmin.new)
   ActiveSupport::Notifications.subscribe('graduation.update', GraduationNotifier.new)
   ActiveSupport::Notifications.subscribe('comeback.update', ComebackNotifier.new)
+  ActiveSupport::Notifications.subscribe('check.create', ProductCheckCommenter.new)
 
   learning_status_updater = LearningStatusUpdater.new
   ActiveSupport::Notifications.subscribe('product.save', learning_status_updater)
