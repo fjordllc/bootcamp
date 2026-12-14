@@ -224,7 +224,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
     t.integer "commentable_id"
     t.string "commentable_type", default: "Report"
     t.datetime "created_at", precision: nil
-    t.text "description"
+    t.text "description", null: false
     t.datetime "updated_at", precision: nil
     t.integer "user_id"
     t.index ["commentable_id"], name: "index_comments_on_commentable_id"
