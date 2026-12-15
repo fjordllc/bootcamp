@@ -39,6 +39,13 @@ article.thread-comment.comment [
         pre.a-raw.language-md.is-hidden.js-comment-raw
           code
             = comment.description
+      - if pjord_comment_opt_out_notice?(comment, user)
+        hr.a-border-tint
+        .thread-comment__pjord-notice
+          p
+            | 日報へのAIのコメントをやめたい場合は
+            = link_to 'こちら', edit_current_user_path(anchor: 'pjord-comment'), class: 'a-text-link'
+            | からOFFにしてください。
       hr.a-border-tint
       .thread-comment__reactions
         = render 'reactions/reactions', reactionable: comment
