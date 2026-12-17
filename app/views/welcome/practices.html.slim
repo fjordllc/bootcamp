@@ -2,6 +2,10 @@
 - set_meta_tags(site: 'FJORD BOOT CAMP（フィヨルドブートキャンプ）',
   description: 'フィヨルドブートキャンプの学習内容一覧を表示しています。FBCは現場の即戦力になるためのスキルとプログラミングの楽しさを伝える、現役ソフトウェアエンジニアが考える理想のプログラミングスクールの実現に励んでいます。')
 
+- courses = [{ title: 'Railsエンジニア', anchor: 'rails-course' },
+             { title: 'フロントエンドエンジニア', anchor: 'front-end-course' },
+             { title: 'Webエンジニア（Omarchy）', anchor: 'omarchy-course' }]
+
 article.lp
   header.lp-content.is-lp-bg-main.is-hero
     .l-container.is-xl
@@ -16,11 +20,11 @@ article.lp
                 br
                 | 選べる
                 strong
-                  | 2つのコース
+                  | 3つのコース
             .lp-hero-info__description
               p
-                | 現在、FBCには「Railsエンジニアコース」と「フロントエンドエンジニアコース」があり、
-                | どちらもプログラミング未経験者を想定しているので、基礎から始まり、最終的にはチーム開発、
+                | 現在、FBCには「Railsエンジニアコース」「フロントエンドエンジニアコース」「Webエンジニアコース（Omarchy）」があり、
+                | どれもプログラミング未経験者を想定しているので、基礎から始まり、最終的にはチーム開発、
                 | 自作サービスリリースがあります。
             .lp-actions
               ul.lp-actions__items
@@ -51,24 +55,27 @@ article.lp
                 .l-inner-container.is-sm
                   .a-short-text
                     p
-                      | Railsエンジニアコースとフロントエンドエンジニアコースの2つのコースがあります。料金はどちらも同じです。
-                      | どちらのコースも、最初は共通のカリキュラムからスタートし、その後に専門分野に分かれて学んでいきます。最終的には、自分で考えたWebサービスを作ってリリースすることを目指します。また、どちらのコースでもチーム開発を体験できるので、実践的なスキルが身につきます。
+                      | Railsエンジニアコース、フロントエンドエンジニアコース、Webエンジニアコース（Omarchy）の3つのコースがあります。料金はどれも同じです。
+                      | どのコースも、最初は共通のカリキュラムからスタートし、その後に専門分野に分かれて学んでいきます。最終的には、自分で考えたWebサービスを作ってリリースすることを目指します。また、どのコースでもチーム開発を体験できるので、実践的なスキルが身につきます。
 
             .lp-content-stack__item
-              .lp-course-selection__items
-                .l-inner-container.is-xl
-                  .row.is-gutter-width-32
-                    .col-xs-6
-                      - course = Course.find_by(title: 'Railsエンジニア')
-                      - if course
-                        = render('course_practices', course: course)
-                      - else
-                        p コースが見つかりませんでした。
-                    .col-xs-6
-                      - course = Course.find_by(title: 'フロントエンドエンジニア')
-                      - if course
-                        = render('course_practices', course: course)
-                      - else
-                        p コースが見つかりませんでした。
+              .lp-course-practices
+                .lp-course-selection-nav.is-practices
+                  .l-inner-container.is-md
+                    .lp-course-selection-nav__inner
+                      ul.lp-course-selection-nav__items
+                        - courses.each do |course|
+                          li.lp-course-selection-nav__item
+                            = link_to course[:title], "##{course[:anchor]}", class: 'lp-course-selection-nav__item-link'
+                .lp-course-practices__items
+                  - courses.each do |course|
+                    .lp-course-practices__item
+                      .lp-course-selection-item__anchor(id=course[:anchor])
+                      .l-inner-container.is-xl
+                        - record = Course.find_by(title: course[:title])
+                        - if record
+                          = render('course_practices', course: record)
+                        - else
+                          p コースが見つかりませんでした。
 
 = render partial: 'welcome/process', locals: { is_certified_reskill_courses_page: false }

@@ -59,6 +59,7 @@ class UsersController < ApplicationController # rubocop:todo Metrics/ClassLength
   def new
     @user = User.new(@registration_invitation || params.permit(:course_id, :company_id))
     assign_role(@user)
+    @user.apply_course_default_os
 
     respond_to do |format|
       format.html
@@ -73,6 +74,7 @@ class UsersController < ApplicationController # rubocop:todo Metrics/ClassLength
     @user.assign_attributes(@registration_invitation) if @registration_invitation
     assign_role(@user)
     @user.course_id ||= Course.first.id
+    @user.apply_course_default_os
     @user.build_discord_profile
     @user.credit_card_payment = params[:credit_card_payment]
     @user.uploaded_avatar = user_params[:avatar]
@@ -213,7 +215,7 @@ class UsersController < ApplicationController # rubocop:todo Metrics/ClassLength
       :password_confirmation, :job, :organization,
       :os, { experiences: [] }, :editor, :other_editor,
       :company_id, :nda, :avatar,
-      :job_seeker,
+      :job_seeker, :pc_loan_requested,
       :tag_list, :after_graduation_hope, :feed_url,
       :country_code, :subdivision_code, :invoice_payment,
       :credit_card_payment,

@@ -1,6 +1,7 @@
 - title 'Webエンジニアコース（Omarchy）'
 - set_meta_tags(site: 'FJORD BOOT CAMP（フィヨルドブートキャンプ）',
   description: 'AIエージェントの利用に最適なOS「Omarchy」で、Ruby on RailsのWebアプリ開発を基礎から学ぶプログラミング未経験者向けのコースです。先着10名に学習用PCを無料で貸し出します。')
+- omarchy_link = link_to('Omarchy', 'https://omarchy.org/', class: 'lp-text-link', target: '_blank', rel: 'noopener')
 
 article.lp
   header.lp-content.is-lp-bg-main.is-hero
@@ -12,21 +13,24 @@ article.lp
               h1.lp-hero-info__title
                 | Webエンジニアコース（Omarchy）
               h2.lp-hero-info__catchcopy
-                | AIエージェントの利用に最適なOS
-                br
-                | 「Omarchy」でWeb開発を学ぶ
+                span.lp-hero-info__catchcopy-phrase
+                  | 「Omarchy」で
+                span.lp-hero-info__catchcopy-phrase
+                  | Web開発を学ぶ
             .lp-hero-info__description
               p
                 | プログラミング未経験者向けの新コースです。
-                | Omarchyを使い、Ruby on RailsでWebアプリ開発を基礎から学びます。
-            .lp-actions
+                | #{omarchy_link}を使い、Ruby on RailsでWebアプリ開発を基礎から学びます。
+            .lp-actions.is-cta
               ul.lp-actions__items
                 li.lp-actions__item
-                  = link_to new_inquiry_path, class: 'a-button is-xl is-secondary-border is-block' do
-                    | お問い合わせ
-                li.lp-actions__item
-                  = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block' do
+                  = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
                     | 参加登録
+            .lp-hero-info__description.lp-hero-inquiry
+              p
+                | ご不明な点は
+                = link_to 'お問い合わせ', new_inquiry_path, class: 'lp-text-link'
+                | からお気軽にどうぞ。
         .lp-content__end
           .lp-hero-visual
             = image_tag('own-machine.svg', class: 'lp-hero-visual__image', alt: '学習用ノートPCのイメージイラスト')
@@ -48,24 +52,32 @@ article.lp
                       h3.lp-card-title.text-center
                         | 先着10名に
                         br
-                        | 学習用PCを無料で貸し出し
+                        | 学習用PCを
+                        strong.lp-emphasis.is-strong
+                          | 無料
+                        | で貸し出し
                       .lp-card-description
                         .a-short-text
                           p
                             | 自分のPCがなくても受講できます。
-                            | Omarchyが入った学習用PCを、先着10名に無料で貸し出します。
+                            | #{omarchy_link}がセットアップされた学習用PCを、先着10名に無料で貸し出します。
                 .col-xs-12.col-md-6
                   section.lp-top-image-section
                     .lp-top-image-section__inner.a-card
                       h3.lp-card-title.text-center
                         | 卒業、または12か月以上の受講で
                         br
-                        | 貸出PCをそのまま進呈
+                        | 貸出PCをそのまま
+                        strong.lp-emphasis.is-strong
+                          | 進呈
                       .lp-card-description
                         .a-short-text
                           p
                             | コースを卒業した方、または12か月以上受講した方には、
-                            | 貸し出したPCをそのまま差し上げます。
+                            | 貸し出したPCを
+                            strong.lp-emphasis.is-strong
+                              | そのまま差し上げます
+                            | 。
             .lp-content-stack__item
               .l-inner-container.is-md
                 h3.lp-card-title.text-center
@@ -86,15 +98,27 @@ article.lp
           .l-inner-container.is-md
             .a-short-text
               p
-                | OmarchyをAIエージェント時代の「プログラマー養成ギプス」として活用します。
+                | AIを使いこなしてシステムを作るエンジニアは現在ますます求められています。
+                | AIはコードを書けるようになりましたが、現状コードの読み書きができないエンジニアを採用する会社はありません。
               p
-                | 最初の課題からOmarchyを使います。
+                | フィヨルドブートキャンプではコードの読み書きからAIエージェントの使いこなしまでしっかり学びます。
+              p
+                | そんな時代の
+                strong.lp-emphasis
+                  | プログラマー養成加速ギプス
+                | として#{omarchy_link}を使います。
+              p
+                | 最初の課題から#{omarchy_link}を使います。
                 | コードを書き、ターミナルで動かし、結果を確かめながら、
                 | AIエージェントと開発するための基礎を身につけます。
               p
-                | 開講時は「Railsエンジニアコース」と同じカリキュラムを使います。
-                | Omarchyのセットアップ教材や、AIエージェントが変更したコードを読み解き、
-                | 動作を確かめる演習を順次追加します。
+                | 既存の「Railsエンジニアコース」のカリキュラムに、#{omarchy_link}のセットアップや使いこなし、AIエージェントが変更したコードを読み解いて動作を確かめる演習を順次追加していきます。
+            figure.lp-screenshot.is-xs
+              = image_tag('practices/practices_main.svg', class: 'lp-screenshot__illustration', alt: 'フィヨルドブートキャンプのカリキュラムのイメージイラスト', width: 800, height: 800, loading: 'lazy')
+            .lp-actions.mt-8
+              ul.lp-actions__items
+                li.lp-actions__item
+                  = link_to 'コース内容を確認する', practices_path(anchor: 'omarchy-course'), class: 'a-button is-xl is-primary-border is-block'
 
   section.lp-content.is-lp-bg-1.is-top-title#about-omarchy
     .l-container.is-xl
@@ -107,10 +131,127 @@ article.lp
           .l-inner-container.is-md
             .a-short-text
               p
-                | OmarchyはRuby on Railsの作者であるDHHが開発したLinux OSです。
-                | エディタやターミナルが設定済みで、AIエージェントを使った開発を始めやすいのが特徴です。
+                | #{omarchy_link}はAIエージェント時代のための最新のLinux OSです。
+              p
+                | Ruby on Railsの作者であるDHH氏が開発したのでWeb開発を学ぶのにも最高のOSです。
+          figure.lp-screenshot
+            = image_tag('welcome/omarchy_course/omarchy-desktop.webp', class: 'lp-screenshot__image', alt: 'Omarchyのデスクトップ。AIエージェントのOpenCodeがRailsアプリにコメント機能を追加し、その変更をエディタとGitの画面で確かめている様子', width: 1600, height: 900, loading: 'lazy')
+            figcaption.lp-screenshot__caption
+              | AIエージェント（OpenCode）にRailsアプリの機能追加を頼み、その変更をエディタとGitで確かめているところ。
 
-  section.lp-content.is-lp-bg-2.is-top-title#entry
+  section.lp-content.is-lp-bg-2.is-top-title#why-omarchy
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | なぜOmarchyなのか
+        .lp-content__end
+          .lp-content-stack
+            .lp-content-stack__item
+              .l-inner-container.is-md
+                .a-short-text
+                  p
+                    | #{omarchy_link}はAIエージェント時代の開発に最適なOSです。学習のはじめから最新の開発環境で効率よく学んでほしいからです。
+                  p
+                    | WindowsやMacのようにOSの提供するものをただつかうだけではなく、アプリやOS自体を自らAIをつかって変えていく、そういった開発体験をしていただきたいです。
+                  p
+                    | フィヨルドブートキャンプでは、#{omarchy_link}を紹介するイベントを開催しています。
+                    | メンターのkomagataはミートアップを主催するほどに#{omarchy_link}に惚れ込んでいます。
+            .lp-content-stack__item
+              .row.is-gutter-width-32
+                .col-xs-12.col-md-6
+                  section.lp-top-image-section
+                    .lp-top-image-section__inner.a-card
+                      = link_to 'https://bootcamp.fjord.jp/articles/209' do
+                        = image_tag('welcome/omarchy_course/event-fbc-omarchy-ai-os.webp', class: 'lp-event-image', alt: 'AIロボットが運転する空飛ぶ車にDHH氏が乗り、取り残されたキャラクターが手を振っているイラスト', width: 1200, height: 630, loading: 'lazy')
+                      h3.lp-card-title.is-sm.text-center
+                        | AI時代のOS Omarchyとは？
+                      .lp-card-description
+                        .a-short-text
+                          p
+                            | 2026年10月30日に開催した、フィヨルドブートキャンプの公開ミートアップです。
+                            | メンターのkomagataが、#{omarchy_link}の特徴や魅力、実際に使ってアプリを開発してみた話を紹介しました。
+                          p
+                            = link_to '発表の動画と資料を見る', 'https://bootcamp.fjord.jp/articles/209', class: 'lp-text-link'
+                .col-xs-12.col-md-6
+                  section.lp-top-image-section
+                    .lp-top-image-section__inner.a-card
+                      = link_to 'https://docs.komagata.org/6488', target: '_blank', rel: 'noopener' do
+                        = image_tag('welcome/omarchy_course/event-omarchy-tokyo-night-photo.webp', class: 'lp-event-image', alt: 'Omarchy Tokyo NightでOmarchyの画面を見せながら発表するDHH氏', width: 1200, height: 900, loading: 'lazy')
+                      h3.lp-card-title.is-sm.text-center
+                        | Omarchy Tokyo Night
+                      .lp-card-description
+                        .a-short-text
+                          p
+                            | 2026年10月14日に開催した、#{omarchy_link}の東京ミートアップです。
+                            | #{omarchy_link}の作者DHH氏も登壇し、定員77名に対して138名の申し込みがありました。
+                          p
+                            = link_to '発表の動画を見る', 'https://docs.komagata.org/6495', class: 'lp-text-link', target: '_blank', rel: 'noopener'
+                            | （
+                            = link_to 'イベントレポート', 'https://docs.komagata.org/6488', class: 'lp-text-link', target: '_blank', rel: 'noopener'
+                            | ）
+
+  section.lp-content.is-lp-bg-1.is-top-title#learning-pc
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | 学習用PC
+        .lp-content__end
+          .l-inner-container.is-md
+            .a-short-text
+              p
+                | 第10世代Intel CPUを搭載したLet's note CF-SV9のラップトップPCに#{omarchy_link}をセットアップしてフィヨルドブートキャンプ仕様にカスタマイズしたものを提供します。
+              p
+                | #{omarchy_link}はWindows 11では遅めのPCでも極めて快適に動作します。CF-SV9は16GBのメモリと1kg未満の重量、赤外線付きカメラを搭載しており、#{omarchy_link}での学習に最適です。
+              p
+                | （自分で#{omarchy_link}のPCが用意できる方は無料貸し出しPCの応募をする必要はありません）
+            figure.lp-screenshot.is-sm
+              = image_tag('welcome/omarchy_course/learning-pc-illustration.svg', class: 'lp-screenshot__illustration', alt: 'Omarchyをセットアップした学習用ラップトップPCのイラスト', width: 800, height: 500, loading: 'lazy')
+
+  section.lp-content.is-lp-bg-2.is-top-title#pricing
+    .l-container.is-xl
+      .lp-content__inner
+        .lp-content__start
+          header.lp-content__header
+            h2.lp-content-title.text-center.is-border-bottom
+              | 料金
+        .lp-content__end
+          .lp-content-stack
+            .lp-content-stack__item
+              p.lp-price
+                span.lp-price__label
+                  | 月額
+                span.lp-price__value
+                  span.lp-price__amount
+                    | 32,780
+                  span.lp-price__currency
+                    | 円
+                  span.lp-price__details
+                    span.lp-price__tax
+                      | （税込）
+            .lp-content-stack__item
+              .l-inner-container.is-md
+                .a-short-text
+                  p
+                    | 料金はほかのコースと同じです。
+                    | 学習用PCの貸し出しに追加の料金はかかりません。
+                  p
+                    | FBCはサブスク課金の方式を採用しています。
+                    | 入会金や初期費用はかからず、最初に大金を支払う必要がありません。
+                    | 退会すればそれ以降の料金は発生しないので、
+                    | 事情が変わって学習を続けられなくなった場合でも、リスクを最小限に抑えることができます。
+            .lp-content-stack__item
+              = render 'welcome/pricing_features'
+            .lp-content-stack__item
+              .lp-actions
+                .lp-actions__items
+                  .lp-actions__item
+                    = link_to '料金について詳しく', pricing_path, class: 'a-button is-xl is-primary-border is-block'
+
+  section.lp-content.is-lp-bg-1.is-top-title#entry
     .l-container.is-xl
       .lp-content__inner
         .lp-content__start
@@ -123,15 +264,22 @@ article.lp
               .l-inner-container.is-md
                 .a-short-text
                   p.text-center
-                    | 料金は
-                    = link_to '料金ページ', pricing_path
-                    | をご覧ください。ご不明な点はお気軽にお問い合わせください。
+                    | コースを選んで参加登録に進んでください。
+                    | 機能制限無しのお試し期間があり、期間中に退会すれば利用料はかかりません。
             .lp-content-stack__item
-              .lp-actions
+              .lp-actions.is-cta
                 ul.lp-actions__items
                   li.lp-actions__item
-                    = link_to new_inquiry_path, class: 'a-button is-xl is-primary-border is-block' do
-                      | お問い合わせ
-                  li.lp-actions__item
-                    = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block' do
+                    = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
                       | 参加登録
+            .lp-content-stack__item
+              .l-inner-container.is-sm
+                .a-card.lp-entry-inquiry
+                  .lp-entry-inquiry__body
+                    h3.lp-card-title.is-sm.text-center
+                      | お問い合わせ
+                    .a-short-text
+                      p.text-center
+                        | コースの内容や学習用PCの貸し出しについて、ご不明な点はお気軽にお問い合わせください。
+                    = link_to new_inquiry_path, class: 'a-button is-md is-primary-border lp-entry-inquiry__button' do
+                      | お問い合わせ

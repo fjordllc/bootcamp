@@ -142,3 +142,98 @@ courses_category29:
   course: course5
   category: category25
   position: 2
+
+courses_category30:
+  course: course6
+  category: category1
+  position: 1
+
+courses_category31:
+  course: course6
+  category: category26
+  position: 2
+
+courses_category32:
+  course: course6
+  category: category2
+  position: 3
+
+courses_category33:
+  course: course6
+  category: category3
+  position: 4
+
+courses_category34:
+  course: course6
+  category: category4
+  position: 5
+
+courses_category35:
+  course: course6
+  category: category5
+  position: 6
+
+courses_category36:
+  course: course6
+  category: category6
+  position: 7
+
+courses_category37:
+  course: course6
+  category: category7
+  position: 8
+
+courses_category38:
+  course: course6
+  category: category8
+  position: 9
+
+courses_category39:
+  course: course6
+  category: category9
+  position: 10
+
+courses_category40:
+  course: course6
+  category: category10
+  position: 11
+
+courses_category41:
+  course: course6
+  category: category11
+  position: 12
+
+courses_category42:
+  course: course6
+  category: category12
+  position: 13
+
+courses_category43:
+  course: course6
+  category: category13
+  position: 14
+
+courses_category44:
+  course: course6
+  category: category14
+  position: 15
+
+courses_category45:
+  course: course6
+  category: category15
+  position: 16
+
+courses_category46:
+  course: course6
+  category: category16
+  position: 17
+
+courses_category47:
+  course: course6
+  category: category22
+  position: 18
+
+courses_category48:
+  course: course6
+  category: category23
+  position: 19

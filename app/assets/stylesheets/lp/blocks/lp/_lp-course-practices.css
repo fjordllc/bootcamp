@@ -1,0 +1,62 @@
+.lp-course-selection-nav.is-practices {
+  background-color: var(--lp-bg-1, transparent);
+}
+
+.lp-course-selection-nav.is-practices .lp-course-selection-nav__item:not(:first-child, :last-child) .lp-course-selection-nav__item-link {
+  margin-right: -1px;
+}
+
+@media (width >= 48em) {
+  .lp-course-selection-nav.is-practices .lp-course-selection-nav__item-link {
+    font-size: 0.875rem;
+  }
+}
+
+.lp-course-selection-item__categories.is-columns {
+  display: block;
+}
+
+.lp-course-selection-item__categories.is-columns .lp-category-practices {
+  break-inside: avoid;
+  margin-bottom: 0.75rem;
+}
+
+@media (width >= 48em) {
+  .lp-course-selection-item__categories.is-columns {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+}
+
+@media (width >= 64em) {
+  .lp-course-selection-item__categories.is-columns {
+    columns: 3;
+  }
+}
+
+.lp-course-practices__items {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  margin-top: 2rem;
+}
+
+.lp-course-selection-nav.is-practices {
+  top: 3.5625rem;
+}
+
+.lp-course-practices .lp-course-selection-item__anchor {
+  top: -8.5rem;
+}
+
+@media (width <= 47.9375em) {
+  .lp-content-sub-title.is-course-practices {
+    font-size: 1.25rem;
+  }
+}
+
+@media (width >= 64em) {
+  .lp-content-sub-title.is-course-choice {
+    font-size: 1.5rem;
+  }
+}

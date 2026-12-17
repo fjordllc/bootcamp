@@ -1,0 +1,17 @@
+.form-item
+  = f.label :pc_loan_requested, class: 'a-form-label' do
+    | #{User.human_attribute_name :pc_loan_requested}（任意）
+  ul.block-checks.is-1-item
+    li.block-checks__item
+      .a-block-check.is-checkbox
+        = f.check_box :pc_loan_requested, class: 'a-toggle-checkbox'
+        = f.label :pc_loan_requested, class: 'a-block-check__label is-ta-left' do
+          | 学習用PC貸し出しを希望する
+  .a-form-help
+    p
+      | Omarchyをセットアップした学習用PCを、先着10名に無料で貸し出します。
+      | 自分でOmarchyのPCを用意できる方は、チェックする必要はありません。
+    p
+      | お申し込みには、
+      = link_to '利用規約の「学習用PC貸与特約」', tos_path(anchor: 'pc-loan'), target: '_blank', rel: 'noopener'
+      | への同意が必要です。チェックすると同意したものとみなします。
