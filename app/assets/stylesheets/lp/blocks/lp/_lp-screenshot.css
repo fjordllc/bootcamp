@@ -89,3 +89,55 @@
     font-size: 1.75rem;
   }
 }
+
+.lp-pc-rules {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.25rem;
+}
+
+.lp-pc-rules__items {
+  margin: 1.25rem 0 0;
+}
+
+.lp-pc-rules__item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--border-tint);
+}
+
+.lp-pc-rules__item:last-child {
+  border-bottom: 1px solid var(--border-tint);
+}
+
+.lp-pc-rules__label {
+  font-weight: 700;
+  color: var(--main);
+}
+
+.lp-pc-rules__body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.lp-pc-rules__more {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.lp-pc-rules__more a.lp-text-link {
+  text-decoration: underline;
+}
+
+@media (width >= 48em) {
+  .lp-pc-rules {
+    padding: 2rem 2.5rem;
+  }
+
+  .lp-pc-rules__item {
+    grid-template-columns: 12rem 1fr;
+    gap: 1.5rem;
+  }
+}

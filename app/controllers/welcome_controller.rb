@@ -73,7 +73,9 @@ class WelcomeController < ApplicationController
     @omarchy_course = Course.preload(categories: :practices).find_by(title: Course::OMARCHY_COURSE)
   end
 
-  def omarchy_course; end
+  def omarchy_course
+    @signup_path = new_user_path(course_id: Course.omarchy_course&.id)
+  end
 
   private
 

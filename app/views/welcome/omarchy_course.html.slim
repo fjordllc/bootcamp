@@ -24,7 +24,7 @@ article.lp
             .lp-actions.is-cta
               ul.lp-actions__items
                 li.lp-actions__item
-                  = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
+                  = link_to @signup_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
                     | 参加登録
             .lp-hero-info__description.lp-hero-inquiry
               p
@@ -154,7 +154,7 @@ article.lp
                   p
                     | #{omarchy_link}はAIエージェント時代の開発に最適なOSです。学習のはじめから最新の開発環境で効率よく学んでほしいからです。
                   p
-                    | WindowsやMacのようにOSの提供するものをただつかうだけではなく、アプリやOS自体を自らAIをつかって変えていく、そういった開発体験をしていただきたいです。
+                    | OmarchyはAIエージェントを全面的につかって開発されているOSです。WindowsやMacのように大企業の開発しているOSに比べてアップデート速度は非常に早いです。そしてAIエージェントを使ってOS自身も利用者自ら変えていく、そういった開発体験をしていただきたいのです。
                   p
                     | フィヨルドブートキャンプでは、#{omarchy_link}を紹介するイベントを開催しています。
                     | メンターのkomagataはミートアップを主催するほどに#{omarchy_link}に惚れ込んでいます。
@@ -208,8 +208,46 @@ article.lp
                 | #{omarchy_link}はWindows 11では遅めのPCでも極めて快適に動作します。CF-SV9は16GBのメモリと1kg未満の重量、赤外線付きカメラを搭載しており、#{omarchy_link}での学習に最適です。
               p
                 | （自分で#{omarchy_link}のPCが用意できる方は無料貸し出しPCの応募をする必要はありません）
+              p
+                | 学習用PCにLet's noteを選んだ理由は、ブログ記事
+                = link_to "「なぜLet's noteなのか」", article_path(214), class: 'lp-text-link'
+                | にまとめています。
             figure.lp-screenshot.is-sm
               = image_tag('welcome/omarchy_course/learning-pc-illustration.svg', class: 'lp-screenshot__illustration', alt: 'Omarchyをセットアップした学習用ラップトップPCのイラスト', width: 800, height: 500, loading: 'lazy')
+          .l-inner-container.is-md
+            section.a-card.lp-pc-rules
+              h3.lp-card-title.text-center
+                | 貸し出しについての主な決まり
+              dl.lp-pc-rules__items
+                .lp-pc-rules__item
+                  dt.lp-pc-rules__label
+                    | 故障したとき
+                  dd.lp-pc-rules__body
+                    | 普通に使っていて故障した場合は、当社の費用で修理するか、代わりのPCと交換します。
+                .lp-pc-rules__item
+                  dt.lp-pc-rules__label
+                    | 壊した・なくしたとき
+                  dd.lp-pc-rules__body
+                    | 故意や過失で壊した場合は修理代の実費を、なくした場合や盗まれた場合は所定の額をご負担いただきます。いずれも上限は30,000円（税込）です。
+                .lp-pc-rules__item
+                  dt.lp-pc-rules__label
+                    | 使い方
+                  dd.lp-pc-rules__body
+                    | ソフトウェアの設定変更や再インストールは自由です。分解や部品の交換、改造はできません。
+                .lp-pc-rules__item
+                  dt.lp-pc-rules__label
+                    | 卒業・12か月以上受講
+                  dd.lp-pc-rules__body
+                    | PCを無料で差し上げます。そのままご自身のPCとしてお使いください。
+                .lp-pc-rules__item
+                  dt.lp-pc-rules__label
+                    | 途中で退会したとき
+                  dd.lp-pc-rules__body
+                    | 14日以内に返却してください。送料は当社が負担します。
+              p.lp-pc-rules__more
+                | 詳しくは
+                = link_to '利用規約の「学習用PC貸与特約」', tos_path(anchor: 'pc-loan'), class: 'lp-text-link'
+                | をご覧ください。
 
   section.lp-content.is-lp-bg-2.is-top-title#pricing
     .l-container.is-xl
@@ -264,13 +302,13 @@ article.lp
               .l-inner-container.is-md
                 .a-short-text
                   p.text-center
-                    | コースを選んで参加登録に進んでください。
+                    | 参加登録に進んでください。
                     | 機能制限無しのお試し期間があり、期間中に退会すれば利用料はかかりません。
             .lp-content-stack__item
               .lp-actions.is-cta
                 ul.lp-actions__items
                   li.lp-actions__item
-                    = link_to choose_courses_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
+                    = link_to @signup_path, class: 'a-button is-xl is-warning is-block lp-cta-button' do
                       | 参加登録
             .lp-content-stack__item
               .l-inner-container.is-sm

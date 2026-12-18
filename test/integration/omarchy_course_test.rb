@@ -10,6 +10,6 @@ class OmarchyCourseTest < ActionDispatch::IntegrationTest
     assert_select 'h1', 'Webエンジニアコース（Omarchy）'
     assert_select 'h3', /先着10名に/
     assert_select 'h3', /貸出PCをそのまま進呈/
-    assert_select "a[href='#{choose_courses_path}']", text: '参加登録'
+    assert_select "a[href='#{new_user_path(course_id: courses(:course6).id)}']", text: '参加登録', count: 2
   end
 end
