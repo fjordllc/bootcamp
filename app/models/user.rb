@@ -51,7 +51,8 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     mac: 0,
     mac_apple: 2,
     linux: 1,
-    windows_wsl2: 3
+    windows_wsl2: 3,
+    linux_omarchy: 4
   }, prefix: true
 
   enum :editor, {
@@ -581,6 +582,10 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   def submitted?(coding_test)
     coding_test_submissions.exists?(coding_test_id: coding_test.id)
+  end
+
+  def apply_course_default_os
+    self.os ||= :linux_omarchy if course&.omarchy?
   end
 
   def away?

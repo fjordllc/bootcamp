@@ -2,6 +2,7 @@
 
 class Course < ApplicationRecord
   RAILS_COURSE = 'Railsエンジニア'
+  OMARCHY_COURSE = 'Webエンジニア（Omarchy）'
   DEFAULT_COURSE = RAILS_COURSE
 
   has_many :courses_categories, dependent: :destroy
@@ -18,5 +19,13 @@ class Course < ApplicationRecord
 
   def self.rails_course
     find_by(title: RAILS_COURSE)
+  end
+
+  def self.omarchy_course
+    find_by(title: OMARCHY_COURSE)
+  end
+
+  def omarchy?
+    title == OMARCHY_COURSE
   end
 end

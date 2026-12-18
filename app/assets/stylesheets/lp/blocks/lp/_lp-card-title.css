@@ -56,3 +56,9 @@
   position: relative;
   top: -1px;
 }
+
+@media (width >= 64em) {
+  .lp-card-title.is-md {
+    font-size: 1.25rem;
+  }
+}
