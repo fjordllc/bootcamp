@@ -75,3 +75,9 @@ course5:
   description: "Linux, Web, Ruby, Railsなどを学んでRailsエンジニアになろう。"
   published: true
   grant: true
+
+course6:
+  title: Webエンジニア（Omarchy）
+  description: |-
+    AIエージェント時代のLinux OS「Omarchy」を使い、Ruby on RailsでWebアプリ開発を基礎から学びます。
+  published: false

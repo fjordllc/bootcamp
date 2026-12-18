@@ -1,65 +1,62 @@
 <!-- Google Ads conversion tracking -->
 <script>
-// Event snippet for サブスクコース申込みへの遷移 conversion page
-function gtag_report_conversion_subscribe(url) {
-  var callback = function () {
+// コンバージョンを送ってから遷移する。gtagが無い（ステージング・広告ブロッカー等）
+// またはコールバックが返ってこない場合でも、必ずurlへ遷移する。
+function gtag_report_conversion_and_go(url, params) {
+  var done = false;
+  var go = function () {
+    if (done) return;
+    done = true;
     if (typeof(url) != 'undefined') {
       window.location = url;
     }
   };
-  gtag('event', 'conversion', {
-      'send_to': 'AW-17419900911/oJRfCNrdhYUcEO-vuvJA',
-      'event_callback': callback
-  });
+  if (typeof(gtag) !== 'function') {
+    go();
+    return false;
+  }
+  params.event_callback = go;
+  setTimeout(go, 1000);
+  try {
+    gtag('event', 'conversion', params);
+  } catch (e) {
+    go();
+  }
   return false;
+}
+
+// Event snippet for サブスクコース申込みへの遷移 conversion page
+function gtag_report_conversion_subscribe(url) {
+  return gtag_report_conversion_and_go(url, {
+      'send_to': 'AW-17419900911/oJRfCNrdhYUcEO-vuvJA'
+  });
 }
 
 // Event snippet for 企業研修申し込みへの遷移 conversion page
 function gtag_report_conversion_corporate_training(url) {
-  var callback = function () {
-    if (typeof(url) != 'undefined') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'conversion', {
+  return gtag_report_conversion_and_go(url, {
       'send_to': 'AW-17419900911/j7FvCPy1kYUcEO-vuvJA',
       'value': 1.0,
-      'currency': 'JPY',
-      'event_callback': callback
+      'currency': 'JPY'
   });
-  return false;
 }
 
 // Event snippet for お問い合わせへの遷移 conversion page
 function gtag_report_conversion_inquiry(url) {
-  var callback = function () {
-    if (typeof(url) != 'undefined') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'conversion', {
+  return gtag_report_conversion_and_go(url, {
       'send_to': 'AW-17419900911/isdDCOHxiYUcEO-vuvJA',
       'value': 1.0,
-      'currency': 'JPY',
-      'event_callback': callback
+      'currency': 'JPY'
   });
-  return false;
 }
 
 // Event snippet for 給付金コース申し込みへ遷移 conversion page
 function gtag_report_conversion_grant(url) {
-  var callback = function () {
-    if (typeof(url) != 'undefined') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'conversion', {
+  return gtag_report_conversion_and_go(url, {
       'send_to': 'AW-17419900911/9wrQCN_Y_IQcEO-vuvJA',
       'value': 1.0,
-      'currency': 'JPY',
-      'event_callback': callback
+      'currency': 'JPY'
   });
-  return false;
 }
 
 document.addEventListener('DOMContentLoaded', function() {

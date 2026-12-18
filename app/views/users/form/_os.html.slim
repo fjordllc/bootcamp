@@ -73,6 +73,13 @@
                 = image_tag('signup/os/linux.svg', class: 'a-block-check__image')
                 span.a-block-check__name
                   = t('activerecord.enums.user.os.linux')
+          li.block-checks__item
+            .a-block-check.is-radio
+              = f.radio_button :os, 'linux_omarchy', id: 'linux_omarchy', class: 'a-toggle-checkbox'
+              label.a-block-check__label.has-icon.is-ta-left(for='linux_omarchy')
+                = image_tag('signup/os/omarchy.svg', class: 'a-block-check__image')
+                span.a-block-check__name
+                  = t('activerecord.enums.user.os.linux_omarchy')
         - unless user.mentor?
           .form-item-group__help
             .a-form-help
