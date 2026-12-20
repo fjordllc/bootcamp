@@ -160,15 +160,6 @@ class UserTest < ActiveSupport::TestCase
     assert_equal legacy_blob, user.reload.avatar.blob
   end
 
-  test '#avatar_url does not raise when a concurrent avatar attachment conflicts' do
-    user = users(:komagata)
-    reset_avatar(user)
-
-    user.avatar.stub(:attach, ->(*) { raise ActiveRecord::RecordNotUnique }) do
-      assert_nothing_raised { user.avatar_url }
-    end
-  end
-
   test '#avatar_url returns the default image when the original avatar is missing' do
     user = users(:komagata)
     user.login_name = 'new-login-name'

@@ -1019,20 +1019,33 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   # 詳細は docs/adr/0006-avatar-blob-keys.md を参照。
   def attach_custom_avatar
     variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
-    custom_blob = ActiveStorage::Blob.create_and_upload!(
-      io: StringIO.new(variant_avatar.download),
-      filename: "#{login_name}.#{AVATAR_FORMAT}",
-      content_type: "image/#{AVATAR_FORMAT}",
-      metadata: { CUSTOM_AVATAR_METADATA_KEY => true },
-      identify: false
-    )
+    custom_blob = create_custom_avatar_blob(StringIO.new(variant_avatar.download))
     attach_avatar_blob(custom_blob)
+  end
+
+  def create_custom_avatar_blob(io)
+    # 同時作成で一意制約違反になったとき同じkeyのblobを再利用できるよう、先にkeyを生成する。
+    key = ActiveStorage::Blob.generate_unique_secure_token
+
+    ActiveStorage::Blob.transaction(requires_new: true) do
+      ActiveStorage::Blob.create_and_upload!(
+        key:,
+        io:,
+        filename: "#{login_name}.#{AVATAR_FORMAT}",
+        content_type: "image/#{AVATAR_FORMAT}",
+        metadata: { CUSTOM_AVATAR_METADATA_KEY => true },
+        identify: false
+      )
+    end
+  rescue ActiveRecord::RecordNotUnique
+    ActiveStorage::Blob.find_by!(key:)
   end
 
   def attach_avatar_blob(custom_blob)
     User.transaction(requires_new: true) do
       avatar.attach(custom_blob)
     end
+    reload
   rescue ActiveRecord::RecordNotUnique
     reload
   end
