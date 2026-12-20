@@ -68,7 +68,7 @@ class WatchesControllerTest < ActionDispatch::IntegrationTest
                          headers: { referer: referer }
     end
 
-    assert_redirected_to referer
+    assert_redirected_to referer, status: :found
   end
 
   test 'destroy destroys a watch and replaces the watch toggle with a Turbo Stream' do
