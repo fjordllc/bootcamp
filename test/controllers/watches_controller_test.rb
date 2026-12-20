@@ -68,7 +68,6 @@ class WatchesControllerTest < ActionDispatch::IntegrationTest
                          headers: { referer: referer }
     end
 
-    assert_response :redirect
     assert_redirected_to referer
   end
 
