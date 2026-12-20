@@ -24,10 +24,13 @@
 
 .lp-faq__header::before {
   content: "Q.";
+  line-height: 1.575rem;
+  top: 0.08rem;
 }
 
 .lp-faq__body::before {
   content: "A.";
+  line-height: 1.4rem;
 }
 
 .lp-faq__title {
@@ -43,6 +46,11 @@
 @media (width >= 48em) {
   .lp-faq__body {
     font-size: 1rem;
+  }
+
+  .lp-faq__body::before {
+    line-height: 1.6rem;
+    top: 0.08rem;
   }
 }
 

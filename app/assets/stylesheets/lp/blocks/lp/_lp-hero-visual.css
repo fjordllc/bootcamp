@@ -15,3 +15,10 @@
     max-height: 26.25rem;
   }
 }
+
+.lp-hero-visual__image.is-illustration {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  max-width: 32rem;
+}
