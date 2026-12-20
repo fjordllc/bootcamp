@@ -1045,7 +1045,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     User.transaction(requires_new: true) do
       avatar.attach(custom_blob)
     end
-    reload
+    avatar.attachment.reload
   rescue ActiveRecord::RecordNotUnique
     reload
   end
