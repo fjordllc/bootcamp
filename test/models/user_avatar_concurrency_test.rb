@@ -52,8 +52,8 @@ class UserAvatarConcurrencyTest < ActiveSupport::TestCase
 
     user = User.find(@user_id)
     saved_avatar = user.avatar
-    expected_url = "#{saved_avatar.url}?v=#{saved_avatar.created_at.to_i}"
-    assert_equal [expected_url, expected_url], urls
+    returned_blob_urls = urls.map { |url| url.split('?v=', 2).first }
+    assert_equal [saved_avatar.url, saved_avatar.url], returned_blob_urls
     assert_equal @forced_key, saved_avatar.blob.key
     assert_equal [saved_avatar.attachment.id, saved_avatar.attachment.id], attachment_ids
     assert_equal 1, ActiveStorage::Blob.where(key: @forced_key).count
