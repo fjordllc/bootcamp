@@ -54,7 +54,7 @@ class WatchesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test 'create returns redirect for a HTML request' do
+  test 'create returns redirect for an HTML request' do
     sign_in(:hajime)
     report = reports(:report1)
     params = {
