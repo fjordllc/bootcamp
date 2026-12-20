@@ -26,15 +26,23 @@ class GrassLearningTimeQuery < Patterns::Query
     <<~SQL
       WITH series AS (
         SELECT date FROM generate_series(:start_date::DATE, :end_date::DATE, '1 day') AS series(date)
+      ), learning_dates AS (
+        SELECT
+          COALESCE(
+            reports.reported_on,
+            (learning_times.started_at AT TIME ZONE 'UTC' AT TIME ZONE :time_zone)::DATE
+          ) AS date,
+          learning_times.finished_at - learning_times.started_at AS duration
+        FROM learning_times
+        LEFT JOIN reports ON learning_times.report_id = reports.id
+        WHERE learning_times.user_id = :user_id
       ), summary AS (
         SELECT
-          reported_on AS date,
-          EXTRACT(epoch FROM SUM(finished_at - started_at)) / 60 / 60 AS total_hour
-        FROM learning_times
-        JOIN reports ON learning_times.report_id = reports.id
-        WHERE reports.user_id = :user_id
-          AND reports.reported_on BETWEEN :start_date AND :end_date
-        GROUP BY reported_on
+          date,
+          EXTRACT(epoch FROM SUM(duration)) / 60 / 60 AS total_hour
+        FROM learning_dates
+        WHERE date BETWEEN :start_date AND :end_date
+        GROUP BY date
       )
       SELECT
         series.date,
@@ -55,7 +63,8 @@ class GrassLearningTimeQuery < Patterns::Query
     {
       start_date: @start_date,
       end_date: @end_date,
-      user_id: @user.id
+      user_id: @user.id,
+      time_zone: Time.zone.tzinfo.name
     }
   end
 end

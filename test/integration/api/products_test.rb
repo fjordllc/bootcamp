@@ -31,6 +31,40 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test 'GET /api/products without a JSON format is not acceptable' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path, headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+  end
+
+  test 'GET /api/products.html is not acceptable' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path(format: :html), headers: { 'Authorization' => "Bearer #{token}" }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+  end
+
+  test 'GET /api/products accepting any format returns JSON' do
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_products_path, headers: { 'Authorization' => "Bearer #{token}", 'Accept' => '*/*' }
+
+    assert_response :ok
+    assert_equal 'application/json', response.media_type
+    assert response.parsed_body.key?('products')
+  end
+
+  test 'GET /api/products without a JSON format requires login first' do
+    get api_products_path
+
+    assert_response :unauthorized
+  end
+
   test 'GET /api/products/:id.json returns review information' do
     product = products(:product1)
 
@@ -116,6 +150,43 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
         headers: { 'Authorization' => "Bearer #{token}" }
 
     assert_response :success
+  end
+
+  test 'GET /api/products/:id returns not acceptable for an HTML request without raising' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => 'text/html' }
+
+    assert_response :not_acceptable
+    assert_empty response.body
+    assert_nil request.get_header('action_dispatch.exception')
+  end
+
+  test 'GET /api/products/:id returns JSON when any format is accepted' do
+    product = products(:product1)
+
+    token = create_token('mentormentaro', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => '*/*' }
+
+    assert_response :ok
+    assert_equal 'application/json', response.media_type
+    assert_equal product.id, response.parsed_body['id']
+  end
+
+  test 'GET /api/products/:id returns forbidden for an HTML request to an incomplete practice by student' do
+    product = products(:product6)
+
+    token = create_token('kimura', 'testtest')
+
+    get api_product_path(product),
+        headers: { 'Authorization' => "Bearer #{token}", 'Accept' => 'text/html' }
+
+    assert_response :forbidden
   end
 
   test 'returns json error with invalid token' do
@@ -252,7 +323,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
          params: { product: { practice_id: practice.id, body: 'APIから提出します。', wip: false } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not update product with read scope' do
@@ -263,7 +334,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
           params: { product: { body: 'APIから更新します。' } }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'can not delete product with read scope' do
@@ -275,7 +346,7 @@ class API::ProductsTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns validation error when creating invalid product' do

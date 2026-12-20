@@ -76,6 +76,9 @@ class UserTest < ActiveSupport::TestCase
     report.learning_times << LearningTime.new(started_at: '2018-01-01 23:00:00', finished_at: '2018-01-02 01:00:00')
     report.save!
     assert_equal 4, user.total_learning_time
+
+    LearningTime.create!(user:, started_at: '2018-01-03 10:00:00', finished_at: '2018-01-03 11:30:00')
+    assert_equal 5.5, user.total_learning_time
   end
 
   test '#reports_with_learning_times' do
@@ -91,6 +94,9 @@ class UserTest < ActiveSupport::TestCase
 
     report_without_learning_times = Report.create!(user_id: user.id, title: 'test', reported_on: '2018-01-03', description: 'test', wip: false, no_learn: true)
     assert_not_includes user.reports_with_learning_times, report_without_learning_times
+
+    LearningTime.create!(user:, started_at: '2018-01-04 10:00:00', finished_at: '2018-01-04 11:00:00')
+    assert_equal reports, user.reports_with_learning_times
   end
 
   test '#elapsed_days' do
@@ -115,51 +121,52 @@ class UserTest < ActiveSupport::TestCase
     assert_includes user_with_custom_avatar.avatar_url, "#{user_with_custom_avatar.login_name}.webp"
   end
 
-  test '#avatar_url attaches an existing custom avatar blob' do
+  test '#avatar_url converts an uploaded avatar into a blob with a random key' do
     user = users(:komagata)
     reset_avatar(user)
-    user.update!(login_name: 'new-login-name')
-    custom_blob = ActiveStorage::Blob.create_and_upload!(
-      io: StringIO.new('existing avatar'),
-      filename: 'new-login-name.webp',
-      content_type: 'image/webp',
-      key: 'avatars/new-login-name.webp'
-    )
-    FileUtils.rm(user.avatar.blob.service.send(:path_for, user.avatar.blob.key))
 
     user.avatar_url
 
-    assert_equal custom_blob, user.reload.avatar.blob
+    blob = user.reload.avatar.blob
+    assert blob.metadata['custom_avatar']
+    assert_not blob.key.start_with?('avatars/')
+    assert blob.service.exist?(blob.key)
   end
 
-  test '#avatar_url reuses the custom avatar blob created by a concurrent request' do
+  test '#avatar_url does not convert a converted avatar again after the login name changes' do
     user = users(:komagata)
     reset_avatar(user)
-    custom_key = "avatars/#{user.login_name}.webp"
-    competing_blob = nil
-    original_find_by = ActiveStorage::Blob.method(:find_by)
-    create_competing_blob = lambda do |*args|
-      key = args.first.is_a?(Hash) ? args.first[:key] : nil
-      if key == custom_key && competing_blob.nil?
-        competing_blob = ActiveStorage::Blob.create_and_upload!(
-          io: StringIO.new('concurrent avatar'),
-          filename: "#{user.login_name}.webp",
-          content_type: 'image/webp',
-          key: custom_key,
-          identify: false
-        )
-        nil
-      else
-        original_find_by.call(*args)
-      end
-    end
+    user.avatar_url
+    converted_blob = user.reload.avatar.blob
 
-    ActiveStorage::Blob.stub(:find_by, create_competing_blob) do
+    user.update!(login_name: 'new-login-name')
+    user.avatar_url
+
+    assert_equal converted_blob, user.reload.avatar.blob
+  end
+
+  test '#avatar_url keeps a legacy avatar blob with a fixed key' do
+    user = users(:komagata)
+    user.avatar.attach(
+      io: StringIO.new('legacy avatar'),
+      filename: 'old-login-name.webp',
+      content_type: 'image/webp',
+      key: 'avatars/old-login-name.webp'
+    )
+    legacy_blob = user.avatar.blob
+
+    user.avatar_url
+
+    assert_equal legacy_blob, user.reload.avatar.blob
+  end
+
+  test '#avatar_url does not raise when a concurrent avatar attachment conflicts' do
+    user = users(:komagata)
+    reset_avatar(user)
+
+    user.avatar.stub(:attach, ->(*) { raise ActiveRecord::RecordNotUnique }) do
       assert_nothing_raised { user.avatar_url }
     end
-
-    assert_equal 1, ActiveStorage::Blob.where(key: custom_key).count
-    assert_equal competing_blob, user.reload.avatar.blob
   end
 
   test '#avatar_url returns the default image when the original avatar is missing' do
@@ -167,21 +174,6 @@ class UserTest < ActiveSupport::TestCase
     user.login_name = 'new-login-name'
 
     user.avatar.stub(:variant, ->(*) { raise ActiveStorage::FileNotFoundError }) do
-      assert_equal '/images/users/avatars/default.png', user.avatar_url
-    end
-  end
-
-  test '#avatar_url returns the default image when the custom avatar is missing' do
-    user = users(:komagata)
-    user.update!(login_name: 'missing-avatar')
-    user.avatar.attach(
-      io: StringIO.new('missing avatar'),
-      filename: 'missing-avatar.webp',
-      content_type: 'image/webp',
-      key: 'avatars/missing-avatar.webp'
-    )
-
-    user.avatar.blob.service.stub(:exist?, false) do
       assert_equal '/images/users/avatars/default.png', user.avatar_url
     end
   end
@@ -936,5 +928,33 @@ class UserTest < ActiveSupport::TestCase
     expected_ids = (user.participate_events.ids + Event.where(user_id: user.id).ids).uniq.sort
     actual_ids = user.involved_events.ids.sort
     assert_equal expected_ids, actual_ids
+  end
+
+  test 'student can sign up without description, job and os when profile is deferred' do
+    user = User.new(login_name: 'later', email: 'later@example.com', name: 'テスト 後子', name_kana: 'テスト アトコ',
+                    password: 'testtest', nda: true, course: courses(:course1))
+    assert_not user.valid?
+    assert user.errors.key?(:description)
+
+    user.profile_deferred = user.profile_deferrable_signup?
+    assert user.valid?, user.errors.full_messages.join(', ')
+  end
+
+  test 'profile is not deferrable for trainee sign up' do
+    user = User.new(trainee: true)
+    assert_not user.profile_deferrable_signup?
+  end
+
+  test 'user who has not entered description yet can be updated' do
+    user = users(:hatsuno)
+    user.update_columns(description: nil, job: nil, os: nil) # rubocop:disable Rails/SkipsModelValidations
+    user.reload
+    assert user.update(mail_notification: false)
+  end
+
+  test 'user cannot clear description once entered' do
+    user = users(:hatsuno)
+    assert_not user.update(description: '')
+    assert user.errors.key?(:description)
   end
 end

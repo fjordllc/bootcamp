@@ -122,6 +122,7 @@ ja:
         mail_notification: メール通知
         pjord_comment: AIピヨルドからのコメント
         job_seeker: 就職サポート
+        pc_loan_requested: 学習用PC貸し出し
         github_collaborator: GitHubチーム
         tag_list: タグ
         training_ends_on: 研修終了予定日
@@ -412,6 +413,7 @@ ja:
           windows_wsl2: Windows(WSL2)
           mac: Mac（Intel チップ）
           linux: Linux
+          linux_omarchy: Linux(Omarchy)
           mac_apple: Mac（Apple チップ）
         study_place:
           local: フィヨルドブートキャンプオフィス

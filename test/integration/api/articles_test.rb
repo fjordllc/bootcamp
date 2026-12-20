@@ -235,7 +235,7 @@ class API::ArticlesTest < ActionDispatch::IntegrationTest
          params: { article: valid_article_params }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'admin can destroy an article' do

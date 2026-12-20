@@ -57,7 +57,7 @@ class API::ReactionTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'DELETE /api/reactions/reactionID returns ok' do
@@ -177,7 +177,7 @@ class API::ReactionTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{@read_token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'POST /api/reports/:report_id/reactions with unknown report returns not_found' do

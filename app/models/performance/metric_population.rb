@@ -20,7 +20,7 @@ module Performance
     private
 
     def merge_series(groups, item)
-      raise ArgumentError unless item.values_at('metricKind', 'valueType', 'unit') == ['DELTA', @metric == 'coverage' ? 'INT64' : 'DISTRIBUTION', @spec[:unit]]
+      validate_type(item)
 
       labels = item.fetch('metric').fetch('labels')
       key = group_key(labels)
@@ -35,6 +35,12 @@ module Performance
                       end
         groups[key] = groups.key?(key) ? combine(groups[key], observation) : observation
       end
+    end
+
+    def validate_type(item)
+      raise ArgumentError unless item.values_at('metricKind', 'valueType') == ['DELTA', @metric == 'coverage' ? 'INT64' : 'DISTRIBUTION']
+      # 集計付きのtimeSeries.listはunitを省略して返すため、返された場合だけ照合する。
+      raise ArgumentError if item.key?('unit') && item['unit'] != @spec[:unit]
     end
 
     def group_key(labels)

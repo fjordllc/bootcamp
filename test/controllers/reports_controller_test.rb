@@ -196,4 +196,19 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     ActiveSupport::Notifications.subscribed(counter, 'sql.active_record', &)
     count
   end
+
+  test 'shows how to turn off Pjord comments only to the report owner' do
+    report = reports(:report1)
+    Comment.create!(user: users(:pjord), commentable: report, description: 'いい日報ですね')
+    settings_path = edit_current_user_path(anchor: 'pjord-comment')
+
+    get report_path(report, _login_name: 'komagata')
+    assert_response :success
+    assert_select '.thread-comment__pjord-notice', text: /日報へのAIのコメントをやめたい場合は/
+    assert_select '.thread-comment__pjord-notice a[href=?]', settings_path, text: 'こちら'
+
+    get report_path(report, _login_name: 'machida')
+    assert_response :success
+    assert_select '.thread-comment__pjord-notice', count: 0
+  end
 end

@@ -129,4 +129,13 @@ class ReportTest < ActiveSupport::TestCase
     assert_not_includes result, other_report
     assert_not_includes result, unrelated_report
   end
+
+  test 'learning times follow report user when report user changes' do
+    report = reports(:report1)
+    new_user = users(:hatsuno)
+
+    report.update!(user: new_user)
+
+    assert(report.learning_times.reload.all? { |learning_time| learning_time.user == new_user })
+  end
 end

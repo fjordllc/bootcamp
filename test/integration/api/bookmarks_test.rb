@@ -61,7 +61,7 @@ class API::BookmarksTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
     assert Bookmark.exists?(bookmark.id)
   end
 
@@ -73,7 +73,7 @@ class API::BookmarksTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'OAuth write scope owner can delete own bookmark' do

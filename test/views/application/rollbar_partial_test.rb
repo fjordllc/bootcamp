@@ -32,7 +32,26 @@ class RollbarPartialTest < ActionView::TestCase
     assert_not ignored_message?('__gCrWeb is not a function')
   end
 
+  test 'does not report the unresolved application module error raised by browsers without import maps support' do
+    message = unresolved_module_specifier_message('application', 'https://bootcamp.fjord.jp/')
+
+    assert ignored_message?(message)
+    assert ignored_message?("TypeError: #{message}")
+  end
+
+  test 'reports module specifiers of this application that no browser can resolve' do
+    page = 'https://bootcamp.fjord.jp/'
+
+    assert_not ignored_message?(unresolved_module_specifier_message('missing', "#{page}assets/application.js"))
+    assert_not ignored_message?(unresolved_module_specifier_message('application/missing', page))
+    assert_not ignored_message?('Importing a module script failed.')
+  end
+
   private
+
+  def unresolved_module_specifier_message(specifier, referrer)
+    %(Module specifier, '#{specifier}' does not start with "/", "./", or "../". Referenced from #{referrer})
+  end
 
   # Rollbar.js drops an item when a stack frame's filename matches any hostBlockList entry as a regular expression.
   def blocked?(filename)

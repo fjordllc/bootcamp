@@ -1,0 +1,12 @@
+.lp-emphasis {
+  font-weight: 800;
+  color: var(--main);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--main) 22%, transparent) 62%);
+}
+
+.lp-emphasis.is-strong {
+  color: var(--danger-shade);
+  font-size: 1.15em;
+  padding-inline: 0.1em;
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 70%, transparent) 55%);
+}

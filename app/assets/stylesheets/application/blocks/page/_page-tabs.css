@@ -14,26 +14,29 @@
 
 @media (width >= 48em) {
   .page-tabs__item {
-    min-width: 8.5rem;
+    flex: 0 0 8.5rem;
+    min-width: 0;
   }
 }
 
 @media (width <= 47.9375em) {
   .page-tabs__item {
-    min-width: 7rem;
+    flex: 0 0 7rem;
+    min-width: 0;
   }
 }
 
 .page-tabs__item-link {
-  display: flex;
+  display: block;
   text-decoration: none;
   font-size: .825rem;
   line-height: 1;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
   color: var(--muted-text);
-  align-items: center;
-  justify-content: center;
   background-color: var(--base);
   padding-inline: 1.25rem;
   border-top-left-radius: .25rem;
@@ -46,12 +49,14 @@
 @media (width >= 48em) {
   .page-tabs__item-link {
     height: 2.5rem;
+    line-height: calc(2.5rem - 2px);
   }
 }
 
 @media (width <= 47.9375em) {
   .page-tabs__item-link {
     height: 2.75rem;
+    line-height: calc(2.75rem - 2px);
     font-size: .75rem;
   }
 }

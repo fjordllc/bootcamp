@@ -2,7 +2,7 @@
 
 class Mentor::Practices::SubmissionAnswerController < ApplicationController
   before_action :require_admin_or_mentor_login
-  before_action :set_submission_answer, only: %i[edit update]
+  before_action :set_submission_answer, only: %i[edit update destroy]
 
   def new
     @practice = Practice.find(params[:practice_id])
@@ -32,10 +32,16 @@ class Mentor::Practices::SubmissionAnswerController < ApplicationController
     end
   end
 
+  def destroy
+    practice = @submission_answer.practice
+    @submission_answer.destroy!
+    redirect_to practice_url(practice), notice: '模範解答を削除しました。'
+  end
+
   private
 
   def set_submission_answer
-    @submission_answer = SubmissionAnswer.find_by(practice_id: params[:practice_id])
+    @submission_answer = SubmissionAnswer.find_by!(practice_id: params[:practice_id])
   end
 
   def submission_answer_params

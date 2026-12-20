@@ -6,13 +6,14 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   include Searchable
   include StagingEnvironment
 
-  attr_accessor :credit_card_payment, :role, :uploaded_avatar
+  attr_accessor :credit_card_payment, :role, :uploaded_avatar, :profile_deferred
 
   authenticates_with_sorcery!
   VALID_SORT_COLUMNS = %w[id login_name company_id last_activity_at created_at report comment asc desc].freeze
   AVATAR_SIZE = [120, 120].freeze
   AVATAR_FORMAT = 'webp'
   DEFAULT_IMAGE_PATH = '/images/users/avatars/default.png'
+  CUSTOM_AVATAR_METADATA_KEY = 'custom_avatar'
   RESERVED_LOGIN_NAMES = %w[adviser all graduate inactive job_seeking mentor retired student student_and_trainee trainee year_end_party].freeze
   MAX_PERCENTAGE = 100
   DEPRESSED_SIZE = 2
@@ -50,7 +51,8 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     mac: 0,
     mac_apple: 2,
     linux: 1,
-    windows_wsl2: 3
+    windows_wsl2: 3,
+    linux_omarchy: 4
   }, prefix: true
 
   enum :editor, {
@@ -97,6 +99,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   has_many :pages, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :reports, dependent: :destroy
+  has_many :learning_times, dependent: :destroy
   has_many :checks, dependent: :destroy
   has_many :footprints, dependent: :destroy
   has_many :images, dependent: :destroy
@@ -225,7 +228,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
   validates :name, presence: true
-  validates :description, presence: true
+  validates :description, presence: true, unless: -> { profile_attribute_deferred?(:description) }
   validates :nda, presence: true
   validates :password, length: { minimum: 4 }, confirmation: true, if: :password_required?
   validates :mail_notification, inclusion: { in: [true, false] }
@@ -276,11 +279,11 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
   end
 
   with_options if: -> { !staff? && !validation_context.in?(%i[reset_password retirement training_completion]) } do
-    validates :job, presence: true
+    validates :job, presence: true, unless: -> { profile_attribute_deferred?(:job) }
   end
 
   with_options if: -> { !adviser? && !validation_context.in?(%i[reset_password retirement training_completion]) } do
-    validates :os, presence: true
+    validates :os, presence: true, unless: -> { profile_attribute_deferred?(:os) }
   end
 
   with_options if: -> { validation_context.in?(%i[retirement training_completion]) } do
@@ -581,6 +584,10 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     coding_test_submissions.exists?(coding_test_id: coding_test.id)
   end
 
+  def apply_course_default_os
+    self.os ||= :linux_omarchy if course&.omarchy?
+  end
+
   def away?
     last_activity_at && (last_activity_at <= 10.minutes.ago)
   end
@@ -606,9 +613,9 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
       SELECT
         SUM(EXTRACT(epoch from learning_times.finished_at - learning_times.started_at) / 60 / 60) AS total
       FROM
-        learning_times JOIN reports ON learning_times.report_id = reports.id
+        learning_times
       WHERE
-        reports.user_id = :user_id
+        learning_times.user_id = :user_id
     SQL
 
     learning_time = LearningTime.find_by_sql([sql, { user_id: id }])
@@ -651,6 +658,11 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   def student?
     !admin? && !adviser? && !mentor? && !trainee?
+  end
+
+  # 参加登録で、自己紹介・職業・OSなどを登録後に回せるか
+  def profile_deferrable_signup?
+    new_record? && student? && !grant_course?
   end
 
   def current_student?
@@ -716,9 +728,7 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   def avatar_url
     if avatar.attached? && avatar.blob.present?
-      custom_key = "avatars/#{login_name}.#{AVATAR_FORMAT}"
-      attach_custom_avatar if avatar.blob.key != custom_key
-      return image_url DEFAULT_IMAGE_PATH unless avatar.blob.service.exist?(avatar.blob.key)
+      attach_custom_avatar unless custom_avatar?(avatar.blob)
 
       "#{avatar.url}?v=#{avatar.created_at.to_i}"
     else
@@ -968,6 +978,15 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
 
   private
 
+  # 参加登録では、自己紹介・職業・OSをあとから入力できる。
+  # 登録時は profile_deferred が指定された場合だけ、登録後はまだ一度も入力していない場合だけ必須にしない。
+  # 一度入力した値を空にすることはできない。未入力のあいだはダッシュボードで入力を促す。
+  def profile_attribute_deferred?(attribute)
+    return profile_deferred.present? if new_record?
+
+    attribute_in_database(attribute).blank?
+  end
+
   def password_required?
     new_record? || password.present?
   end
@@ -994,32 +1013,20 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     self.subdivision_code = nil if subdivision_code.blank?
   end
 
+  # 変換後のアバターは固定キーを使わず、ActiveStorage標準のランダムなキーで保存する。
+  # 固定キーを別のblobと共有すると、古いblobの削除で新しいファイルが消えることがあるため。
+  # create_and_upload!はアップロード後にレコードを作るので、レコードがあればファイルも存在する。
+  # 詳細は docs/adr/0006-avatar-blob-keys.md を参照。
   def attach_custom_avatar
-    custom_key = "avatars/#{login_name}.#{AVATAR_FORMAT}"
-    custom_blob = ActiveStorage::Blob.find_by(key: custom_key)
-
-    unless custom_blob
-      variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
-      io = StringIO.new(variant_avatar.download)
-
-      custom_blob = create_custom_avatar_blob(io, custom_key)
-    end
-
+    variant_avatar = avatar.variant(resize_to_fill: AVATAR_SIZE, autorot: true, saver: { strip: true, quality: 60 }, format: AVATAR_FORMAT).processed
+    custom_blob = ActiveStorage::Blob.create_and_upload!(
+      io: StringIO.new(variant_avatar.download),
+      filename: "#{login_name}.#{AVATAR_FORMAT}",
+      content_type: "image/#{AVATAR_FORMAT}",
+      metadata: { CUSTOM_AVATAR_METADATA_KEY => true },
+      identify: false
+    )
     attach_avatar_blob(custom_blob)
-  end
-
-  def create_custom_avatar_blob(io, custom_key)
-    ActiveStorage::Blob.transaction(requires_new: true) do
-      ActiveStorage::Blob.create_and_upload!(
-        io:,
-        filename: "#{login_name}.#{AVATAR_FORMAT}",
-        content_type: "image/#{AVATAR_FORMAT}",
-        key: custom_key,
-        identify: false
-      )
-    end
-  rescue ActiveRecord::RecordNotUnique
-    ActiveStorage::Blob.find_by!(key: custom_key)
   end
 
   def attach_avatar_blob(custom_blob)
@@ -1028,6 +1035,11 @@ class User < ApplicationRecord # rubocop:todo Metrics/ClassLength
     end
   rescue ActiveRecord::RecordNotUnique
     reload
+  end
+
+  # 旧方式で変換済みのblobはキーが avatars/ で始まる。ログイン名の変更後もそのまま使う。
+  def custom_avatar?(blob)
+    blob.metadata[CUSTOM_AVATAR_METADATA_KEY] || blob.key.start_with?('avatars/')
   end
 
   def log_avatar_error(context, error)

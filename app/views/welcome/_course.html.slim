@@ -1,8 +1,9 @@
 article.lp-course-selection-item
   .lp-course-selection-item__inner
     header.lp-course-selection-item__header
-      h2.lp-content-sub-title.text-center
-        | #{course.title}
+      h2.lp-content-sub-title.text-center.is-course-choice
+        - course.title.split(/(?=（)/).each do |phrase|
+          span.inline-block = phrase
         br
         | コース
     .lp-course-selection-item__action

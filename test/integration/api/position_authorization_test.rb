@@ -79,7 +79,7 @@ class API::PositionAuthorizationTest < ActionDispatch::IntegrationTest
 
         assert_equal before, list_positions(list)
         assert_response :forbidden
-        assert_equal 'invalid_scope', response.parsed_body['error']
+        assert_equal 'insufficient_scope', response.parsed_body['error']
       end
     end
 

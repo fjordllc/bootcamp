@@ -45,3 +45,7 @@ nav.page-tabs aria-label="管理者メニュー"
         = link_to 'パフォーマンス',
           admin_performance_path,
           class: "page-tabs__item-link #{current_link(/^admin-performance/)}"
+      li.page-tabs__item
+        = link_to 'OAuth2 Provider',
+          oauth_applications_path,
+          class: "page-tabs__item-link #{current_link(/^oauth/)}"

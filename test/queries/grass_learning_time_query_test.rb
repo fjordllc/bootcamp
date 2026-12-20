@@ -114,4 +114,35 @@ class GrassLearningTimeQueryTest < ActiveSupport::TestCase
 
     assert_equal 3, result_by_date[Date.new(2025, 1, 7)].velocity
   end
+
+  test 'counts learning times without report on the started date in Tokyo' do
+    LearningTime.create!(
+      user: @user,
+      started_at: Time.zone.local(2025, 1, 8, 1),
+      finished_at: Time.zone.local(2025, 1, 8, 4)
+    )
+
+    results = GrassLearningTimeQuery.new(@user, Date.new(2025, 1, 8)).call
+    result_by_date = results.index_by { |r| r.date.to_date }
+
+    assert_equal 2, result_by_date[Date.new(2025, 1, 8)].velocity
+    assert_equal 0, result_by_date[Date.new(2025, 1, 7)].velocity
+  end
+
+  test 'sums learning times with and without report on the same day' do
+    report = Report.create!(
+      user: @user,
+      reported_on: Date.new(2025, 1, 9),
+      title: '日報とクラスルーム',
+      description: 'テスト用ダミー内容',
+      emotion: :positive
+    )
+    LearningTime.create!(report:, started_at: Time.zone.local(2025, 1, 9, 9), finished_at: Time.zone.local(2025, 1, 9, 12))
+    LearningTime.create!(user: @user, started_at: Time.zone.local(2025, 1, 9, 13), finished_at: Time.zone.local(2025, 1, 9, 17))
+
+    results = GrassLearningTimeQuery.new(@user, Date.new(2025, 1, 9)).call
+    result_by_date = results.index_by { |r| r.date.to_date }
+
+    assert_equal 4, result_by_date[Date.new(2025, 1, 9)].velocity
+  end
 end

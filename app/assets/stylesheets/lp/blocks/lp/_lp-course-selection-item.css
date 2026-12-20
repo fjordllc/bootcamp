@@ -3,8 +3,9 @@
   top: -4rem;
 }
 
-@media (width <= 47.9375em) {
-  .lp-course-selection-item__anchor#front-engineer-course {
+@media (width <= 63.9375em) {
+  .lp-course-selection-item__anchor#front-engineer-course,
+  .lp-course-selection-item__anchor#omarchy-course {
     margin-top: 4rem;
   }
 }

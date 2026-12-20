@@ -82,7 +82,7 @@ class API::TalksTest < ActionDispatch::IntegrationTest
             headers: { Authorization: "Bearer #{token.token}" },
             params: { talk: { action_completed: false } }
       assert_response :forbidden
-      assert_equal 'invalid_scope', response.parsed_body['error']
+      assert_equal 'insufficient_scope', response.parsed_body['error']
     end
   end
 

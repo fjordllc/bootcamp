@@ -110,7 +110,7 @@ class API::InactiveUserAuthorizationTest < ActionDispatch::IntegrationTest
     token = oauth_token('read')
     assert_no_difference('Comment.count') { create_comment(bearer_headers(token.token)) }
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'web inactive alerts and comeback link remain unchanged' do

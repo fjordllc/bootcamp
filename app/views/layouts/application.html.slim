@@ -17,11 +17,11 @@ html.is-application lang='ja'
       = stylesheet_link_tag 'application', media: 'all'
     = render 'x' if Rails.env.production?
     = content_for(:head_last) if content_for?(:head_last)
-  body.is-application#body(class=body_class data-login-name=current_user&.login_name)
+  body.is-application#body(class=body_class data-login-name=current_user&.login_name data-controller="global-nav")
     = render 'x_event_tracking' if Rails.env.production?
     - if display_global_nav?
       .is-hidden-sm-down
-        = render 'global_nav'
+        = render 'global_nav', collapsible: true
     .wrapper.is-application
       - if display_header?
         = render 'application/header/header'

@@ -32,6 +32,15 @@
   display: none;
 }
 
+.lp-hero-info__catchcopy-phrase {
+  display: inline-block;
+}
+
+.lp-hero-info__catchcopy-reading {
+  display: inline-block;
+  font-size: 0.5em;
+}
+
 @media (width >= 48em) {
   .lp-hero-info__catchcopy {
     font-size: 2.75rem;

@@ -16,6 +16,13 @@
 - lint: `./bin/lint` — RuboCop（自動修正あり）、Slim-Lint、ESLint/Prettierを実行します。
 - プロファイラー: rack-mini-profilerを有効にするには `PROFILE=1 rails server` を実行します。
 
+## マイグレーション
+- `db/migrate/` にはテーブルや列などのスキーマ変更だけを書きます。
+- 既存データの更新・削除・埋め直しは `db/migrate/` に書かず、data_migrate gemの仕組みを使って `db/data/` に置きます（`bin/rails g data_migration 名前`）。
+- 本番デプロイ（`.cloudbuild/cloudbuild.yaml`）は、`bin/rails db:migrate`（スキーマ変更だけ）→ デプロイ → `bin/rails db:migrate:with_data`（データ移行）の順に実行します。同じリリースの中では、`db/migrate/` のマイグレーションはすべて `db/data/` のデータ移行より先に動き、タイムスタンプ順にはなりません。
+- そのため、データ移行の結果に依存するスキーマ変更（データを埋めてからNOT NULLにするなど）は、同じリリースに入れません。列の追加とデータ移行を先にリリースし、本番に反映されたことを確認してから、依存するスキーマ変更を次のリリースで入れます。
+- 手元では `bin/rails db:migrate:with_data` を使います。
+
 ## コーディングスタイルと命名規則
 - Ruby: インデントは2スペース、メソッド名はsnake_case、クラス名はCamelCaseとします。RuboCop（`.rubocop.yml`）で検査します。
 - View: Slimテンプレートを使い、`config/slim_lint.yml` でlintします。

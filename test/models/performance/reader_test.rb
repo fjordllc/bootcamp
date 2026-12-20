@@ -38,6 +38,14 @@ class Performance::ReaderTest < ActiveSupport::TestCase
     assert_includes params.assoc('filter').last, 'resource.labels.service_name = "bootcamp"'
   end
 
+  test 'aggregated series without unit are accepted but a mismatched unit is invalid' do
+    series = distribution_series.except('unit')
+    result = Performance::MetricPopulation.new('server', @window).parse([series])
+    assert_equal :ready, result[:state]
+    assert_equal 100, result[:groups].fetch(['reports_index']).count
+    assert_equal :invalid_schema, Performance::MetricPopulation.new('server', @window).parse([series.merge('unit' => 's')])[:state]
+  end
+
   test 'overlapping or out of window points are invalid and never rated' do
     series = distribution_series
     series['points'] << series['points'].first.deep_dup

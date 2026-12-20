@@ -803,9 +803,6 @@ Pjord::MentionResponseAgent
 PjordProductReviewJob
   perform                             app/jobs/pjord_product_review_job.rb:8-19 (12)
 
-PjordQuestionAnswerJob
-  perform                             app/jobs/pjord_question_answer_job.rb:7-24 (18)
-
 PjordReportCommentJob
   perform                             app/jobs/pjord_report_comment_job.rb:7-23 (17)
 
