@@ -219,16 +219,18 @@ article.lp
                         | 自分のアイデアをWebサービスとして形にする経験を通して、実践的な開発スキルを養います。
             .lp-content-stack__item
               .l-inner-container.is-md
-                figure.lp-screenshot.is-xs
-                  = image_tag('practices/practices_main.svg', class: 'lp-screenshot__illustration', alt: 'フィヨルドブートキャンプのカリキュラムのイメージイラスト', width: 800, height: 800, loading: 'lazy')
-                .lp-actions.mt-8
+                .lp-actions
                   ul.lp-actions__items
                     li.lp-actions__item
                       = link_to 'コース内容を確認する', practices_path(anchor: 'omarchy-course'), class: 'a-button is-xl is-primary is-block'
             .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | 技術の進化に合わせて、カリキュラムも進化する
+              section.grid.gap-4 class="lg:grid-cols-[28%_1fr] lg:gap-x-10"
+                h3.lp-card-title.text-center class="lg:self-end"
+                  | 技術の進化に合わせて、
+                  span.inline-block
+                    | カリキュラムも進化する
+                figure.mx-auto.w-full.max-w-56 class="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center lg:max-w-80"
+                  = image_tag('practices/practices_main.svg', class: 'lp-screenshot__illustration', alt: 'フィヨルドブートキャンプのカリキュラムのイメージイラスト', width: 800, height: 800, loading: 'lazy')
                 .a-short-text
                   p
                     | 最初の課題から#{omarchy_link}を使い、コードを書き、ターミナルで実行し、結果を確かめながら、
