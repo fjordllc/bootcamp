@@ -88,15 +88,28 @@ hr.a-border-tint
                       = link_to "#{article_path(@article)}?token=#{@article.token}", target: '_blank', rel: 'noopener' do
                         | プレビューをブラウザで開く
               .article__actions
-                .article__ad
-                  .a-short-text
-                    h3
-                      | 先着10名に学習用PCを無料貸し出し。「Webエンジニアコース（Omarchy）」受付中
-                    p
-                      | フィヨルドブートキャンプでは、AIエージェントを活用した開発と相性の良いOS「Omarchy」を使って、Ruby on RailsによるWebアプリケーション開発を基礎から学ぶ、プログラミング未経験者向けの新しいコースを開講しました。先着10名に学習用PCを無料で貸し出し、卒業または12か月以上の受講でそのままプレゼントします。受付期間は2026年12月21日〜2027年1月10日です。
-                ul.article__actions-items.mt-4
-                  li.article__actions-item
-                    = link_to omarchy_course_path, class: 'a-button is-primary is-lg is-block' do
+                .article-campaign
+                  .article-campaign__body
+                    .article-campaign__labels
+                      span.article-campaign__label
+                        | 先着10名
+                      span.article-campaign__period
+                        | 受付期間：2026年12月21日〜2027年1月10日
+                    h3.article-campaign__title
+                      span.article-campaign__phrase
+                        | 学習用PCを
+                        strong.article-campaign__strong
+                          | 無料
+                        | で貸し出し、
+                      span.article-campaign__phrase
+                        | 卒業または12か月以上の受講で
+                        strong.article-campaign__strong
+                          | プレゼント
+                    p.article-campaign__description
+                      | フィヨルドブートキャンプでは、AIエージェントを活用した開発と相性の良いOS「Omarchy」を使って、Ruby on RailsによるWebアプリケーション開発を基礎から学ぶ、プログラミング未経験者向けの新しいコース「Webエンジニアコース（Omarchy）」を開講しました。
+                  = image_tag('welcome/omarchy_course/learning-pc-letsnote.webp', class: 'article-campaign__image', alt: '', width: 1200, height: 1145)
+                  .article-campaign__action
+                    = link_to omarchy_course_path, class: 'a-button is-warning is-lg is-block' do
                       | コースの詳細を見る
             - if admin_or_mentor_login?
               hr.a-border
