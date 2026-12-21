@@ -6,6 +6,35 @@
 
 = render 'welcome/main_visual'
 
+section.lp-content.is-top-title.is-campaign
+  .l-container.is-xl
+    .lp-content__inner.gap-6
+      .lp-content__start
+        header.lp-content__header
+          h2.lp-content-title.text-center.is-xs
+            | 新コース「Webエンジニア（Omarchy）コース」スタート！
+
+      .lp-content__end
+        .lp-content__description
+          .l-container.is-md
+            .a-short-text
+              h3.font-semibold.text-center
+                | 学習用PCも無料で！先着10名限定
+              p.font-semibold
+                | AIエージェント時代のOS「Omarchy」を使い、
+                | Ruby on RailsによるWebアプリケーション開発を基礎から学べる、
+                | プログラミング未経験者向けの新しいコースです。
+              p.font-semibold
+                | 先着10名様には、学習用PCを無料で貸し出します。
+                | さらに、卒業または12か月以上の受講で、貸し出したPCをそのままプレゼント！
+              p.font-semibold.text-center
+                | 受付期間：2026年12月21日〜2027年1月10日（定員に達し次第終了）
+        .lp-actions.mt-6
+          ul.lp-actions__items
+            li.lp-actions__item
+              = link_to omarchy_course_path, class: 'a-button is-xl is-warning is-block' do
+                | くわしくはこちら
+
 //
   section.lp-content.is-top-title.is-campaign
     .l-container.is-xl

@@ -1,13 +1,13 @@
 article.lp-course-selection-item
   .lp-course-selection-item__inner
     header.lp-course-selection-item__header
-      h2.lp-content-sub-title.text-center.is-course-name
-        | #{course.title}
-        br
-        | コース
-    .a-short-text.is-md
-      = simple_format(course.description)
-    .lp-course-selection-item__categories
+      h2.lp-content-sub-title.text-center.is-course-practices
+        - "#{course.title}コース".split(/(?=（)/).each do |phrase|
+          span.inline-block = phrase
+    .l-inner-container.is-md
+      .a-short-text
+        = simple_format(course.description)
+    .lp-course-selection-item__categories.is-columns
       - course.categories.each do |category|
         - if category.practices.present?
           dl.lp-category-practices
