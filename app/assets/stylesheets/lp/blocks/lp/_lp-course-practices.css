@@ -1,4 +1,5 @@
 .lp-course-selection-nav.is-practices {
+  top: 3.5625rem;
   background-color: var(--lp-bg-1, transparent);
 }
 
@@ -39,10 +40,6 @@
   flex-direction: column;
   gap: 4rem;
   margin-top: 2rem;
-}
-
-.lp-course-selection-nav.is-practices {
-  top: 3.5625rem;
 }
 
 .lp-course-practices .lp-course-selection-item__anchor {

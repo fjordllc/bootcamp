@@ -5,8 +5,8 @@
 }
 
 .lp-emphasis.is-strong {
-  color: var(--danger-shade);
+  color: var(--lp-emphasis-color);
   font-size: 1.15em;
   padding-inline: 0.1em;
-  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 70%, transparent) 55%);
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 50%, transparent) 55%);
 }

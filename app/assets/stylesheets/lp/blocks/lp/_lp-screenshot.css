@@ -20,6 +20,9 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  object-position: center 55%;
   border: 1px solid var(--border);
   border-radius: 0.375rem;
 }
@@ -74,7 +77,6 @@
   min-height: 4.5rem;
   font-size: 1.5rem;
   letter-spacing: 0.1em;
-  box-shadow: 0 0.375rem 1rem rgb(0 0 0 / 15%);
 }
 
 @media (width >= 48em) {
@@ -175,28 +177,30 @@
 .lp-recommend__item {
   position: relative;
   padding-left: 2rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.6;
+  text-wrap: balance;
 }
 
 .lp-recommend__item::before {
-  content: "✓";
+  content: "";
   position: absolute;
   left: 0;
-  top: 0;
+  top: calc(0.5lh - 0.75rem);
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background-color: var(--main);
-  color: #fff;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  text-align: center;
+  background: var(--main) url("/images/icons/fa-check-white.svg") center / 0.875rem auto no-repeat;
 }
 
 @media (width >= 48em) {
   .lp-recommend {
     padding: 2rem 2.5rem;
+  }
+
+  .lp-recommend__item {
+    font-size: 1.125rem;
   }
 }
 

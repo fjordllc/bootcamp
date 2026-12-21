@@ -24,24 +24,23 @@ article.lp
               p
                 | AI時代の開発環境で、未経験からWebエンジニアへ。
               p
-                | AIエージェントを活用した開発と相性の良いOS「#{omarchy_link}」を使い、
-                | 現役エンジニアのサポートのもと、Ruby on RailsによるWebアプリケーション開発を基礎から学ぶ、
-                | プログラミング未経験者向けの新しいコースです。
+                | AIエージェントと相性の良いOS「#{omarchy_link}」を使う、プログラミング未経験者向けのコースです。
+                | 現役エンジニアのサポートを受けながら、Ruby on RailsでWebアプリケーション開発を基礎から学びます。
             = link_to '#pc-loan', class: 'lp-hero-offer' do
               span.lp-hero-offer__label
-                | 先着10名
-              span.lp-hero-offer__text
-                span.lp-hero-offer__phrase
-                  | 学習用PCを
-                  strong.lp-hero-offer__strong
-                    | 無料
-                  | で貸し出し
-                br
-                span.lp-hero-offer__phrase
-                  | 卒業、または12か月以上の受講で
-                span.lp-hero-offer__phrase
-                  strong.lp-hero-offer__strong
-                    | プレゼント
+                | 先着
+                span.lp-hero-offer__count
+                  | 10名
+              span.lp-hero-offer__title
+                | 学習用PCを
+                strong.lp-hero-offer__strong
+                  | 無料
+                | で貸し出し
+              span.lp-hero-offer__description
+                | 卒業、または12か月以上の受講で
+                strong.lp-hero-offer__gift
+                  | プレゼント
+              = image_tag('welcome/omarchy_course/learning-pc-letsnote.webp', class: 'lp-hero-offer__image', alt: '', width: 1200, height: 1145)
             .lp-actions.is-cta
               ul.lp-actions__items
                 li.lp-actions__item
@@ -57,15 +56,20 @@ article.lp
         .lp-content__start
           header.lp-content__header
             h2.lp-content-title.text-center.is-border-bottom
-              | 学習用PCの無料貸し出し
+              | 学習用PCを
+              br
+              | 無料で借りられます
         .lp-content__end
           .lp-content-stack
             .lp-content-stack__item
-              .l-inner-container.is-md
-                .a-short-text
-                  p
-                    | プログラミングを始めたいけれど、どんなPCを用意すれば良いか分からない、初期費用を抑えたいという方にも、
-                    | 気軽に学習を始めていただけるよう、学習用PCをご用意しました。
+              h3.lp-content-sub-title.is-sm.text-center
+                span.inline-block
+                  | PC選びに迷っている方や、
+                span.inline-block
+                  | 初期費用を抑えたい方のために、
+                br
+                span.inline-block
+                  | 学習用PCをご用意しました。
             .lp-content-stack__item
               .row.is-gutter-width-32
                 .col-xs-12.col-md-6
@@ -81,15 +85,14 @@ article.lp
                       .lp-card-description
                         .a-short-text
                           p
-                            | #{omarchy_link}をセットアップし、フィヨルドブートキャンプの学習環境に合わせてカスタマイズしたPCを、
-                            | 先着10名に無料で貸し出します。ご自身のPCをお持ちでない方でも受講できます。
+                            | #{omarchy_link}をインストールし、学習用に設定したPCを先着10名に無料で貸し出します。ご自身のPCがなくても受講できます。
                           p
                             strong
                               | 受付期間：2026年12月21日〜2027年1月10日
                           p
-                            | ※受付期間内であっても、定員に達し次第、無料貸し出しの受付を終了します。
+                            | ※受付期間中でも、定員に達し次第、受付を終了します。
                             br
-                            | ※貸し出しPCは、当社で動作を確認した中古品です。
+                            | ※貸し出すPCは当社で動作確認済みの中古品です。
                 .col-xs-12.col-md-6
                   section.lp-top-image-section
                     .lp-top-image-section__inner.a-card
@@ -102,33 +105,33 @@ article.lp
                       .lp-card-description
                         .a-short-text
                           p
-                            | コースを卒業した方、または12か月以上受講した方には、
+                            | コースを卒業するか、12か月以上受講すると、
                             | 貸し出したPCを
                             strong.lp-emphasis.is-strong
                               | プレゼント！
                           p
-                            | 学習期間中はもちろん、卒業後もご自身の開発環境としてお使いいただけます。
+                            | 卒業後も同じ開発環境を使い続けられます。
 
   section.lp-content.is-lp-bg-2.is-top-title#intro
     .l-container.is-xl
       .lp-content__inner
         .lp-content__start
           header.lp-content__header
-            h2.lp-content-title.text-center.is-border-bottom
-              | AI時代の開発環境で、未経験からWebエンジニアへ
+            h2.lp-content-title.text-center.is-border-bottom class="max-md:text-[min(1.75rem,6.8vw)]!"
+              | AI時代の開発環境で、
+              br
+              | 未経験からWebエンジニアへ
         .lp-content__end
-          .l-inner-container.is-md
-            .a-short-text
+          .lp-content-section
+            h3.lp-content-sub-title.is-sm.text-center
+              | プログラミングの基礎から、
+              br.is-hidden-md-up
+              | AIエージェントを活用した開発まで。
+            .l-inner-container.is-md.a-short-text
               p
-                strong
-                  | プログラミングの基礎から、AIエージェントを活用した開発まで。
+                | Linuxやプログラミングが初めてでも大丈夫です。#{omarchy_link}（オマーチー）の基本操作から、現役エンジニアと一緒に学べます。
               p
-                | プログラミング未経験者を対象とした新しいコースです。
-                | AIエージェントを活用した開発と相性の良いOS「#{omarchy_link}」を使い、
-                | 現役エンジニアのサポートのもと、Ruby on RailsによるWebアプリケーション開発を基礎から学びます。
-              p
-                | プログラミングの基礎を大切にしながら、最新の開発ツールやAIエージェントを使いこなし、
-                | これからの時代に対応できるエンジニアを目指します。
+                | コードの読み書きから始め、Ruby on RailsでWebアプリケーションを作ります。最新の開発ツールやAIエージェントの使い方も学びます。
 
   section.lp-content.is-lp-bg-1.is-top-title#recommend
     .l-container.is-xl
@@ -142,17 +145,17 @@ article.lp
             .a-card.lp-recommend
               ul.lp-recommend__items
                 li.lp-recommend__item
-                  | プログラミング未経験からWebエンジニアを目指したい方
+                  | 未経験からWebエンジニアを目指す方
                 li.lp-recommend__item
-                  | プログラミングの基礎とAIの活用方法をしっかり学びたい方
+                  | プログラミングの基礎とAIの活用法を学びたい方
                 li.lp-recommend__item
-                  | AIを活用しながら、自分でWebアプリケーションを作れるようになりたい方
+                  | AIを使って自分でWebアプリケーションを作りたい方
                 li.lp-recommend__item
-                  | 最新の開発ツールや開発スタイルに触れながら学習したい方
+                  | 最新の開発ツールや開発手法を試したい方
                 li.lp-recommend__item
-                  | 現役エンジニアのサポートを受けながら学習したい方
+                  | 現役エンジニアのサポートを受けながら学びたい方
                 li.lp-recommend__item
-                  | プログラミングを始めたいけれど、PCの準備や開発環境の構築に不安がある方
+                  | PCの準備や開発環境の構築に不安がある方
 
   section.lp-content.is-lp-bg-2.is-top-title#curriculum
     .l-container.is-xl
@@ -160,73 +163,73 @@ article.lp
         .lp-content__start
           header.lp-content__header
             h2.lp-content-title.text-center.is-border-bottom
-              | Webエンジニアを目指すための学習内容
+              | Webエンジニアを
+              br
+              | 目指すための学習内容
         .lp-content__end
           .lp-content-stack
             .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | AI時代だからこそ、プログラミングの基礎を大切に
-                .a-short-text
-                  p
-                    | AIの進化によって、エンジニアの開発スタイルや求められるスキルも変化しています。
-                    | AIがコードを書けるようになった今も、そのコードを理解し、動作を確認し、必要に応じて修正できる力は、
-                    | エンジニアとして働くうえで大切なスキルです。
-                  p
-                    | プログラミングの基礎を身につけることで、AIへの指示の出し方や、生成されたコードの判断、
-                    | 問題が起きたときの対応など、AIをより効果的に活用できるようになります。
-                  p
-                    | フィヨルドブートキャンプでは、コードの読み書きといったプログラミングの基礎から、
-                    | AIエージェントを活用した開発まで学びます。
-                    | AIに任せきりにするのではなく、自分で考え、判断し、AIを活用しながら開発を進められるエンジニアを目指します。
+              .grid.gap-8 class="lg:grid-cols-2"
+                section.lp-top-image-section
+                  .lp-top-image-section__inner.a-card
+                    h3.lp-card-title.text-center
+                      | AI時代だからこそ、
+                      span.block
+                        | プログラミングの基礎を大切に
+                    .a-short-text
+                      p
+                        | AIが書いたコードも、エンジニアが読んで動作を確かめ、必要に応じて修正します。
+                        | プログラミングの基礎が身につくと、AIに具体的な指示を出したり、コードに問題があれば原因を探ったりできるようになります。
+                      p
+                        | コードの読み書きからAIエージェントを使った開発まで、自分で考え、判断しながら進める力を養います。
+                section.lp-top-image-section
+                  .lp-top-image-section__inner.a-card
+                    h3.lp-card-title.text-center
+                      | 基礎から実践まで、
+                      span.block
+                        | Web開発に必要な力を身につける
+                    .a-short-text
+                      p
+                        | 「Railsエンジニアコース」のカリキュラムをもとに、Web開発に必要な技術を段階的に学びます。
+                      ul.lp-list
+                        li
+                          | Omarchyの基本操作
+                        li
+                          | HTML・CSSによるWebページの作成
+                        li
+                          | Linuxやターミナルの操作
+                        li
+                          | Git・GitHubを使ったバージョン管理
+                        li
+                          | Ruby・Ruby on RailsによるWebアプリケーション開発
+                        li
+                          | JavaScriptを使ったフロントエンド開発
+                        li
+                          | チーム開発
+                        li
+                          | 自作サービスの開発
+                      p
+                        | 仲間と開発に取り組み、自分のアイデアをWebサービスにする経験を積みます。
             .lp-content-stack__item
               .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | 基礎から実践まで、Web開発に必要な力を身につける
-                .a-short-text
-                  p
-                    | 既存の「Railsエンジニアコース」のカリキュラムをベースに、
-                    | Webエンジニアとして必要な知識やスキルを段階的に身につけていきます。
-                  ul.lp-list
-                    li
-                      | Omarchyの基本操作
-                    li
-                      | HTML・CSSによるWebページの作成
-                    li
-                      | Linuxやターミナルの操作
-                    li
-                      | Git・GitHubを使ったバージョン管理
-                    li
-                      | Ruby・Ruby on RailsによるWebアプリケーション開発
-                    li
-                      | JavaScriptを使ったフロントエンド開発
-                    li
-                      | チーム開発
-                    li
-                      | 自作サービスの開発
-                  p
-                    | プログラミングの基礎を学ぶだけでなく、仲間と協力して開発を進める経験や、
-                    | 自分のアイデアをWebサービスとして形にする経験を通して、実践的な開発スキルを養います。
-                figure.lp-screenshot.is-xs
-                  = image_tag('practices/practices_main.svg', class: 'lp-screenshot__illustration', alt: 'フィヨルドブートキャンプのカリキュラムのイメージイラスト', width: 800, height: 800, loading: 'lazy')
-                .lp-actions.mt-8
+                .lp-actions
                   ul.lp-actions__items
                     li.lp-actions__item
                       = link_to 'コース内容を確認する', practices_path(anchor: 'omarchy-course'), class: 'a-button is-xl is-primary is-block'
             .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | 技術の進化に合わせて、カリキュラムも進化する
+              section.grid.justify-center.gap-4 class="lg:grid-cols-[min(28%,20rem)_minmax(0,42rem)] lg:gap-x-10"
+                h3.lp-card-title.text-center class="lg:self-end"
+                  | 技術の進化に合わせて、
+                  span.inline-block
+                    | カリキュラムも進化する
+                figure.mx-auto.w-full.max-w-56 class="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center lg:max-w-80"
+                  = image_tag('practices/practices_main.svg', class: 'lp-screenshot__illustration', alt: 'フィヨルドブートキャンプのカリキュラムのイメージイラスト', width: 800, height: 800, loading: 'lazy')
                 .a-short-text
                   p
-                    | 最初の課題から#{omarchy_link}を使い、コードを書き、ターミナルで実行し、結果を確かめながら、
-                    | 開発の基礎を身につけます。
+                    | 最初の課題から#{omarchy_link}でコードを書き、ターミナルで実行して結果を確かめます。
+                    | #{omarchy_link}の設定や使い方を学び、AIエージェントが書いたり変更したりしたコードを読み解いて、動作を確認します。
                   p
-                    | 既存の「Railsエンジニアコース」のカリキュラムをベースに、#{omarchy_link}のセットアップや活用方法、
-                    | AIエージェントが生成・変更したコードを読み解き、動作を確認する演習なども取り入れています。
-                  p
-                    | プログラミングの基礎を大切にしながら、技術の進化や開発スタイルの変化に合わせてカリキュラムも継続的にアップデートし、
-                    | 新しい技術や開発手法を学べる環境を提供していきます。
+                    | プログラミングの基礎を大切にしながら、技術や開発手法の変化に合わせてカリキュラムを更新しています。
 
   section.lp-content.is-lp-bg-1.is-top-title#about-omarchy
     .l-container.is-xl
@@ -244,69 +247,69 @@ article.lp
               .l-inner-container.is-md
                 .a-short-text
                   p
-                    | #{omarchy_link}は、Ruby on Railsの作者であるDHH氏が開発した、AIエージェントを活用した開発と相性の良いLinux OSです。
+                    | #{omarchy_link}は、Ruby on Railsの作者DHH氏が開発したLinux OSです。AIエージェントを使った開発に適しています。
+                    | 複数のツールを一画面に並べ、画面を切り替えずにAIとやり取りしながら、コードや変更点を確認できます。
                   p
-                    | AIエージェントへの指示、コードの確認、変更内容の確認など、開発に必要な複数のツールを一つの画面に並べながら作業を進めることができます。
-                    | 作業する画面を何度も切り替えることなく、AIとやり取りしながらコードを確認できるため、効率的に開発を進められます。
-                  p
-                    | 学習の初期段階からこうした開発環境を使うことで、プログラミングの基礎とともに、
-                    | 最新の開発ツールやAIエージェントを使いこなす力を身につけていきます。
+                    | 最初からこの環境で学ぶので、プログラミングの基礎と一緒に、開発ツールやAIエージェントの使い方も身につきます。
               figure.lp-screenshot
-                = image_tag('welcome/omarchy_course/omarchy-desktop-annotated.webp', class: 'lp-screenshot__image', alt: 'Omarchyのデスクトップ。左にAIエージェントのCodex CLI、右上にエディタのVisual Studio Code、右下にブラウザのGoogle Chromeを並べ、Railsアプリにコメント機能を追加している様子', width: 1600, height: 900, loading: 'lazy')
+                = image_tag('welcome/omarchy_course/omarchy-desktop-annotated.webp', class: 'lp-screenshot__image',
+                  alt: 'Omarchyのデスクトップ。左にAIエージェントのCodex CLI、右上にエディタのVisual Studio Code、右下にブラウザのGoogle Chromeを並べ、Railsアプリにコメント機能を追加している様子', width: 1600, height: 900, loading: 'lazy')
                 figcaption.lp-screenshot__caption
                   ol.lp-screen-notes
                     li
                       strong
                         | AIエージェント（Codex CLI）
-                      | ：「記事にコメント機能を追加して」と頼むと、AIがコードを書き、何を変えたかを説明してくれます。
+                      | ：「記事にコメント機能を追加して」と頼むと、AIがコードを書き、変更点を説明します。
                     li
                       strong
                         | エディタ（Visual Studio Code）
-                      | ：AIが書いたコードを開いて、中身を自分の目で読み、必要なら自分で編集します。
+                      | ：AIが書いたコードを読み、必要に応じて編集します。
                     li
                       strong
                         | ブラウザ（Google Chrome）
-                      | ：実際にWebアプリケーションを動かして、コメントを投稿できるかを確かめます。
+                      | ：Webアプリケーションを動かし、コメントを投稿できるか確かめます。
             .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | AIエージェントを活用したWebアプリケーション開発
-                .a-short-text
-                  p
-                    | 例えば、Webアプリケーションにコメント機能を追加したい場合、
-                    | AIエージェントを活用しながら、以下のような流れで開発を進めることができます。
-                  ol.lp-list
-                    li
-                      | AIエージェントに作りたい機能を伝える
-                    li
-                      | AIが作成したコードを読み、仕組みを理解する
-                    li
-                      | どの部分が追加・変更されたのかを確認する
-                    li
-                      | 実際にWebアプリケーションを動かし、意図した機能になっているかを確認する
-                  p
-                    | AIを活用しながら、自分のアイデアを形にしていく。そんな開発スタイルを学んでいきます。
-            .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | なぜOmarchyなのか
-                .a-short-text
-                  p
-                    | #{omarchy_link}は、AIエージェントを積極的に活用して開発されているOSで、日々進化を続けています。
-                    | #{omarchy_link}を採用したのは、学習のはじめから新しい開発環境に触れ、これからの開発スタイルを経験してほしいと考えたからです。
-                  p
-                    | プログラミングを学びながら、ターミナルの操作や最新の開発ツールの活用、AIエージェントとの開発などを日常的に経験することで、
-                    | エンジニアとしての成長を後押しします。
-            .lp-content-stack__item
-              .l-inner-container.is-md
-                h3.lp-card-title.text-center
-                  | 自分の開発環境も、自分で作っていく楽しさ
-                .a-short-text
-                  p
-                    | #{omarchy_link}では、AIエージェントを活用しながら、OSの設定や開発環境を自分自身でカスタマイズすることもできます。
-                    | 用意された環境を使うだけでなく、もっと使いやすくするにはどうしたら良いかを考え、自分で試し、改善していく。
-                  p
-                    | Webアプリケーションの開発だけでなく、自分の開発環境を作り上げていく面白さにも触れてほしいと考えています。
+              .grid.gap-6 class="lg:grid-cols-3"
+                section.lp-top-image-section
+                  .lp-top-image-section__inner.a-card
+                    h3.lp-card-title.text-center.grid.content-center class="lg:min-h-[2lh] lg:max-xl:-mx-4"
+                      | AIエージェントを活用した
+                      span.block
+                        | Webアプリケーション開発
+                    .a-short-text
+                      p
+                        | 例えば、記事にコメント機能を追加する手順を見てみましょう。
+                      ol.lp-list
+                        li
+                          | AIエージェントに作りたい機能を伝える
+                        li
+                          | AIが書いたコードを読み、仕組みを理解する
+                        li
+                          | コードの追加・変更箇所を確認する
+                        li
+                          | アプリを動かし、意図どおりにコメントを投稿できるか確かめる
+                      p
+                        | こうしてAIと一緒に自分のアイデアを形にします。
+                section.lp-top-image-section
+                  .lp-top-image-section__inner.a-card
+                    h3.lp-card-title.text-center.grid.content-center class="lg:min-h-[2lh] lg:max-xl:-mx-4"
+                      | なぜ
+                      span.block
+                        | Omarchyなのか
+                    .a-short-text
+                      p
+                        | #{omarchy_link}の開発にもAIエージェントが使われています。#{omarchy_link}を選んだのは、学習の初めから新しい開発環境に慣れてほしいからです。
+                        | 日々の課題を通して、ターミナルの操作や最新の開発ツールの使い方に慣れていきます。
+                section.lp-top-image-section
+                  .lp-top-image-section__inner.a-card
+                    h3.lp-card-title.text-center.grid.content-center class="lg:min-h-[2lh] lg:max-xl:-mx-4"
+                      | 自分の開発環境も、
+                      span.block
+                        | 自分で作っていく楽しさ
+                    .a-short-text
+                      p
+                        | #{omarchy_link}では、AIエージェントと一緒にOSの設定を変えたり、開発環境をカスタマイズしたりできます。
+                        | どうすればもっと使いやすくなるか、自分で試しながら、開発環境を作る楽しさも味わってください。
 
   section.lp-content.is-lp-bg-2.is-top-title#mentors
     .l-container.is-xl
@@ -314,7 +317,9 @@ article.lp
         .lp-content__start
           header.lp-content__header
             h2.lp-content-title.text-center.is-border-bottom
-              | 現役エンジニアと一緒に、新しい技術を学ぶ
+              | 現役エンジニアと一緒に、
+              br
+              | 新しい技術を学ぶ
         .lp-content__end
           .lp-content-stack
             .lp-content-stack__item
@@ -323,37 +328,29 @@ article.lp
                   | プログラミング未経験からの学習をサポート
                 .a-short-text
                   p
-                    | 新しいOSやAIエージェントを使った開発と聞くと、少し難しそうに感じる方もいるかもしれません。
-                    | フィヨルドブートキャンプでは、現役エンジニアであるメンターのサポートを受けながら、
-                    | プログラミングの基礎から段階的に学習を進めることができます。
-                  p
-                    | 課題へのレビューや学習中の疑問に対するサポートを通して、知識を身につけるだけでなく、
-                    | 自分で考え、問題を解決する力を養います。
+                    | 新しいOSやAIエージェントの操作に不安があっても、現役エンジニアのメンターが基礎から学習をサポートします。
+                    | 課題のレビューや質問への回答を通して、自分で考え、問題を解決する力を養います。
             .lp-content-stack__item
               .l-inner-container.is-md
                 h3.lp-card-title.text-center
                   | 現役エンジニアの知識や経験を学習環境に
                 .a-short-text
                   p
-                    | フィヨルドブートキャンプのメンターは、新しい技術や開発ツールを積極的に取り入れ、日々の開発に活用しています。
-                    | #{omarchy_link}についても、メンターのkomagataが実際の開発に活用し、
-                    | イベントやミートアップを通して、その特徴や活用方法、開発経験などを共有しています。
+                    | メンターは日々の開発に新しい技術やツールを取り入れています。
+                    | メンターのkomagataは、#{omarchy_link}の特徴や開発での使い方をミートアップで紹介しています。
                   p
-                    | こうした現役エンジニアの知識や経験を学習環境にも取り入れることで、
-                    | プログラミングの基礎から新しい技術や開発スタイルまで学べる環境を提供します。
-                    | また、メンターや受講生、卒業生との交流を通して、技術に関する情報や知識を共有し、
-                    | 新しい技術に触れられる機会があることも、フィヨルドブートキャンプの魅力の一つです。
+                    | メンターが開発で得た知識や経験は、学習環境にも活かしています。
+                    | 受講生や卒業生、メンターと情報を交換しながら、新しい技術に触れられます。
             .lp-content-stack__item
               .l-inner-container.is-md
                 h3.lp-card-title.text-center
                   | 世界に広がるOmarchyコミュニティ
                 .a-short-text
                   p
-                    | #{omarchy_link}は、日本だけでなく世界各地にコミュニティが広がっています。
-                    | アメリカやヨーロッパ、アジアなど、世界各地で#{omarchy_link}のミートアップが開催され、
-                    | 開発環境の紹介や活用方法、新しい技術に関する知識や経験の共有が行われています。
+                    | #{omarchy_link}のコミュニティは世界各地に広がっています。
+                    | アメリカやヨーロッパ、アジアなどで開かれる#{omarchy_link}のミートアップでは、参加者が自分の開発環境や新しい技術の使い方を紹介しています。
                   p
-                    | フィヨルドブートキャンプでも、こうした新しい技術や開発スタイルを積極的に取り入れ、学習環境に活かしています。
+                    | フィヨルドブートキャンプでも、こうした技術や開発手法を学習に取り入れています。
             .lp-content-stack__item
               .row.is-gutter-width-32
                 .col-xs-12.col-md-6
@@ -361,13 +358,13 @@ article.lp
                     .lp-top-image-section__inner.a-card
                       = link_to 'https://bootcamp.fjord.jp/articles/209' do
                         = image_tag('welcome/omarchy_course/event-fbc-omarchy-ai-os.webp', class: 'lp-event-image', alt: 'AIロボットが運転する空飛ぶ車にDHH氏が乗り、取り残されたキャラクターが手を振っているイラスト', width: 1200, height: 630, loading: 'lazy')
-                      h3.lp-card-title.is-sm.text-center
+                      h3.lp-card-title.text-center
                         | AI時代のOS Omarchyとは？
                       .lp-card-description
                         .a-short-text
                           p
-                            | 2026年10月30日に開催した、フィヨルドブートキャンプの公開ミートアップです。
-                            | メンターのkomagataが、#{omarchy_link}の特徴や魅力、実際に#{omarchy_link}を使ってアプリケーションを開発した経験などを紹介しました。
+                            | 2026年10月30日に開催したフィヨルドブートキャンプの公開ミートアップです。
+                            | メンターのkomagataが#{omarchy_link}の特徴や、#{omarchy_link}でアプリケーションを開発した経験を紹介しました。
                           p
                             = link_to '発表の動画と資料を見る', 'https://bootcamp.fjord.jp/articles/209', class: 'lp-text-link'
                 .col-xs-12.col-md-6
@@ -375,13 +372,13 @@ article.lp
                     .lp-top-image-section__inner.a-card
                       = link_to 'https://docs.komagata.org/6488', target: '_blank', rel: 'noopener' do
                         = image_tag('welcome/omarchy_course/event-omarchy-tokyo-night-photo.webp', class: 'lp-event-image', alt: 'Omarchy Tokyo NightでOmarchyの画面を見せながら発表するDHH氏', width: 1200, height: 900, loading: 'lazy')
-                      h3.lp-card-title.is-sm.text-center
+                      h3.lp-card-title.text-center
                         | Omarchy Tokyo Night
                       .lp-card-description
                         .a-short-text
                           p
-                            | 2026年10月14日に開催した、#{omarchy_link}の東京ミートアップです。
-                            | #{omarchy_link}の作者であるDHH氏も登壇し、定員77名に対して138名の申し込みがありました。
+                            | 2026年10月14日に東京で開催した#{omarchy_link}のミートアップです。
+                            | #{omarchy_link}の作者DHH氏も登壇し、定員77名に対して138名の申し込みがありました。
                           p
                             = link_to '発表の動画を見る', 'https://docs.komagata.org/6495', class: 'lp-text-link', target: '_blank', rel: 'noopener'
                             | （
@@ -394,20 +391,17 @@ article.lp
         .lp-content__start
           header.lp-content__header
             h2.lp-content-title.text-center.is-border-bottom
-              | AI時代のエンジニアとしての土台をつくる
+              | AI時代のエンジニアとしての
+              br
+              | 土台をつくる
         .lp-content__end
           .l-inner-container.is-md
             .a-short-text
               p
-                | AIの進化によって、エンジニアに求められるスキルや開発スタイルも変化しています。
-                | AIを活用する力はもちろん、コードを理解し、課題を見つけ、自分で考え、解決する力も、
-                | これからのエンジニアにとって大切なスキルです。
+                | AIで開発の進め方が変わっても、コードを読み、問題を見つけ、自分で解決する力は欠かせません。
               p
-                | フィヨルドブートキャンプでは、プログラミングの基礎からAIエージェントを活用した開発、
-                | チーム開発、自作サービスの開発まで、実践的な学習に取り組みます。
-              p
-                | AIを使いこなすだけでなく、自分のアイデアを形にし、技術を活用して課題を解決できるエンジニアへ。
-                | 技術の変化に柔軟に対応し、新しい技術を楽しみながら、自ら学び続けられるエンジニアとしての土台をつくります。
+                | プログラミングの基礎を学び、AIエージェントを使った開発やチーム開発に取り組み、自分のサービスを作ります。
+                | 自分のアイデアで課題を解決し、新しい技術を楽しみながら学び続けられるエンジニアを目指します。
 
   section.lp-content.is-lp-bg-2.is-top-title#learning-pc
     .l-container.is-xl
@@ -422,15 +416,15 @@ article.lp
               | プログラミングの学習に適した開発環境をご用意
             .a-short-text
               p
-                | 学習用PCには、第10世代Intel CPUを搭載したLet's note CF-SV9を採用しています。
-                | #{omarchy_link}をセットアップし、フィヨルドブートキャンプの学習環境に合わせてカスタマイズしたものをご提供します。
+                | 学習用PCは第10世代Intel CPU搭載のLet's note CF-SV9です。
+                | #{omarchy_link}をインストールし、フィヨルドブートキャンプの学習環境に合わせて設定しています。
               p
-                | 16GBのメモリと赤外線付きカメラを搭載し、重量は1kg未満。持ち運びもしやすく、自宅以外でも学習に取り組みやすいPCです。
-                | #{omarchy_link}の軽快な動作を活かしながら、プログラミングの学習やWebアプリケーション開発にご活用いただけます。
+                | 16GBのメモリと赤外線付きカメラを搭載し、重さは1kg未満。外出先にも持ち運べます。
+                | #{omarchy_link}の軽快な動作を活かしてWebアプリケーションを開発できます。
               p
-                | ご自身で#{omarchy_link}をセットアップしたPCをご用意いただける方は、無料貸し出しPCへの応募は必要ありません。
+                | ご自身で#{omarchy_link}を設定したPCを使う方は、貸し出しへの応募は不要です。
               p
-                | 学習用PCにLet's noteを選んだ理由は、ブログ記事
+                | 選定の理由はブログ記事
                 = link_to "「なぜLet's noteなのか」", article_path(214), class: 'lp-text-link'
                 | でご紹介しています。
             figure.lp-screenshot.is-xs
@@ -504,12 +498,8 @@ article.lp
                 .a-short-text
                   p
                     | 料金はほかのコースと同じです。
-                    | 学習用PCの貸し出しに追加の料金はかかりません。
-                  p
-                    | FBCはサブスク課金の方式を採用しています。
-                    | 入会金や初期費用はかからず、最初に大金を支払う必要がありません。
-                    | 退会すればそれ以降の料金は発生しないので、
-                    | 事情が変わって学習を続けられなくなった場合でも、リスクを最小限に抑えることができます。
+                    | 学習用PCの貸し出しは無料です。
+                    | 月額制で、入会金や初期費用はかかりません。退会後に料金は発生しません。
             .lp-content-stack__item
               .lp-actions
                 .lp-actions__items
@@ -527,25 +517,25 @@ article.lp
           .l-inner-container.is-md
             .lp-faqs__items
               - [['プログラミング未経験でも受講できますか？',
-                  'はい。プログラミング未経験の方を対象としたコースです。現役エンジニアであるメンターのサポートを受けながら、基礎から段階的に学習を進めることができます。'],
+                  'はい。未経験の方が対象です。現役エンジニアのメンターと一緒に基礎から学べます。'],
                  ['LinuxやOmarchyを使ったことがなくても受講できますか？',
-                  'はい。貸し出しPCにはOmarchyがセットアップされています。プログラミングの学習と並行して、開発環境の操作方法も学んでいきます。'],
+                  'はい。貸し出しPCにはOmarchyを設定済みです。開発環境の操作もプログラミングと一緒に学びます。'],
                  ['AIエージェントを使ったことがなくても受講できますか？',
-                  'はい。AIエージェントを使った経験がない方でも受講できます。プログラミングの基礎を身につけながら、AIエージェントの活用方法も学んでいきます。'],
+                  'はい。プログラミングの基礎と一緒に、AIエージェントの使い方も学べます。'],
                  ['Railsエンジニアコースとの違いは何ですか？',
-                  '既存のRailsエンジニアコースのカリキュラムをベースに、学習の初期段階からOmarchyを使用します。プログラミングの基礎に加え、OmarchyやAIエージェントを活用した開発についても学んでいくコースです。'],
+                  'Railsエンジニアコースのカリキュラムをもとに、最初の課題からOmarchyを使い、AIエージェントを活用した開発も学びます。'],
                  ['自分のPCを持っていなくても受講できますか？',
                   'はい。Omarchyをセットアップした学習用PCを、先着10名に無料で貸し出します。'],
                  ['自分のPCで受講することはできますか？',
-                  'はい。ご自身でOmarchyをセットアップしたPCをご用意いただける場合は、無料貸し出しPCへの応募は必要ありません。'],
+                  'はい。ご自身でOmarchyをセットアップしたPCを使う場合、貸し出しへの応募は不要です。'],
                  ['貸し出しPCは新品ですか？',
-                  '貸し出しPCは中古品です。当社で動作を確認し、学習に支障がないことを確かめたPCをお送りします。'],
+                  '中古品です。当社で動作を確認し、学習に支障のないPCをお送りします。'],
                  ['学習用PCが届くまではどうすればいいですか？',
-                  'カリキュラムはスマートフォンやほかのPCからもご覧いただけます。学習用PCが届くまでは、お手元の端末でカリキュラムを読み進めておいてください。'],
+                  'お手元のスマートフォンやほかのPCでカリキュラムを読み進めてください。'],
                  ['貸し出しPCの設定を変更することはできますか？',
                   'はい。ソフトウェアの設定変更や再インストールは自由に行っていただけます。ただし、PCの分解や部品の交換、改造はできません。'],
                  ['学習用PCはいつ自分のものになりますか？',
-                  'コースを卒業した方、または12か月以上受講した方には、貸し出したPCを無料でプレゼントします。その後もご自身のPCとしてお使いいただけます。'],
+                  '卒業するか、12か月以上受講すると、貸し出しPCを無料でプレゼントします。'],
                  ['貸し出しPCが故障した場合はどうなりますか？',
                   '通常の使用で故障した場合は、当社の費用で修理、または代替PCへの交換を行います。詳しくは上の「貸し出しについての主な決まり」をご確認ください。'],
                  ['途中で退会した場合、PCはどうなりますか？',
@@ -566,20 +556,20 @@ article.lp
       .lp-content__inner
         .lp-content__start
           header.lp-content__header
-            h2.lp-content-title.text-center.is-border-bottom
-              | 新しい開発環境で、プログラミングを学んでみませんか？
+            h2.lp-content-title.text-center.is-border-bottom class="max-md:text-[min(1.75rem,5.4vw)]!"
+              | 新しい開発環境で、
+              br
+              | プログラミングを学んでみませんか？
         .lp-content__end
           .lp-content-stack
             .lp-content-stack__item
               .l-inner-container.is-md
                 .a-short-text
                   p
-                    | プログラミングの基礎を身につけることから、自分のアイデアを形にすること、AIを活用した開発まで。
-                    | 新しい技術に触れながら、プログラミングの面白さや、ものを作る楽しさをフィヨルドブートキャンプで体験してみませんか？
+                    | プログラミングの基礎を学び、AIを活用しながら、自分のアイデアを形にする楽しさを体験してください。
+                    | フィヨルドブートキャンプは、Webエンジニアを目指す方をサポートします。
                   p
-                    | フィヨルドブートキャンプは、これからの時代にWebエンジニアを目指す方の学びをサポートします。
-                  p
-                    | 機能制限無しのお試し期間があり、期間中に退会すれば利用料はかかりません。
+                    | お試し期間中はすべての機能を使えます。期間中に退会すれば利用料はかかりません。
             .lp-content-stack__item
               .lp-actions.is-cta
                 ul.lp-actions__items
@@ -594,6 +584,6 @@ article.lp
                       | お問い合わせ
                     .a-short-text
                       p
-                        | コースの内容や学習用PCの貸し出しについて、ご不明な点はお気軽にお問い合わせください。
+                        | コース内容や学習用PCの貸し出しについて、お気軽にお問い合わせください。
                     = link_to new_inquiry_path, class: 'a-button is-md is-primary-border lp-entry-inquiry__button' do
                       | お問い合わせ
