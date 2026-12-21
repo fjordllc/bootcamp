@@ -120,7 +120,7 @@
 .lp-hero-offer__strong {
   color: var(--lp-emphasis-color);
   font-size: 1.15em;
-  background: linear-gradient(transparent 72%, var(--accent) 72%);
+  background: linear-gradient(transparent 72%, color-mix(in srgb, var(--accent) 70%, transparent) 72%);
 }
 
 .lp-hero-offer__description {
