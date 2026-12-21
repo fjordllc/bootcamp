@@ -3,6 +3,8 @@
 require 'test_helper'
 
 class UserAvatarConcurrencyTest < ActiveSupport::TestCase
+  BARRIER_TIMEOUT = 10
+
   # ワーカースレッドが互いのcommit済みレコードを参照できるよう、テスト全体のトランザクションは使わない。
   self.use_transactional_tests = false
   self.fixture_table_names = []
@@ -74,26 +76,41 @@ class UserAvatarConcurrencyTest < ActiveSupport::TestCase
     ActiveStorage::Blob.stub(:generate_unique_secure_token, forced_key) do
       User.stub_any_instance(:attach_avatar_blob, coordinated_attach_stub(attach_ready, attach_start, original_attach_avatar_blob)) do
         threads = Array.new(2) { conversion_thread(user_id, load_ready, load_start) }
-        release_after_two(load_ready, load_start)
-        release_after_two(attach_ready, attach_start)
+        barrier_error = synchronize_workers(load_ready, load_start, attach_ready, attach_start)
         results = threads.map(&:value)
+        raise barrier_error if barrier_error
       end
     end
 
     results
   end
 
+  # ワーカーがreadyを通知する前に失敗しても待ち続けないよう、start側を解放してからワーカーの例外を優先する。
+  def synchronize_workers(load_ready, load_start, attach_ready, attach_start)
+    release_after_two(load_ready, load_start)
+    release_after_two(attach_ready, attach_start)
+    nil
+  rescue StandardError => e
+    2.times { load_start << true }
+    2.times { attach_start << true }
+    e
+  end
+
   def coordinated_attach_stub(ready, start, original_attach_avatar_blob)
     lambda do |custom_blob|
       ready << true
-      start.pop
+      Timeout.timeout(BARRIER_TIMEOUT) { start.pop }
       original_attach_avatar_blob.bind_call(self, custom_blob)
     end
   end
 
   def release_after_two(ready, start)
-    2.times { ready.pop }
+    2.times { pop_with_timeout(ready) }
     2.times { start << true }
+  end
+
+  def pop_with_timeout(queue)
+    Timeout.timeout(BARRIER_TIMEOUT) { queue.pop }
   end
 
   def create_competing_custom_avatar_blob(user, key)
@@ -118,7 +135,7 @@ class UserAvatarConcurrencyTest < ActiveSupport::TestCase
         user = User.find(user_id)
         original_blob_id = user.avatar.blob.id
         ready << true
-        start.pop
+        pop_with_timeout(start)
 
         User.transaction do
           url = user.avatar_url
