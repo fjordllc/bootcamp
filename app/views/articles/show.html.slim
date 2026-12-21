@@ -91,13 +91,13 @@ hr.a-border-tint
                 .article__ad
                   .a-short-text
                     h3
-                      | 現場のプラス戦力になれるプログラミングスクール
+                      | 先着10名に学習用PCを無料貸し出し。「Webエンジニアコース（Omarchy）」受付中
                     p
-                      | フィヨルドブートキャンプは、就職ができるスキルを身につけるのは当然、卒業をした時点ですでに、「現場にとって、プラスの戦力として数えられる」の実力を身につけることを目標とした、オンラインプログラミングスクールです。プログラミング未経験からスタートして、HTML、CSS、Linux、Ruby、Rails、JavaScript、チーム開発を経て、最終的に自作サービスを公開するまでのカリキュラムを用意しています。
+                      | フィヨルドブートキャンプでは、AIエージェントを活用した開発と相性の良いOS「Omarchy」を使って、Ruby on RailsによるWebアプリケーション開発を基礎から学ぶ、プログラミング未経験者向けの新しいコースを開講しました。先着10名に学習用PCを無料で貸し出し、卒業または12か月以上の受講でそのままプレゼントします。受付期間は2026年12月21日〜2027年1月10日です。
                 ul.article__actions-items.mt-4
                   li.article__actions-item
-                    = link_to root_path, class: 'a-button is-primary is-lg is-block' do
-                      | フィヨルドブートキャンプへ
+                    = link_to omarchy_course_path, class: 'a-button is-primary is-lg is-block' do
+                      | コースの詳細を見る
             - if admin_or_mentor_login?
               hr.a-border
               footer.card-footer
