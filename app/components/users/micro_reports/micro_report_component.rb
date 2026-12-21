@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 class Users::MicroReports::MicroReportComponent < ViewComponent::Base
-  def initialize(user:, current_user:, micro_report:)
+  def initialize(user:, current_user:, micro_report:, timeline: false)
     @user = user
     @current_user = current_user
     @micro_report = micro_report
+    @timeline = timeline
   end
 
   delegate :comment_user, to: :@micro_report

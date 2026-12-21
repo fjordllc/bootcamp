@@ -1,6 +1,7 @@
 = form_with model: [@user, @micro_report], local: true, class: 'micro-report-form', id: 'js-micro-report-form',
-                    url: user_micro_reports_path(@user, anchor: 'latest-micro-report') do |f|
+                    url: @timeline ? micro_reports_path : user_micro_reports_path(@user, anchor: 'latest-micro-report') do |f|
   .container.is-md
+    = render 'errors', object: @micro_report
     .micro-report-form__inner
       .micro-report-form__start
         .micro-report-form-text
@@ -10,7 +11,7 @@
                 = link_to '分報', '#form',
                   class: 'micro-report-form-tabs__item-link form-tabs__tab js-tab-link is-active',
                   data: { target: 'form-container' }
-              li.micro-report-form-tabs__itemm
+              li.micro-report-form-tabs__item
                 = link_to 'プレビュー', '#preview',
                   class: 'micro-report-form-tabs__item-link form-tabs__tab js-tab-link',
                   data: { target: 'preview-container' }
@@ -20,8 +21,9 @@
               .micro-report-form__form.form
                 .form__items
                   .js-markdown-parent
+                    = f.label :content, '今やっていること', for: 'js-micro-report-textarea', class: 'a-form-label'
                     = f.text_area :content,
-                      class: "a-text-input micro-report-form__text-area js-markdown",
+                      class: 'a-text-input micro-report-form__text-area js-markdown',
                       placeholder: '今やっていることを投稿してみましょう！',
                       data: { 'preview': '.js-preview' }, id: 'js-micro-report-textarea'
             .js-tab-pane#preview-container.hidden

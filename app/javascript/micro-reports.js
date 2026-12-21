@@ -8,6 +8,8 @@ window.addEventListener('DOMContentLoaded', function () {
   let prevHeight = 0
 
   const adjustPadding = () => {
+    if (!microReports) return
+
     const height = form.scrollHeight
     if (height !== prevHeight) {
       microReports.style.paddingBottom = height + 'px'
@@ -17,7 +19,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
   if (form) {
     // Event listener for textarea input
-    submitButton.disabled = true
+    submitButton.disabled = textarea.value.trim() === ''
     textarea.addEventListener('input', function () {
       debounce(adjustPadding, 100)()
       submitButton.disabled = textarea.value.trim() === ''

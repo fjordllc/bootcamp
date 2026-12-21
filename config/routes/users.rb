@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  resources :micro_reports, only: %i[index create destroy]
+
   # この順番が崩れると壊れるので注意
   namespace :users do
     get "tags", to: "tags#index"

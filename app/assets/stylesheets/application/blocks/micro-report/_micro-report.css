@@ -166,22 +166,6 @@
   color: var(--danger);
 }
 
-.micro-report__created-at:active::after,
-.micro-report__created-at:focus::after,
-.micro-report__created-at.is-active::after {
-  content: "Copied!";
-  display: block;
-  background-color: rgb(0 0 0 / 40%);
-  border-radius: .125rem;
-  padding: .25rem;
-  font-size: .625rem;
-  line-height: 1;
-  color: var(--reversal-text);
-  left: 0;
-  position: absolute;
-  top: 100%;
-}
-
 .micro-report__created-at.a-placeholder {
   width: 30%;
   height: 1.4em;

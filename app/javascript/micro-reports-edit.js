@@ -45,14 +45,41 @@ document.addEventListener('DOMContentLoaded', () => {
       })
     }
     const saveButton = microReportEditor.querySelector('.js-save-button')
+    const errorMessage = microReportEditor.querySelector(
+      '.js-micro-report-error'
+    )
     if (saveButton) {
       saveButton.addEventListener('click', async () => {
-        toggleVisibility(modalElements, 'is-hidden')
-        savedMicroReport = editorTextarea.value
-        await updateMicroReport(microReportId, savedMicroReport)
-        TextareaInitializer.initialize(`#js-comment-${microReportId}`)
+        const content = editorTextarea.value
+        errorMessage.hidden = true
+        if (content.trim() === '') {
+          errorMessage.textContent = '分報の内容を入力してください。'
+          errorMessage.hidden = false
+          return
+        }
+
+        saveButton.disabled = true
+        let response
+        try {
+          response = await updateMicroReport(microReportId, content)
+        } catch (error) {
+          if (!(error instanceof TypeError)) throw error
+
+          showSaveError(errorMessage)
+          return
+        } finally {
+          saveButton.disabled = false
+        }
+
+        if (!response.ok) {
+          showSaveError(errorMessage)
+          return
+        }
+
+        savedMicroReport = content
         microReportDisplayContent.innerHTML =
-          markdownInitializer.render(savedMicroReport)
+          markdownInitializer.render(content)
+        toggleVisibility(modalElements, 'is-hidden')
       })
     }
 
@@ -97,16 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateMicroReport(microReportId, content) {
-    if (content.length < 1) {
-      return null
-    }
     const params = {
       id: microReportId,
       micro_report: { content }
     }
     const url = `/api/micro_reports/${microReportId}`
-    return Bootcamp.patch(url, params).catch((error) => {
-      console.warn(error)
-    })
+    return Bootcamp.patch(url, params)
+  }
+
+  function showSaveError(element) {
+    element.textContent =
+      '保存できませんでした。内容を確認して、もう一度お試しください。'
+    element.hidden = false
   }
 })

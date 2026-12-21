@@ -165,12 +165,90 @@
   }
 
   .mr-sidebar {
+    width: 100%;
+    height: auto;
+    flex: none;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mr-sidebar__inner {
+    padding: .5rem;
+  }
+
+  .mr-sidebar__logo,
+  .mr-sidebar__footer {
     display: none;
+  }
+
+  .mr-sidebar__nav-items {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  .mr-sidebar__nav-link {
+    flex-direction: column;
+    gap: .25rem;
+    padding: .5rem;
+    font-size: .625rem;
+    border-radius: .5rem;
   }
 
   .mr-main {
     max-width: 100%;
     border-right: none;
     padding-bottom: 3.25rem;
+  }
+}
+
+/* The timeline uses document scrolling and an inline composer, unlike personal rooms. */
+.micro-report-timeline .micro-report-form {
+  position: static;
+  margin-top: 1rem;
+}
+
+.micro-report-timeline .micro-report-form > .container {
+  padding-inline: 0;
+}
+
+.micro-report-timeline .micro-report-form__text-area.a-text-input {
+  min-height: 6rem;
+}
+
+.micro-report-timeline__items .micro-report {
+  margin-top: 0;
+}
+
+.micro-report-timeline__items .micro-report + .micro-report {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.micro-report-timeline .micro-report__end {
+  min-width: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+
+.micro-report-timeline .micro-report__header {
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+/* Keep personal-room posts and the composer inside the application navigation. */
+body.is-users-micro_reports .micro-reports {
+  height: auto;
+  overflow: visible;
+}
+
+body.is-users-micro_reports .micro-reports__start {
+  overflow: visible;
+}
+
+@media (width >= 48em) {
+  body.is-users-micro_reports .micro-report-form {
+    left: var(--global-nav-width);
   }
 }

@@ -1,0 +1,7 @@
+nav.page-tabs aria-label='分報'
+  .container
+    ul.page-tabs__items
+      li.page-tabs__item
+        = link_to 'みんなの分報', micro_reports_path, class: "page-tabs__item-link #{current_link(/^micro_reports-/)}"
+      li.page-tabs__item
+        = link_to '自分の分報', user_micro_reports_path(current_user, page: current_user.latest_micro_report_page, anchor: 'latest-micro-report'), class: "page-tabs__item-link #{'is-active' if @user == current_user}"

@@ -1,7 +1,8 @@
 - title "#{@user.login_name}の分報一覧"
 - set_meta_tags description: "#{@user.login_name}さんの分報一覧ページです。"
-- content_for(:extra_body_classes, 'no-footer no-scroll')
+- content_for(:extra_body_classes, 'no-footer')
 
+= render 'micro_reports/tabs'
 = render 'users/page_title', user: @user
 
 .micro-reports

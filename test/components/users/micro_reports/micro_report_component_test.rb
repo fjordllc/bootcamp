@@ -15,7 +15,7 @@ class Users::MicroReports::MicroReportComponentTest < ViewComponent::TestCase
 
     assert_selector "img.micro-report_user-icon[title='#{micro_report.comment_user.icon_title}']"
     assert_selector '.micro-report__body', text: micro_report.content
-    assert_selector 'time.micro-report__created-at', text: I18n.l(micro_report.created_at, format: :date_and_time)
+    assert_selector "a.micro-report__created-at[href='#{micro_report.path}'] time", text: I18n.l(micro_report.created_at, format: :date_and_time)
     assert_text '👍1'
     assert_text '❤️1'
   end

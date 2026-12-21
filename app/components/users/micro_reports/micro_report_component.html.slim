@@ -7,8 +7,12 @@
         h2.micro-report__title
           = link_to user_path(comment_user), class: 'micro-report__title-link a-text-link' do
             = comment_user.login_name
-        time.micro-report__created-at
-          = posted_datetime
+        = link_to @micro_report.path, class: 'micro-report__created-at' do
+          time datetime=@micro_report.created_at.iso8601
+            = posted_datetime
+      - if @timeline && !owner_post?
+        p.micro-report__title-label
+          = link_to "#{@user.login_name}さんの分報へ", user_micro_reports_path(@user), class: 'a-text-link'
       .micro-report__body
         .a-short-text.is-sm.js-markdown-view
           = @micro_report.content
@@ -20,13 +24,14 @@
                 button.micro-report-actions__action.is-edit.js-editor-button
                   | 内容修正
               li.micro-report-actions__item
-                = link_to user_micro_report_path(@user, @micro_report), data: { confirm: '本当によろしいですか？' }, method: :delete, class: 'micro-report-actions__action is-delete' do
+                = link_to @timeline ? micro_report_path(@micro_report) : user_micro_report_path(@user, @micro_report), data: { confirm: '本当によろしいですか？' }, method: :delete, class: 'micro-report-actions__action is-delete' do
                   span#delete
                   | 削除する
         = render(Reactions::ReactionsComponent.new(reactionable: @micro_report, current_user: @current_user))
 
     .is-micro-report.micro-report-editor.is-hidden
         .micro-report-editor__form
+          p.js-micro-report-error.a-form-help.is-danger role='alert' hidden=true
           .micro-report-form-tabs
             ul.micro-report-form-tabs__items.form-tabs
               li.micro-report-form-tabs__item

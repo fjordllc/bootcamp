@@ -109,12 +109,11 @@ nav.global-nav aria-label="メインナビゲーション"
               i.fa-solid.fa-briefcase
             .global-nav-links__link-label
               | ポートフォリオ
-        - if Switchlet.enabled?(:micro_report) && (admin_or_mentor_login? || (Rails.env.in? %w[development test]))
-          li.global-nav-links__item
-            = link_to "#{user_micro_reports_path(current_user, page: current_user.latest_micro_report_page)}#latest-micro-report", class: "global-nav-links__link #{current_link(/micro_reports/)}" do
-              .global-nav-links__link-icon
-                i.fa-solid.fa-clock
-              .global-nav-links__link-label 分報
+        li.global-nav-links__item
+          = link_to micro_reports_path, class: "global-nav-links__link #{current_link(/micro_reports/)}" do
+            .global-nav-links__link-icon
+              i.fa-solid.fa-clock
+            .global-nav-links__link-label 分報
     .global-nav-links
       h2.global-nav-links__heading サポート
       ul.global-nav-links__items

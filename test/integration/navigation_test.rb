@@ -10,6 +10,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
       get root_path
       assert_response :success
       assert_select '.global-nav', count: 2 do
+        assert_select "a[href='#{micro_reports_path}']", text: '分報', count: 2
         assert_select "a[href='#{mentor_root_path}']", count: mentor ? 2 : 0
         assert_select "a[href='#{admin_root_path}']", count: admin ? 2 : 0
         assert_select "a[href='#{page_path('help')}']", count: 2
