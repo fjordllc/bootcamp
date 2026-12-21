@@ -20,6 +20,9 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  object-position: center 55%;
   border: 1px solid var(--border);
   border-radius: 0.375rem;
 }
