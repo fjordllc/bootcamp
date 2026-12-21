@@ -77,7 +77,9 @@ class UserAvatarConcurrencyTest < ActiveSupport::TestCase
       User.stub_any_instance(:attach_avatar_blob, coordinated_attach_stub(attach_ready, attach_start, original_attach_avatar_blob)) do
         threads = Array.new(2) { conversion_thread(user_id, load_ready, load_start) }
         barrier_error = synchronize_workers(load_ready, load_start, attach_ready, attach_start)
-        results = threads.map(&:value)
+        results = collect_worker_results(threads)
+        worker_error = results.find { |result| result.is_a?(StandardError) }
+        raise worker_error if worker_error
         raise barrier_error if barrier_error
       end
     end
@@ -111,6 +113,15 @@ class UserAvatarConcurrencyTest < ActiveSupport::TestCase
 
   def pop_with_timeout(queue)
     Timeout.timeout(BARRIER_TIMEOUT) { queue.pop }
+  end
+
+  # 途中のワーカーの例外で中断せず、全ワーカーの終了を待ってから結果と例外を回収する。
+  def collect_worker_results(threads)
+    threads.map do |thread|
+      thread.value
+    rescue StandardError => e
+      e
+    end
   end
 
   def create_competing_custom_avatar_blob(user, key)
