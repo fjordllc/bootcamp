@@ -183,18 +183,14 @@
 }
 
 .lp-recommend__item::before {
-  content: "✓";
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background-color: var(--main);
-  color: #fff;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  text-align: center;
+  background: var(--main) url("/images/icons/fa-check-white.svg") center / 0.875rem auto no-repeat;
 }
 
 @media (width >= 48em) {
