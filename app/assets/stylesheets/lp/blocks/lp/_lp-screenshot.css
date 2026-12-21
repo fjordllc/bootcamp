@@ -178,15 +178,17 @@
 .lp-recommend__item {
   position: relative;
   padding-left: 2rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.6;
+  text-wrap: balance;
 }
 
 .lp-recommend__item::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0;
+  top: calc(0.5lh - 0.75rem);
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
@@ -196,6 +198,10 @@
 @media (width >= 48em) {
   .lp-recommend {
     padding: 2rem 2.5rem;
+  }
+
+  .lp-recommend__item {
+    font-size: 1.125rem;
   }
 }
 
