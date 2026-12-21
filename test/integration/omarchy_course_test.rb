@@ -26,7 +26,7 @@ class OmarchyCourseTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'section.lp-top-image-section', /学習用のパソコンを/ do
       assert_select 'p', /中古.*CF-SV9.*16GB.*Omarchy/
-      assert_select "a[href='#{article_path(214)}']", count: 1
+      assert_select "a[href='https://bootcamp.fjord.jp/articles/214']", count: 1
     end
   end
 
@@ -36,7 +36,7 @@ class OmarchyCourseTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select '#learning-pc' do
       assert_select 'p', /中古.*CF-SV9.*16GB.*Omarchy/
-      assert_select "a[href='#{article_path(214)}']", count: 1
+      assert_select "a[href='https://bootcamp.fjord.jp/articles/214']", count: 1
     end
   end
 
