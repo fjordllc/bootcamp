@@ -1,4 +1,6 @@
 html.is-lp {
+  --lp-emphasis-color: color-mix(in srgb, var(--danger-shade) 72%, var(--main));
+
   font-family: var(--sans-serif);
   color: var(--default-text);
 }

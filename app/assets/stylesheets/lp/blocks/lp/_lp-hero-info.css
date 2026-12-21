@@ -118,6 +118,7 @@
 }
 
 .lp-hero-offer__strong {
+  color: var(--lp-emphasis-color);
   font-size: 1.15em;
   background: linear-gradient(transparent 72%, var(--accent) 72%);
 }
@@ -130,7 +131,7 @@
 
 .lp-hero-offer__gift {
   display: inline-block;
-  color: var(--main);
+  color: var(--lp-emphasis-color);
   font-weight: 800;
 }
 
