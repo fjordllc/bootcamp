@@ -9,6 +9,16 @@ html.is-lp {
   --people-bg-image: url("/images/background/people.png");
 }
 
+html:has(> body.is-welcome-omarchy_course) {
+  scroll-padding-top: 3.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(> body.is-welcome-omarchy_course) {
+    scroll-behavior: smooth;
+  }
+}
+
 body.is-lp {
   background-color: var(--background);
 }
