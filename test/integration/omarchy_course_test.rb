@@ -20,6 +20,26 @@ class OmarchyCourseTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{omarchy_course_path(anchor: 'pc-loan')}']", text: '貸し出しの条件を確認する', count: 1
   end
 
+  test 'home page recommends the used Lets note with Omarchy in the PC requirements' do
+    get root_path
+
+    assert_response :success
+    assert_select 'section.lp-top-image-section', /学習用のパソコンを/ do
+      assert_select 'p', /中古.*CF-SV9.*16GB.*Omarchy/
+      assert_select "a[href='#{article_path(214)}']", count: 1
+    end
+  end
+
+  test 'Omarchy learning PC section recommends the used Lets note' do
+    get omarchy_course_path
+
+    assert_response :success
+    assert_select '#learning-pc' do
+      assert_select 'p', /中古.*CF-SV9.*16GB.*Omarchy/
+      assert_select "a[href='#{article_path(214)}']", count: 1
+    end
+  end
+
   test 'curriculum links to loan details and signup only for the Omarchy course' do
     get practices_path
 
