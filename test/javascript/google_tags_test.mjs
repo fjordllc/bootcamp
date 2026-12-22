@@ -107,3 +107,51 @@ test('a browser without Promise can still initialize the tag queue', () => {
   load(commonHead(false), context, false)
   assert.ok(vm.runInContext('dataLayer.length > 0', context))
 })
+
+function campaignNavigation(t, setup = '') {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const context = browser(`
+    var destinations = [];
+    Object.defineProperty(window, 'location', {
+      set: function (url) { destinations.push(url) }
+    });
+  `)
+  context.setTimeout = setTimeout
+  load(render(read('app/views/static_pages/campaign_basic.html.erb').split('</head>')[0]), context)
+  vm.runInContext(setup, context)
+  assert.equal(vm.runInContext("gtag_report_conversion('https://bootcamp.fjord.jp/choose_courses')", context), false)
+  return context
+}
+
+for (const lateCallback of [false, true]) {
+  test(`campaign navigates after one second without a response (late callback: ${lateCallback})`, (t) => {
+    const context = campaignNavigation(t, `
+      var conversion;
+      gtag = function (event, name, params) {
+        if (event !== 'event' || name !== 'conversion') throw new Error('unexpected event');
+        conversion = params;
+      };
+    `)
+    assert.equal(vm.runInContext('conversion.send_to', context), 'AW-17419900911/7LUQCMrBhYUcEO-vuvJA')
+    assert.equal(vm.runInContext('conversion.value', context), 29800.0)
+    assert.equal(vm.runInContext('conversion.currency', context), 'JPY')
+    t.mock.timers.tick(999)
+    assert.equal(vm.runInContext('destinations.length', context), 0)
+    t.mock.timers.tick(1)
+    if (lateCallback) vm.runInContext('conversion.event_callback()', context)
+    assert.equal(vm.runInContext('JSON.stringify(destinations)', context), '["https://bootcamp.fjord.jp/choose_courses"]')
+  })
+}
+
+for (const [name, setup] of [
+  ['immediate callback', 'gtag = function (event, name, params) { params.event_callback() }'],
+  ['undefined tag', 'gtag = undefined'],
+  ['throwing tag', 'gtag = function () { throw new Error("tag failed") }']
+]) {
+  test(`campaign navigates immediately with ${name}`, (t) => {
+    const context = campaignNavigation(t, setup)
+    assert.equal(vm.runInContext('JSON.stringify(destinations)', context), '["https://bootcamp.fjord.jp/choose_courses"]')
+    t.mock.timers.tick(1000)
+    assert.equal(vm.runInContext('destinations.length', context), 1)
+  })
+}

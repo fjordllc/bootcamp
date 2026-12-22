@@ -28,20 +28,14 @@
 <link rel="stylesheet" href="/campaigns/basic/assets/css/slick-theme.css">
 <link rel="stylesheet" href="/campaigns/basic/assets/css/style.css?d=0305">
 <!-- Event snippet for 会員登録 conversion page -->
+<%= render 'google_ads_conversion_navigation' %>
 <script>
 function gtag_report_conversion(url) {
-  var callback = function () {
-    if (typeof(url) != 'undefined') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'conversion', {
+  return gtag_report_conversion_and_go(url, {
       'send_to': 'AW-17419900911/7LUQCMrBhYUcEO-vuvJA',
       'value': 29800.0,
-      'currency': 'JPY',
-      'event_callback': callback
+      'currency': 'JPY'
   });
-  return false;
 }
 </script>
 </head>
