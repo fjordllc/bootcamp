@@ -17,3 +17,9 @@ article.lp-course-selection-item
               - category.practices.each do |practice|
                 dd.lp-category-practices__practice
                   = practice.title
+    - if course.omarchy?
+      .lp-course-selection-item__action
+        = link_to '学習用PCの貸し出し条件を見る', omarchy_course_path(anchor: 'pc-loan'), class: 'a-button is-md is-primary-border is-block'
+      - unless current_user
+        .lp-course-selection-item__action
+          = link_to 'Omarchyコースに参加登録', new_user_path(course_id: course.id), class: 'a-button is-xl is-warning is-block'

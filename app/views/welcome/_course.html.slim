@@ -11,6 +11,11 @@ article.lp-course-selection-item
         | このコースを選択
     .a-card
       .lp-course-selection-item__body
+        - if course.omarchy?
+          .a-short-text
+            p
+              | 学習用PCの貸し出しは先着順です。お試し期間終了後、本登録を確認してから発送します。
+              = link_to '学習用PCの貸し出し条件と受付期間', omarchy_course_path(anchor: 'pc-loan'), class: 'lp-text-link'
         - if course.description.present?
           .a-long-text.is-md
             = simple_format(course.description)
