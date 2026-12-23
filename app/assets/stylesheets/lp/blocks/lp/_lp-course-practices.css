@@ -1,6 +1,7 @@
 .lp-course-selection-nav.is-practices {
   top: 3.5625rem;
   background-color: var(--lp-bg-1, transparent);
+  top: 3.5625rem;
 }
 
 .lp-course-selection-nav.is-practices .lp-course-selection-nav__item:not(:first-child, :last-child) .lp-course-selection-nav__item-link {
