@@ -6,6 +6,7 @@ ENV['G_MESSAGES_DEBUG'] = ''
 
 require_relative '../config/environment'
 require_relative 'test_helpers/session_test_helper'
+require_relative 'test_helpers/cache_helper'
 require 'rails/test_help'
 require 'capybara/rails'
 require 'minitest/mock'
