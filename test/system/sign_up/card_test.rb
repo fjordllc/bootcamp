@@ -37,6 +37,30 @@ module SignUp
       end
     end
 
+    test 'cannot submit card sign up when Stripe.js fails to load' do
+      email = 'jiro@example.com'
+
+      without_stripe_js do
+        visit '/users/new'
+        within 'form[name=user]' do
+          fill_in 'user[login_name]', with: 'foo'
+          fill_in 'user[email]', with: email
+          fill_in 'user[name]', with: 'テスト 次郎'
+          fill_in 'user[name_kana]', with: 'テスト ジロウ'
+          fill_in 'user[password]', with: 'testtest'
+          find('label', text: 'アンチハラスメントポリシーに同意').click
+          find('label', text: '利用規約に同意').click
+          find('label', text: '検索エンジン').click
+        end
+        assert_text 'クレジットカードの入力欄を読み込めませんでした。'
+
+        click_button '参加する'
+        assert_current_path new_user_path
+        assert_button '参加する', disabled: false
+      end
+      assert_nil User.find_by(email:)
+    end
+
     test 'sign up with incorrect cvc card' do
       visit '/users/new'
       within 'form[name=user]' do
