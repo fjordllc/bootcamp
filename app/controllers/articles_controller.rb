@@ -13,6 +13,7 @@ class ArticlesController < ApplicationController
     respond_to do |format|
       format.html { render layout: 'lp' }
       format.atom
+      format.any { head :not_acceptable }
     end
   end
 
