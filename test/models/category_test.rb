@@ -10,4 +10,13 @@ class CategoryTest < ActiveSupport::TestCase
 
     assert_equal category, Category.category(practice:, course:)
   end
+
+  test 'learning hours accept blank and values that fit the column' do
+    category = categories(:category2)
+
+    assert category.update(learning_hours: nil)
+    assert category.update(learning_hours: Category::MAX_LEARNING_HOURS)
+    assert_not category.update(learning_hours: 100_000)
+    assert_not category.update(learning_hours: -1)
+  end
 end

@@ -20,6 +20,12 @@ Rails.application.routes.draw do
     end
     resources :grant_course_applications, only: %i(index show)
     resources :course_diffs, only: %i(index show)
+    resources :course_links, only: %i(index)
+    resources :course_filings do
+      resource :snapshot, only: %i(update), controller: "course_filings/snapshots"
+      resource :submission, only: %i(create destroy), controller: "course_filings/submissions"
+      resource :material_pages, only: %i(create), controller: "course_filings/material_pages"
+    end
     resources :embedding_status, only: %i(index)
     resources :ai_prompts, only: %i(index edit update), param: :key
   end

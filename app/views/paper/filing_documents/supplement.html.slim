@@ -1,0 +1,53 @@
+css:
+  @page { size: A4 landscape; }
+
+.filing-document
+  .filing-document__right 株式会社ロッカ #{filing_date(@course_filing.filed_on)}
+  h1 教材の変更・追加箇所に関する補足資料
+  - rows = @course_filing.supplement.rows
+  - if rows.empty?
+    p 変更はありません。
+  - else
+    table.filing-document__supplement
+      colgroup
+        col style="width: 4%"
+        col style="width: 6%"
+        col style="width: 6%"
+        col style="width: 12%"
+        col style="width: 14%"
+        col style="width: 6%"
+        col style="width: 6%"
+        col
+      thead
+        tr
+          th rowspan="2" 番号
+          th colspan="2" 教材の該当ページ
+          th rowspan="2" 大項目
+          th rowspan="2" 小項目
+          th rowspan="2" 区分
+          th colspan="2" rowspan="2" 変更・追加の詳細
+        tr
+          th 変更前
+          th 変更後
+      - rows.each do |row|
+        tbody
+          tr
+            td rowspan="2" = row.number
+            td rowspan="2" = filing_pages(row.page_before, row.exercise_before)
+            td rowspan="2" = filing_pages(row.page_after, row.exercise_after)
+            td rowspan="2" = row.major
+            td rowspan="2" = row.minor
+            td rowspan="2" = row.kind
+            th 変更前
+            td
+              = "【#{row.label}】\n" if row.label
+              = row.before.presence || 'なし'
+          tr
+            th 変更後
+            td
+              = "【#{row.label}】\n" if row.label
+              - if row.after.blank?
+                span.is-changed （上記の文章を削除）
+              - else
+                = "（下記の文章を新たに追加）\n" if row.before.blank?
+                = changed_text(row.before, row.after)

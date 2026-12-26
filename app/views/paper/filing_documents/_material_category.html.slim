@@ -1,0 +1,13 @@
+div(style="page-break-before:always")
+h3.category_name = category['major']
+= category['description']
+
+- category['practices'].each.with_index(1) do |practice, i|
+  div(style="page-break-before:always")
+  h3.practice_title(id=practice_anchor(@course_filing.curriculum, practice['id'], [category['number'], i])) #{category['number']}.#{i} #{CurriculumDiff::Side.short_name(practice['title'])}
+
+  div(style="page-break-before:always")
+  .a-long-text.is-md.js-markdown-view = practice['description']
+
+  h2 終了条件
+  .a-long-text.is-md.js-markdown-view = practice['goal']

@@ -1,0 +1,33 @@
+- curriculum = @course_filing.curriculum
+- before = @course_filing.previous && CurriculumDiff::Side.new(@course_filing.previous.content)
+.filing-document
+  .filing-document__right 株式会社ロッカ #{filing_date(@course_filing.filed_on)}
+  h1 使用書籍一覧と教材費
+  p 変わった書籍と金額を赤字にしています。様式第5号の教材費と受講料の合計にも、この金額を使ってください。
+  - [['必須の教材', curriculum.must_read_books, curriculum.must_read_total, before&.must_read_total], ['任意の教材', curriculum.reference_books, curriculum.reference_total, before&.reference_total]].each do |heading, books, total, old_total|
+    h2 = heading
+    table
+      thead
+        tr
+          th 教材名
+          th 著者
+          th 出版社
+          th 使う単元
+          th 税込価格
+      tbody
+        - books.each do |book|
+          - old = before&.books&.fetch(book['id'], nil)
+          - changed = before && (old.nil? || old.values_at('title', 'price', 'must_read') != book.values_at('title', 'price', 'must_read'))
+          tr class=('is-changed' if changed)
+            td
+              = book['title']
+              br
+              = book['page_url']
+            td = book['author'].presence || '未入力'
+            td = book['publisher'].presence || '未入力'
+            td = curriculum.practices.values.select { |practice| practice['books'].any? { |item| item['id'] == book['id'] } }.flat_map { |practice| practice['units'].pluck('minor') }.join("\n")
+            td.is-number = filing_yen(book['price'])
+      tfoot
+        tr
+          th colspan="4" 合計
+          td.is-number = before ? changed_text(filing_yen(old_total), filing_yen(total)) : filing_yen(total)
