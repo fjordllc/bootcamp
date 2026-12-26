@@ -1,0 +1,16 @@
+.filing-document
+  .filing-document__right 株式会社ロッカ #{filing_date(@course_filing.filed_on)}
+  h1 外部のリンク先一覧
+  p 教材からリンクしている外部サイトです。Docsの本文は「申請講座で使用する教材」の付録に載せています。
+  table
+    thead
+      tr
+        th 単元
+        th リンクの文字
+        th URL
+    tbody
+      - @course_filing.links.external.each do |link|
+        tr
+          td = link.place
+          td = link.text
+          td = link.url

@@ -1,0 +1,8 @@
+div(style="page-break-before:always")
+h3.practice_title(id="exercise-#{practice['id']}") = practice['units'].first['minor']
+
+h4 課題
+.a-long-text.is-md.js-markdown-view = practice['goal']
+
+h4 解答例
+.a-long-text.is-md.js-markdown-view = practice['answer'].presence || '未登録'

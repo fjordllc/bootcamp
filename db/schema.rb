@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -111,10 +111,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
   end
 
   create_table "books", force: :cascade do |t|
+    t.string "author"
     t.datetime "created_at", null: false
     t.text "description"
     t.string "page_url", null: false
     t.integer "price", null: false
+    t.string "publisher"
     t.string "title", null: false
     t.datetime "updated_at", null: false
   end
@@ -141,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
   create_table "categories", id: :serial, force: :cascade do |t|
     t.datetime "created_at", precision: nil
     t.text "description"
+    t.decimal "learning_hours", precision: 6, scale: 1
     t.string "name", limit: 255
     t.string "slug", limit: 255
     t.datetime "updated_at", precision: nil
@@ -256,6 +259,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
     t.integer "participants_count", null: false
     t.string "training_duration", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "course_filings", force: :cascade do |t|
+    t.string "certification_number"
+    t.jsonb "content", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "details", default: {}, null: false
+    t.date "filed_on", null: false
+    t.jsonb "pages", default: {}, null: false
+    t.jsonb "reasons", default: {}, null: false
+    t.string "representative"
+    t.datetime "submitted_at"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title"], name: "index_course_filings_on_title", unique: true
   end
 
   create_table "courses", force: :cascade do |t|

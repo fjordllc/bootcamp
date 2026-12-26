@@ -1,0 +1,50 @@
+- diff = @course_filing.diff
+.filing-document
+  p 様式第８号
+  p.filing-document__right = filing_date(@course_filing.filed_on)
+  h1 第四次産業革命スキル習得講座変更届
+  table
+    tr
+      th 教育訓練の代表実施機関の名称
+      td colspan="3" 株式会社ロッカ
+    tr
+      th 講座の名称
+      td #{Course::GRANT_COURSE}コース
+      th 認定講座番号
+      td = @course_filing.certification_number.presence || '（未入力）'
+  h2 １．変更項目
+  table
+    thead
+      tr
+        th 変更
+        th 項目
+        th 変更前
+        th 変更後
+    tbody
+      - notice_items.each do |number, name|
+        - checked = @course_filing.checked_items.include?(number)
+        tr
+          td = checked ? '■' : '□'
+          td = "(#{number}) #{name}"
+          - if checked && number == '11' && diff.must_read_total_changed?
+            td 必須の教材費 #{filing_yen(diff.before.must_read_total)}
+            td
+              = '必須の教材費 '
+              = changed_text(filing_yen(diff.before.must_read_total), filing_yen(diff.after.must_read_total))
+          - elsif checked
+            td 別紙の「補足資料」に記載いたします。
+            td 別紙の「補足資料」に記載いたします。
+          - else
+            td
+            td
+  h2 ２．変更の理由
+  table
+    thead
+      tr
+        th 変更項目
+        th 変更理由
+    tbody
+      - @course_filing.checked_items.each do |number|
+        tr
+          td = "(#{number}) #{CourseFiling::ITEMS.fetch(number)}"
+          td = @course_filing.reasons[number]

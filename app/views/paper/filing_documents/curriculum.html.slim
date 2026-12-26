@@ -1,0 +1,25 @@
+- before = @course_filing.previous && CurriculumDiff::Side.new(@course_filing.previous.content)
+.filing-document
+  .filing-document__right 株式会社ロッカ #{filing_date(@course_filing.filed_on)}
+  h1 様式第4号に写す表
+  p 変わったところを赤字にしています。スキル項目との対応は、前回の様式第4号を見て書いてください。
+  table
+    thead
+      tr
+        th 番号
+        th 単元
+        th 講義の内容と到達目標
+        th 講義時間
+        th 演習
+        th 対応する単元の一覧
+    tbody
+      - @course_filing.curriculum.categories.each_value do |category|
+        - old = before&.categories&.fetch(category['id'], nil)
+        - old_texts = old ? curriculum_row(old) : Array.new(6, '')
+        tr
+          - curriculum_row(category).zip(old_texts).each do |text, old_text|
+            td = before ? changed_text(old_text, text) : text
+    tfoot
+      tr
+        th colspan="3" 講義時間の合計
+        td colspan="3" #{@course_filing.curriculum.learning_hours_total}時間

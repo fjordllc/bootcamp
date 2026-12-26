@@ -1,0 +1,189 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+require 'supports/material_pdf_helper'
+
+class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
+  include MaterialPdfHelper
+
+  test 'only admins can use course filings' do
+    filing = create_filing('届出', '2026-04-01')
+    login('mentormentaro')
+    [admin_course_filings_path, new_admin_course_filing_path, admin_course_links_path, admin_course_filing_path(filing),
+     paper_course_filing_document_path(filing, 'materials')].each do |path|
+      get path
+      assert_redirected_to root_path
+    end
+    assert_no_difference 'CourseFiling.count' do
+      post admin_course_filings_path, params: { course_filing: { title: '別の届出', filed_on: '2026-10-01' } }
+      delete admin_course_filing_path(filing)
+    end
+    post admin_course_filing_submission_path(filing)
+    assert_not filing.reload.submitted?
+  end
+
+  test 'makes all documents from the first filing to the next one' do
+    login('komagata')
+    get admin_course_filings_path
+    assert_includes response.body, '変更届はまだありません'
+
+    post admin_course_filings_path, params: { course_filing: { title: '前回', filed_on: '2026-04-01' } }
+    first = CourseFiling.last
+    post admin_course_filing_submission_path(first)
+    follow_redirect!
+    assert_includes response.body, '提出済み'
+
+    practices(:practice64).update!(description: '<b>新しい本文</b>')
+    post admin_course_filings_path, params: { course_filing: { title: '今回', filed_on: '2026-10-01', representative: '代表取締役 見本' } }
+    filing = CourseFiling.last
+    follow_redirect!
+    assert_includes response.body, '変更は1件です'
+    assert_includes response.body, '変更の理由：（6）カリキュラム'
+
+    get edit_admin_course_filing_path(filing)
+    assert_response :success
+    id = practices(:practice64).id
+    patch admin_course_filing_path(filing), params: { course_filing: {
+      reasons: { '6' => 'カリキュラム改善のため。' }, details: { id => { kind: '修正', page_before: '53', page_after: '42' } }
+    } }
+    follow_redirect!
+    assert_select 'li', text: 'ありません'
+
+    filing.reload.documents.each do |document|
+      get paper_course_filing_document_path(filing, document.id)
+      assert_response :success, document.id
+    end
+
+    get paper_course_filing_document_path(filing, 'notice')
+    assert_select 'td', text: '■', count: 1
+    assert_select 'td', text: 'カリキュラム改善のため。'
+
+    get paper_course_filing_document_path(filing, 'supplement')
+    assert_select 'td', text: 'P.53'
+    assert_select 'td', text: 'P.42'
+    assert_select 'td', text: '修正'
+    assert_select '.is-changed', text: '<b>新しい本文</b>'
+  end
+
+  test 'materials show the saved content, not the current one' do
+    filing = create_filing('届出', '2026-04-01')
+    old = practices(:practice64).description
+    practices(:practice64).update!(description: '後から直した本文')
+    login('komagata')
+
+    get paper_course_filing_document_path(filing, 'materials')
+    assert_includes response.body, old
+    assert_not_includes response.body, '後から直した本文'
+  end
+
+  test 'change documents are not found without a previous filing' do
+    filing = create_filing('届出', '2026-04-01')
+    login('komagata')
+    %w[supplement unknown].each do |id|
+      get paper_course_filing_document_path(filing, id)
+      assert_response :not_found
+    end
+  end
+
+  test 'reads page numbers of the saved practices from an uploaded PDF' do
+    filing = create_filing('届出', '2026-04-01')
+    id = practices(:practice64).id.to_s
+    login('komagata')
+
+    post admin_course_filing_material_pages_path(filing), params: { file: upload(material_pdf(pages: 2, destinations: { id => 2, '1' => 1 }).string) }
+    assert_equal({ id => 2 }, filing.reload.pages)
+
+    post admin_course_filing_material_pages_path(filing), params: { file: upload('PDFではない') }
+    follow_redirect!
+    assert_includes response.body, 'ページ番号を読み取れませんでした'
+    assert_equal({ id => 2 }, filing.reload.pages)
+
+    practices(:practice64).update!(description: '新しい本文')
+    put admin_course_filing_snapshot_path(filing)
+    assert_empty filing.reload.pages
+    assert_includes filing.content.to_s, '新しい本文'
+  end
+
+  test 'exercise document and appendix have answers and linked Docs' do
+    page = pages(:page1)
+    practice = practices(:practice64)
+    practice.update!(description: "[資料](/pages/#{page.id}) [外部](https://a.test/x)", submission: true)
+    filing = create_filing('届出', '2026-04-01')
+    login('komagata')
+
+    get paper_course_filing_document_path(filing, 'exercises')
+    assert_select "#exercise-#{practice.id}"
+    assert_includes response.body, '未登録'
+    get paper_course_filing_document_path(filing, 'materials')
+    assert_select "#page-#{page.id}", text: "付録 #{page.title}"
+    get paper_course_filing_document_path(filing, 'links')
+    assert_select 'td', text: 'https://a.test/x', count: 1
+    get admin_course_links_path
+    assert_includes response.body, 'a.test（1件）'
+
+    { "exercise-#{practice.id}" => 2, practice.id.to_s => 1 }.each do |name, number|
+      post admin_course_filing_material_pages_path(filing), params: { file: upload(material_pdf(pages: 2, destinations: { name => number }).string) }
+    end
+    assert_equal({ "exercise-#{practice.id}" => 2, practice.id.to_s => 1 }, filing.reload.pages)
+  end
+
+  test 'only the last submitted filing can be withdrawn' do
+    first = create_filing('前回', '2026-04-01', submitted_at: Time.current)
+    last = create_filing('今回', '2026-10-01', submitted_at: Time.current)
+    login('komagata')
+
+    delete admin_course_filing_submission_path(first)
+    assert_predicate first.reload, :submitted?
+    delete admin_course_filing_submission_path(last)
+    assert_not last.reload.submitted?
+
+    put admin_course_filing_snapshot_path(first)
+    follow_redirect!
+    assert_includes response.body, '提出済みの届出には取り込めません'
+    delete admin_course_filing_path(first)
+    assert CourseFiling.exists?(first.id)
+    delete admin_course_filing_path(last)
+    assert_not CourseFiling.exists?(last.id)
+  end
+
+  test 'shows errors in Japanese when the title is blank' do
+    login('komagata')
+    assert_no_difference 'CourseFiling.count' do
+      post admin_course_filings_path, params: { course_filing: { title: '', filed_on: '2026-10-01' } }
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, '名前を入力してください'
+  end
+
+  test 'author, publisher and learning hours can be saved' do
+    login('komagata')
+    patch book_path(books(:book1)), params: { book: { author: '著者', publisher: '出版社' } }
+    assert_equal %w[著者 出版社], books(:book1).reload.values_at(:author, :publisher)
+
+    category = categories(:category24)
+    patch mentor_category_path(category), params: { category: { learning_hours: '52.5' } }
+    assert_equal 52.5, category.reload.learning_hours
+  end
+
+  test 'application documents still show the grant course' do
+    login('komagata')
+    get paper_course_document_path
+    assert_includes response.body, practices(:practice64).description
+    get paper_exercise_procedure_document_path
+    assert_response :success
+  end
+
+  private
+
+  def login(login_name)
+    post user_sessions_path, params: { user: { login: login_name, password: 'testtest' } }
+  end
+
+  def create_filing(title, filed_on, **attributes)
+    CourseFiling.create!(title:, filed_on:, content: CurriculumSnapshot.new(Course.grant_course).content, **attributes)
+  end
+
+  def upload(content)
+    Rack::Test::UploadedFile.new(StringIO.new(content), 'application/pdf', original_filename: 'materials.pdf')
+  end
+end
