@@ -26,6 +26,12 @@ class CurriculumLinksTest < ActiveSupport::TestCase
     assert_equal %w[https://b.test https://c.test https://e.test], CurriculumLinks.scan(text).map(&:url)
   end
 
+  test 'counts prose after code in a list' do
+    text = "- ```ruby\n  https://a.test\n  ```\n\nhttps://b.test"
+
+    assert_equal %w[https://b.test], CurriculumLinks.scan(text).map(&:url)
+  end
+
   test 'finds wiki links' do
     links = CurriculumLinks.scan('[[info]] [[日本語]] [[a]](/pages/b) \\[[c]] `[[d]]` [[ ]]')
 

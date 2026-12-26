@@ -9,6 +9,17 @@ class CurriculumMarkdownTest < ActiveSupport::TestCase
     assert_equal ['a'], lines_of("a\n```\nx")
   end
 
+  test 'fence marks in indented code do not start a fence' do
+    assert_equal ['', '[Docs](/pages/slug)'], lines_of("    ```\n\n[Docs](/pages/slug)")
+    assert_equal ['a', '    ```', 'b'], lines_of("a\n    ```\nb")
+  end
+
+  test 'removes fences in lists' do
+    assert_equal ['', 'b'], lines_of("- ```ruby\n  x\n  ```\n\nb")
+    assert_equal ['1. a', '', '   b'], lines_of("1. a\n\n    ```\n    x\n    ```\n   b")
+    assert_equal ['b'], lines_of("- ```\n  x\n\nb")
+  end
+
   test 'removes indented code only outside lists' do
     assert_equal ['a', '', '', 'b'], lines_of("a\n\n    x\n\n    y\nb")
     assert_equal ['a', '    b'], lines_of("a\n    b")

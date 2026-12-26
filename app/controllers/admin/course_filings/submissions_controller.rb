@@ -6,7 +6,9 @@ class Admin::CourseFilings::SubmissionsController < AdminController
   before_action :set_course_filing
 
   def create
-    if @course_filing.submitted? || @course_filing.submit(params[:compared_version].presence)
+    if @course_filing.submitted?
+      redirect_to admin_course_filing_path(@course_filing), alert: 'すでに提出済みです。提出された内容を確かめてください。'
+    elsif @course_filing.submit(params[:compared_version].presence)
       redirect_to admin_course_filing_path(@course_filing), notice: '提出済みにしました。次の変更届はこの内容と比べます。'
     else
       redirect_to admin_course_filing_path(@course_filing), alert: @course_filing.errors.full_messages.to_sentence

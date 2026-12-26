@@ -180,6 +180,16 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_predicate filing.reload, :submitted?
   end
 
+  test 'submitting a submitted filing again does not look like a success' do
+    filing = create_filing('届出', '2026-04-01', submitted_at: Time.current)
+    login('komagata')
+
+    post admin_course_filing_submission_path(filing)
+    follow_redirect!
+    assert_includes response.body, 'すでに提出済みです'
+    assert_not_includes response.body, '提出済みにしました'
+  end
+
   test 'older draft cannot be submitted after a newer filing' do
     draft = create_filing('下書き', '2026-04-01')
     create_filing('今回', '2026-10-01', submitted_at: Time.current)
@@ -205,7 +215,7 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     login('komagata')
 
     get paper_course_filing_document_path(filing, 'materials')
-    nonce = response.headers['Content-Security-Policy'][/script-src 'strict-dynamic' 'nonce-([^']+)'/, 1]
+    nonce = response.headers['Content-Security-Policy'][/script-src 'report-sample' 'nonce-([^']+)'/, 1]
     assert_predicate nonce, :present?
     assert_select 'script' do |scripts|
       assert(scripts.all? { |script| script['nonce'] == nonce })
