@@ -46,6 +46,12 @@ class CurriculumLinksTest < ActiveSupport::TestCase
     assert_equal [false, false, false, true], links.map(&:external?)
   end
 
+  test 'reference definitions take precedence over wiki links' do
+    links = CurriculumLinks.scan("[[Wiki  Only]] [[info]]\n\n[wiki only]: /pages/target")
+
+    assert_equal %w[info target], links.map(&:page_key)
+  end
+
   test 'counts external links of practices and linked Docs once per place' do
     practice = { 'id' => 1, 'title' => 'P', 'description' => 'https://a.test/ https://a.test/', 'goal' => 'https://b.test/', 'books' => [] }
     content = { 'categories' => [{ 'id' => 1, 'name' => 'C', 'practices' => [practice] }], 'pages' => [{ 'id' => 1, 'title' => 'D', 'body' => 'https://a.test/' }] }

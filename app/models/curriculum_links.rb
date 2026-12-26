@@ -23,17 +23,28 @@ class CurriculumLinks
   URL = %r{(?:https?://|/pages/)(?:[^\s<>"'`）」、。()]|\([^\s<>"'`）」、。()]*\))+}
   # 画面では「[[名前]]」が「/pages/名前」へのリンクになる。
   WIKI_LINK = /(?<!\\)\[\[(?<wiki>(?=[^\]\n]*[^\s\]])(?:\\[^\n]|(?!\]\])[^\\\n])+)\]\](?!\()/
+  # 参照リンクの定義「[名前]: URL」。定義があれば「[[名前]]」よりこちらが優先される。
+  REFERENCE = /^ {0,3}\[(?<label>[^\]\n]+)\]:[ \t]*\S/
   PATTERN = /#{WIKI_LINK.source}|\[(?<text>[^\]\n]*)\]\(\s*<?(?<linked>#{URL.source}?)>?(?:\s+["'][^\n]*?["'])?\s*\)|(?<bare>#{URL.source})/
 
   def self.scan(text, place: nil)
     body = CurriculumMarkdown.new(text.to_s.lines(chomp: true)).lines_without_code.join("\n")
+    references = body.scan(REFERENCE).flatten.map { |label| reference_name(label) }
     body.gsub(INLINE_CODE, '').to_enum(:scan, PATTERN).filter_map do
       match = Regexp.last_match
+      next if match[:wiki] && references.include?(reference_name(match[:wiki]))
+
       url = match_url(match)
       link = Link.new(url:, text: match[:wiki] || match[:text].presence || url, place:)
       link unless LOCAL_HOSTS.include?(link.host)
     end
   end
+
+  # 参照の名前は、大文字と小文字、空白の数を区別しない。
+  def self.reference_name(label)
+    label.squish.downcase(:fold)
+  end
+  private_class_method :reference_name
 
   def self.match_url(match)
     return "/pages/#{ERB::Util.url_encode(match[:wiki])}" if match[:wiki]
