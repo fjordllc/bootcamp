@@ -1,11 +1,16 @@
 # frozen_string_literal: true
 
 class Admin::CourseFilings::SubmissionsController < AdminController
+  include CourseFilingVersioning
+
   before_action :set_course_filing
 
   def create
-    @course_filing.update!(submitted_at: Time.current) unless @course_filing.submitted?
-    redirect_to admin_course_filing_path(@course_filing), notice: '提出済みにしました。次の変更届はこの内容と比べます。'
+    if @course_filing.submitted? || @course_filing.update(submitted_at: Time.current)
+      redirect_to admin_course_filing_path(@course_filing), notice: '提出済みにしました。次の変更届はこの内容と比べます。'
+    else
+      redirect_to admin_course_filing_path(@course_filing), alert: @course_filing.errors.full_messages.to_sentence
+    end
   end
 
   # 後の届出の比較元が変わらないよう、最後に提出したものだけ取り消せる。
@@ -21,6 +26,6 @@ class Admin::CourseFilings::SubmissionsController < AdminController
   private
 
   def set_course_filing
-    @course_filing = CourseFiling.find(params[:course_filing_id])
+    @course_filing = find_course_filing(params[:course_filing_id])
   end
 end

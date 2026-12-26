@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Admin::CourseFilingsController < AdminController
+  include CourseFilingVersioning
+
   before_action :set_course_filing, only: %i[show edit update destroy]
 
   def index
@@ -44,11 +46,11 @@ class Admin::CourseFilingsController < AdminController
   private
 
   def set_course_filing
-    @course_filing = CourseFiling.find(params[:id])
+    @course_filing = find_course_filing(params[:id])
   end
 
   def course_filing_params
-    params.require(:course_filing).permit(:title, :filed_on, :certification_number, :representative,
+    params.require(:course_filing).permit(:title, :filed_on, :certification_number, :representative, :lock_version,
                                           reasons: CourseFiling::ITEMS.keys, details: {})
   end
 end

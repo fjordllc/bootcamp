@@ -58,6 +58,14 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     assert_equal([['削除', "---\n+++ b\n@@ c", '']], diff.practices.first.items.map { |item| [item.kind, item.before, item.after] })
   end
 
+  test 'detects changes of indentation and blank lines' do
+    diff = diff_of([category(1, [practice(1, 'description' => 'text', 'goal' => "a\nb")])],
+                   [category(1, [practice(1, 'description' => '    text', 'goal' => "a\n\nb")])])
+
+    assert_equal([['変更', 'text', '    text'], ['追加', '', '（空行）']],
+                 diff.practices.first.items.map { |item| [item.kind, item.before, item.after] })
+  end
+
   test 'shows whole text of an added practice' do
     diff = diff_of([category(1, [])], [category(1, [practice(1, 'description' => "a\nb")])])
 
@@ -84,6 +92,20 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     diff = diff_of([before.merge('learning_hours' => 10.0)], [before.merge('learning_hours' => 12.0)])
     assert_equal ['講義時間'], diff.categories.first.items.map(&:label)
     assert_predicate diff, :learning_hours_changed?
+  end
+
+  test 'learning hours made blank are a removal' do
+    before = category(1, []).merge('learning_hours' => 10.0)
+    items = diff_of([before], [before.merge('learning_hours' => nil)]).categories.first.items
+
+    assert_equal([['削除', '10.0時間', '']], items.map { |item| [item.kind, item.before, item.after] })
+  end
+
+  test 'detects replacement with another book of the same title' do
+    old_book = book(1, must_read: true)
+    diff = diff_of([category(1, [practice(1, 'books' => [old_book])])], [category(1, [practice(1, 'books' => [old_book.merge('id' => 2)])])])
+
+    assert_equal([['必読: B1（書籍ID: 1）', '必読: B1（書籍ID: 2）']], diff.practices.first.items.map { |item| [item.before, item.after] })
   end
 
   test 'a must read book change is a practice change' do

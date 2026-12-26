@@ -24,12 +24,12 @@ class CourseFiling::Supplement
     end
   end
 
-  # 手で入れたページがあれば、PDFから読み取ったページより優先する。
+  # この届出で手で入れたページ、その届出のページの順に使う。
   def page(change, side)
     return unless change.public_send(side)
 
     case change
-    when CurriculumDiff::PracticeChange then details(change)["page_#{side}"].presence || filing(side).pages[change.id.to_s]
+    when CurriculumDiff::PracticeChange then details(change)["page_#{side}"].presence || filing(side).practice_page(change.id)
     when CurriculumDiff::PageChange then filing(side).pages["page-#{change.id}"]
     end
   end

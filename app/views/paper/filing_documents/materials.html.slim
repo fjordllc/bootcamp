@@ -13,7 +13,7 @@ h2 目次
   br
   - category['practices'].each.with_index(1) do |practice, i|
     = "　　#{category['number']}.#{i} "
-    = link_to CurriculumDiff::Side.short_name(practice['title']), "##{practice['id']}"
+    = link_to CurriculumDiff::Side.short_name(practice['title']), "##{practice_anchor(@course_filing.curriculum, practice['id'], [category['number'], i])}"
     br
 
 - pages = @course_filing.curriculum.pages.values

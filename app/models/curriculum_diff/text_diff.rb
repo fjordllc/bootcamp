@@ -3,6 +3,7 @@
 # 2つの文章を行ごとに比べ、続けて変わった行を1つのまとまりにする。
 class CurriculumDiff::TextDiff
   Chunk = Data.define(:heading, :before, :after)
+  BLANK_LINE = '（空行）'
   HEADING = /\A\#{1,6}\s+(?<text>.+)\z/
 
   def initialize(before, after)
@@ -16,7 +17,7 @@ class CurriculumDiff::TextDiff
     lines = marked_lines
     groups(lines).filter_map do |indexes|
       changed = lines.values_at(*indexes)
-      before, after = %w[- +].map { |mark| changed.reject { |line| line[0] == (mark == '-' ? '+' : '-') }.map(&:last).join("\n").strip }
+      before, after = %w[+ -].map { |other| visible_text(changed.reject { |mark, _| mark == other }.map(&:last)) }
       Chunk.new(heading: heading(lines[0...indexes.first]), before:, after:) if before != after
     end
   end
@@ -27,6 +28,13 @@ class CurriculumDiff::TextDiff
   def normalize(text)
     lines = text.to_s.gsub(/\r\n?/, "\n").chomp
     lines.empty? ? '' : "#{lines}\n"
+  end
+
+  # 前後の空行は省く。字下げはMarkdownの意味が変わるので残す。空行だけの変更は、見て分かるように書く。
+  def visible_text(lines)
+    return '' if lines.empty?
+
+    lines.join("\n").sub(/\A(?:[ \t]*\n)+/, '').sub(/(?:\n[ \t]*)+\z/, '').then { |text| text.presence || BLANK_LINE }
   end
 
   def marked_lines

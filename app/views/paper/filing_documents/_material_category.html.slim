@@ -4,7 +4,7 @@ h3.category_name = category['major']
 
 - category['practices'].each.with_index(1) do |practice, i|
   div(style="page-break-before:always")
-  h3.practice_title(id="#{practice['id']}") #{category['number']}.#{i} #{CurriculumDiff::Side.short_name(practice['title'])}
+  h3.practice_title(id=practice_anchor(@course_filing.curriculum, practice['id'], [category['number'], i])) #{category['number']}.#{i} #{CurriculumDiff::Side.short_name(practice['title'])}
 
   div(style="page-break-before:always")
   .a-long-text.is-md.js-markdown-view = practice['description']

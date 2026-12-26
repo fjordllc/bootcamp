@@ -19,13 +19,14 @@ class CurriculumLinks
   SITE_HOST = 'bootcamp.fjord.jp'
   LOCAL_HOSTS = %w[localhost 127.0.0.1 0.0.0.0 example.com].freeze
   CODE = /^(```|~~~).*?^\1|`[^`\n]+`/m
-  URL = %r{(?:https?://|/pages/)[^\s<>"'`）」、。]+}
+  # 「/wiki/Ruby_(言語)」のような、対になった丸括弧はURLに含める。
+  URL = %r{(?:https?://|/pages/)(?:[^\s<>"'`）」、。()]|\([^\s<>"'`）」、。()]*\))+}
   PATTERN = /\[(?<text>[^\]\n]*)\]\(\s*<?(?<linked>#{URL.source}?)>?(?:\s+["'][^\n]*?["'])?\s*\)|(?<bare>#{URL.source})/
 
   def self.scan(text, place: nil)
     text.to_s.gsub(CODE, '').to_enum(:scan, PATTERN).filter_map do
       match = Regexp.last_match
-      url = match[:linked] || match[:bare].sub(/[)\].,]+\z/, '')
+      url = match[:linked] || match[:bare].sub(/[\].,]+\z/, '')
       link = Link.new(url:, text: match[:text].presence || url, place:)
       link unless LOCAL_HOSTS.include?(link.host)
     end

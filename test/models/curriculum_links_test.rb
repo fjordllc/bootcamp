@@ -10,6 +10,12 @@ class CurriculumLinksTest < ActiveSupport::TestCase
     assert_equal 'MDN', links.first.text
   end
 
+  test 'keeps paired parentheses in URLs' do
+    links = CurriculumLinks.scan('[Guide](https://example.org/a_(b)/c) （https://example.org/Ruby_(x)） (https://example.org/d) [E](<https://example.org/e_(f)>)')
+
+    assert_equal %w[https://example.org/a_(b)/c https://example.org/Ruby_(x) https://example.org/d https://example.org/e_(f)], links.map(&:url)
+  end
+
   test 'ignores code and local addresses' do
     assert_empty CurriculumLinks.scan("`https://a.test`\n```\nhttps://b.test\n```\nhttp://localhost:3000 を開く")
   end

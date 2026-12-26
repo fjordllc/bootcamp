@@ -22,12 +22,13 @@ class CourseFiling < ApplicationRecord
     Document.new(id: 'links', title: '外部のリンク先一覧', note: '本文を載せられない外部サイト')
   ].freeze
   # 提出した後でも変えてよいもの。pagesは次の届出で「変更前のページ」になる。
-  EDITABLE_AFTER_SUBMISSION = %w[submitted_at pages updated_at].freeze
+  EDITABLE_AFTER_SUBMISSION = %w[submitted_at pages updated_at lock_version].freeze
 
   validates :title, presence: true, uniqueness: true
   validates :filed_on, presence: true
   validates :content, presence: true
   validate :submitted_filing_is_not_changed, on: :update
+  validate :submitted_in_order, if: -> { submitted_at_was.nil? && submitted? && filed_on }
 
   before_destroy :keep_submitted_filing
 
@@ -65,6 +66,18 @@ class CourseFiling < ApplicationRecord
   def page_names
     curriculum.practices.keys.map(&:to_s) + curriculum.pages.keys.map { |id| "page-#{id}" } +
       curriculum.exercises.map { |practice| "exercise-#{practice['id']}" }
+  end
+
+  # 教材と演習の資料は別のPDFなので、読み取った資料の分だけを入れ替える。
+  def replaced_pages(new_pages)
+    exercise, material = new_pages.keys.partition { |name| exercise_page?(name) }
+    kept = pages.reject { |name, _| exercise_page?(name) ? exercise.any? : material.any? }
+    kept.merge(new_pages)
+  end
+
+  # プラクティスが載っている教材のページ。手で入れたページを優先する。
+  def practice_page(practice_id)
+    details.dig(practice_id.to_s, 'page_after').presence || pages[practice_id.to_s]
   end
 
   def missing_answers
@@ -106,6 +119,19 @@ class CourseFiling < ApplicationRecord
     return if submitted_at_was.nil? || (changed - EDITABLE_AFTER_SUBMISSION).empty?
 
     errors.add(:base, '提出済みの届出は変えられません。先に提出済みを取り消してください')
+  end
+
+  # 後の届出の比較元が変わらないよう、提出済みの届出より前のものは後から提出できない。
+  def submitted_in_order
+    later = CourseFiling.submitted.where(filed_on: (filed_on + 1)..)
+    later = later.or(CourseFiling.submitted.where(filed_on:, id: (id + 1)..)) if persisted?
+    return unless later.exists?
+
+    errors.add(:base, 'この届出より後の届出が提出済みです。後の届出の比較元が変わるため、提出済みにできません')
+  end
+
+  def exercise_page?(name)
+    name.start_with?('exercise-')
   end
 
   def keep_submitted_filing

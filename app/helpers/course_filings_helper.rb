@@ -7,6 +7,12 @@ module CourseFilingsHelper
     safe_join(parts.map { |part| part.changed ? tag.span(part.text, class: 'is-changed') : part.text })
   end
 
+  # 教材の見出しのid。PDFからページを読み取る名前になるので、最初に出てくる見出しだけプラクティスのIDにする。
+  def practice_anchor(curriculum, practice_id, number)
+    first = curriculum.practices.fetch(practice_id)['units'].first['number']
+    first == number ? practice_id.to_s : [practice_id, *number].join('-')
+  end
+
   # 様式第4号の1行（番号、単元、内容、時間、演習、単元の一覧）
   def curriculum_row(category)
     practices = category['practices']

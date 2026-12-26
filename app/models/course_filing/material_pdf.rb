@@ -18,6 +18,8 @@ class CourseFiling::MaterialPdf
   def pages
     reader = PDF::Reader.new(@io)
     objects = reader.objects
+    raise UnreadableError, 'PDFを読み取れませんでした' unless objects.deref_hash(objects.trailer[:Root])
+
     numbers = objects.page_references.each.with_index(1).to_h
     destinations(objects).each_with_object({}) do |(name, target), result|
       number = numbers[objects.deref_array(target)&.first]

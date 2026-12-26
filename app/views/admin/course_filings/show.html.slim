@@ -46,7 +46,9 @@ main.page-main
               - else
                 p 比べる提出済みの届出がありません。前回届け出た内容と同じことを確かめてから、提出済みにしてください。
               - if draft
-                = button_to '現在の内容を取り込み直す', admin_course_filing_snapshot_path(@course_filing), method: :put, class: 'a-button is-sm is-secondary'
+                = button_to '現在の内容を取り込み直す', admin_course_filing_snapshot_path(@course_filing), method: :put, params: { lock_version: @course_filing.lock_version }, class: 'a-button is-sm is-secondary'
+                p
+                  = link_to '名前や届出日を直す', edit_admin_course_filing_path(@course_filing)
 
       - if diff && draft
         .a-card
@@ -91,6 +93,7 @@ main.page-main
                   | まだ読み取っていません。
                 |  保存した「申請講座で使用する教材」と「演習の具体的な実施手順等を示す資料」のPDFを1つずつ選ぶと、補足資料にページ番号が入ります。PDFはサイトに保存しません。
               = form_with url: admin_course_filing_material_pages_path(@course_filing), multipart: true, local: true do |f|
+                = f.hidden_field :lock_version, value: @course_filing.lock_version
                 = f.label :file, '教材か演習の資料のPDF', class: 'a-form-label'
                 = f.file_field :file, accept: 'application/pdf', required: true
                 = f.submit 'ページ番号を読み取る', class: 'a-button is-sm is-secondary'
@@ -99,9 +102,9 @@ main.page-main
         ul.form-actions__items
           - if draft
             li.form-actions__item.is-main
-              = button_to '提出済みにする', admin_course_filing_submission_path(@course_filing), class: 'a-button is-lg is-primary is-block', data: { confirm: '提出済みにすると内容を変えられなくなります。よろしいですか？' }
+              = button_to '提出済みにする', admin_course_filing_submission_path(@course_filing), params: { lock_version: @course_filing.lock_version }, class: 'a-button is-lg is-primary is-block', data: { confirm: '提出済みにすると内容を変えられなくなります。よろしいですか？' }
             li.form-actions__item.is-muted
-              = link_to '削除', admin_course_filing_path(@course_filing), method: :delete, data: { confirm: '本当によろしいですか？' }, class: 'a-button is-sm is-muted-text'
+              = link_to '削除', admin_course_filing_path(@course_filing, lock_version: @course_filing.lock_version), method: :delete, data: { confirm: '本当によろしいですか？' }, class: 'a-button is-sm is-muted-text'
           - elsif @course_filing.latest_submitted?
             li.form-actions__item.is-sub
-              = button_to '提出済みを取り消す', admin_course_filing_submission_path(@course_filing), method: :delete, class: 'a-button is-sm is-text', data: { confirm: '本当によろしいですか？' }
+              = button_to '提出済みを取り消す', admin_course_filing_submission_path(@course_filing), method: :delete, params: { lock_version: @course_filing.lock_version }, class: 'a-button is-sm is-text', data: { confirm: '本当によろしいですか？' }

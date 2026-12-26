@@ -56,6 +56,46 @@ class CourseFilingTest < ActiveSupport::TestCase
     assert @submitted.destroy
   end
 
+  test 'filing older than a submitted one cannot be submitted later' do
+    draft = create_filing('下書き', '2026-07-01')
+    last = create_filing('今回', '2026-10-01', submitted_at: Time.current)
+
+    assert_not draft.update(submitted_at: Time.current)
+    assert_equal @submitted, CourseFiling.find(last.id).previous
+
+    same_day = create_filing('同じ日', '2026-10-01')
+    assert same_day.update(submitted_at: Time.current)
+  end
+
+  test 'filing loaded before submission cannot overwrite or delete the submitted one' do
+    filing = create_filing('今回', '2026-10-01')
+    old, other = Array.new(2) { CourseFiling.find(filing.id) }
+    filing.update!(submitted_at: Time.current)
+
+    assert_raises(ActiveRecord::StaleObjectError) { old.update!(content: { 'categories' => [] }) }
+    assert_raises(ActiveRecord::StaleObjectError) { other.destroy }
+    assert_equal filing.content, filing.reload.content
+  end
+
+  test 'replaced_pages replaces only the pages of the same document' do
+    @submitted.pages = { '1' => 1, 'page-2' => 2, 'exercise-1' => 3 }
+
+    assert_equal({ '1' => 5, 'exercise-1' => 3 }, @submitted.replaced_pages({ '1' => 5 }))
+    assert_equal({ '1' => 1, 'page-2' => 2, 'exercise-4' => 6 }, @submitted.replaced_pages({ 'exercise-4' => 6 }))
+  end
+
+  test 'page before the change takes over the page entered by hand last time' do
+    id = @practice.id.to_s
+    @submitted.update_columns(pages: { id => 42 }, details: { id => { 'page_after' => '43' } }) # rubocop:disable Rails/SkipsModelValidations
+    @practice.update!(goal: '新しい終了条件')
+    filing = create_filing('今回', '2026-10-01', pages: { id => 50 })
+    assert_equal '43', @submitted.practice_page(id)
+    assert_equal(['43', 50], filing.supplement.rows.first.then { |row| [row.page_before, row.page_after] })
+
+    filing.update!(details: { id => { 'page_before' => '44' } })
+    assert_equal '44', filing.supplement.rows.first.page_before
+  end
+
   test 'suggests changed items and checks items with a reason' do
     @practice.update!(goal: '新しい終了条件')
     filing = create_filing('今回', '2026-10-01')

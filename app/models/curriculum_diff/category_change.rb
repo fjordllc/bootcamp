@@ -27,9 +27,9 @@ class CurriculumDiff::CategoryChange < CurriculumDiff::Change
     { '名前' => entry['name'], '説明' => entry['description'], '講義時間' => learning_hours_text(entry) }
   end
 
-  # 時間を初めて登録しただけのときは、届出の変更として扱わない。
+  # 時間を初めて登録しただけのときは、届出の変更として扱わない。空欄に戻したときは削除として扱う。
   def learning_hours_text(entry)
-    before['learning_hours'] ? "#{entry['learning_hours']}時間" : ''
+    before['learning_hours'] && entry['learning_hours'] ? "#{entry['learning_hours']}時間" : ''
   end
 
   def full_text(entry)

@@ -1,5 +1,7 @@
 = form_with model: [:admin, course_filing], local: true, class: 'form', html: { name: 'course_filing' } do |f|
   = render 'errors', object: course_filing
+  - if course_filing.persisted?
+    = f.hidden_field :lock_version
   .form__items
     .form__items-inner
       .form-item
@@ -45,10 +47,10 @@
                   tr.admin-table__item
                     td.admin-table__item-value = change.name
                     td.admin-table__item-value
-                      = select_tag "#{name}[kind]", options_for_select(CourseFiling::KINDS, details['kind']), 'aria-label': "#{change.name}の区分"
-                    - { 'before' => [course_filing.previous, '変更前'], 'after' => [course_filing, '変更後'] }.each do |side, (filing, label)|
+                      = select_tag "#{name}[kind]", options_for_select(CourseFiling::KINDS, details['kind']), class: 'js-warning-form', 'aria-label': "#{change.name}の区分"
+                    - { 'before' => [course_filing.previous.practice_page(change.id), '変更前'], 'after' => [course_filing.pages[change.id.to_s], '変更後'] }.each do |side, (page, label)|
                       td.admin-table__item-value
-                        = text_field_tag "#{name}[page_#{side}]", details["page_#{side}"], class: 'a-text-input', placeholder: filing.pages[change.id.to_s], 'aria-label': "#{change.name}の#{label}のページ"
+                        = text_field_tag "#{name}[page_#{side}]", details["page_#{side}"], class: 'a-text-input js-warning-form', placeholder: page, 'aria-label': "#{change.name}の#{label}のページ"
   .form-actions
     ul.form-actions__items
       li.form-actions__item.is-main

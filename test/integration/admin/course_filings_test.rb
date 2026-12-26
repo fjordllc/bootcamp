@@ -146,6 +146,75 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_not CourseFiling.exists?(last.id)
   end
 
+  test 'operations from an outdated screen are stopped' do
+    filing = create_filing('届出', '2026-04-01')
+    version = filing.lock_version
+    login('komagata')
+    get edit_admin_course_filing_path(filing)
+    assert_select "input[name='course_filing[lock_version]'][value='#{version}']"
+    filing.update!(representative: '別の人が変更')
+
+    post admin_course_filing_submission_path(filing), params: { lock_version: version }
+    assert_redirected_to admin_course_filing_path(filing)
+    follow_redirect!
+    assert_includes response.body, 'ほかの操作で変更届が変わっていたため'
+    patch admin_course_filing_path(filing), params: { course_filing: { title: '新しい名前', lock_version: version } }
+    delete admin_course_filing_path(filing, lock_version: version)
+    put admin_course_filing_snapshot_path(filing), params: { lock_version: version }
+    assert_equal ['届出', false], [filing.reload.title, filing.submitted?]
+
+    post admin_course_filing_submission_path(filing), params: { lock_version: filing.lock_version }
+    assert_predicate filing.reload, :submitted?
+  end
+
+  test 'older draft cannot be submitted after a newer filing' do
+    draft = create_filing('下書き', '2026-04-01')
+    create_filing('今回', '2026-10-01', submitted_at: Time.current)
+    login('komagata')
+
+    post admin_course_filing_submission_path(draft)
+    follow_redirect!
+    assert_includes response.body, 'この届出より後の届出が提出済みです'
+    assert_not draft.reload.submitted?
+    assert_select "a[href='#{edit_admin_course_filing_path(draft)}']"
+  end
+
+  test 'taking in the current content again clears pages after the change only' do
+    filing = create_filing('届出', '2026-04-01', details: { '1' => { 'kind' => '修正', 'page_before' => '3', 'page_after' => '4' } })
+    login('komagata')
+
+    put admin_course_filing_snapshot_path(filing)
+    assert_equal({ '1' => { 'kind' => '修正', 'page_before' => '3' } }, filing.reload.details)
+  end
+
+  test 'documents run only the scripts of this site' do
+    filing = create_filing('届出', '2026-04-01')
+    login('komagata')
+
+    get paper_course_filing_document_path(filing, 'materials')
+    nonce = response.headers['Content-Security-Policy'][/script-src 'strict-dynamic' 'nonce-([^']+)'/, 1]
+    assert_predicate nonce, :present?
+    assert_select 'script' do |scripts|
+      assert(scripts.all? { |script| script['nonce'] == nonce })
+    end
+    get paper_course_document_path
+    assert_nil response.headers['Content-Security-Policy']
+  end
+
+  test 'headings of a practice in two categories have different ids' do
+    practice = practices(:practice64)
+    other = Category.create!(name: '2つ目の章', slug: 'second-category', practices: [practice])
+    CoursesCategory.create!(course: Course.grant_course, category: other)
+    filing = create_filing('届出', '2026-04-01')
+    login('komagata')
+
+    get paper_course_filing_document_path(filing, 'materials')
+    ids = css_select('h3.practice_title').pluck('id')
+    assert_equal ids.uniq, ids
+    assert_includes ids, practice.id.to_s
+    assert_equal(ids, css_select('a').pluck('href').grep(/\A#\d/).map { |href| href.delete_prefix('#') })
+  end
+
   test 'shows errors in Japanese when the title is blank' do
     login('komagata')
     assert_no_difference 'CourseFiling.count' do

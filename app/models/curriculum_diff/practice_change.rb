@@ -47,6 +47,10 @@ class CurriculumDiff::PracticeChange < CurriculumDiff::Change
   end
 
   def book_titles
-    @book_titles ||= [before, after].compact.flat_map { |entry| entry['books'] }.to_h { |book| [book['id'], book['title']] }
+    @book_titles ||= begin
+      titles = [before, after].compact.flat_map { |entry| entry['books'] }.to_h { |book| [book['id'], book['title']] }
+      # 同じ題名の別の書籍への差し替えも変更として出るよう、IDで区別する。
+      titles.to_h { |id, title| [id, titles.values.count(title) > 1 ? "#{title}（書籍ID: #{id}）" : title] }
+    end
   end
 end
