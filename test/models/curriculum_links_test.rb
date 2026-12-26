@@ -20,6 +20,19 @@ class CurriculumLinksTest < ActiveSupport::TestCase
     assert_empty CurriculumLinks.scan("`https://a.test`\n```\nhttps://b.test\n```\nhttp://localhost:3000 を開く")
   end
 
+  test 'ignores indented code but not list items' do
+    text = "説明\n\n    curl https://a.test\n\n- 項目\n\n    https://b.test\n    - https://c.test\n\n  ```\n  https://d.test\n  ```\n\nhttps://e.test"
+
+    assert_equal %w[https://b.test https://c.test https://e.test], CurriculumLinks.scan(text).map(&:url)
+  end
+
+  test 'finds wiki links' do
+    links = CurriculumLinks.scan('[[info]] [[日本語]] [[a]](/pages/b) \\[[c]] `[[d]]` [[ ]]')
+
+    assert_equal ['info', '%E6%97%A5%E6%9C%AC%E8%AA%9E', 'b'], links.map(&:page_key)
+    assert_equal 'info', links.first.text
+  end
+
   test 'tells Docs from external sites' do
     links = CurriculumLinks.scan('[a](/pages/info) [b](https://bootcamp.fjord.jp/pages/1060556640#x) [c](https://bootcamp.fjord.jp/practices/1) [d](https://example.org/pages/3)')
 

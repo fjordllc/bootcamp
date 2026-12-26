@@ -48,7 +48,7 @@ class CurriculumDiff
 
   # 時間を初めて登録したときは、変更とみなさない。
   def learning_hours_changed?
-    before.learning_hours_total.positive? && before.learning_hours_total != after.learning_hours_total
+    before.learning_hours_entered? && before.learning_hours_total != after.learning_hours_total
   end
 
   private

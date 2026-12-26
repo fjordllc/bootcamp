@@ -52,6 +52,13 @@ class CurriculumDiffTest < ActiveSupport::TestCase
                  diff.practices.first.items.map { |item| [item.kind, item.label, item.before, item.after] })
   end
 
+  test 'comments in code are not headings' do
+    text = "# 準備\n\n```sh\n# 設定ファイルを表示\ncat %s.conf\n```"
+    diff = diff_of([category(1, [practice(1, 'description' => format(text, 'old'))])], [category(1, [practice(1, 'description' => format(text, 'new'))])])
+
+    assert_equal ['準備'], diff.practices.first.items.map(&:label)
+  end
+
   test 'keeps markdown lines that look like diff headers' do
     diff = diff_of([category(1, [practice(1, 'description' => "a\n---\n+++ b\n@@ c")])], [category(1, [practice(1, 'description' => 'a')])])
 
@@ -92,6 +99,13 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     diff = diff_of([before.merge('learning_hours' => 10.0)], [before.merge('learning_hours' => 12.0)])
     assert_equal ['講義時間'], diff.categories.first.items.map(&:label)
     assert_predicate diff, :learning_hours_changed?
+  end
+
+  test 'a change from zero learning hours is a change of the total' do
+    zero = category(1, []).merge('learning_hours' => 0.0)
+
+    assert_predicate diff_of([zero], [zero.merge('learning_hours' => 5.0)]), :learning_hours_changed?
+    assert_not diff_of([category(1, [])], [zero.merge('learning_hours' => 5.0)]).learning_hours_changed?
   end
 
   test 'learning hours made blank are a removal' do

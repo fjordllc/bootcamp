@@ -18,19 +18,29 @@ class CurriculumLinks
 
   SITE_HOST = 'bootcamp.fjord.jp'
   LOCAL_HOSTS = %w[localhost 127.0.0.1 0.0.0.0 example.com].freeze
-  CODE = /^(```|~~~).*?^\1|`[^`\n]+`/m
+  INLINE_CODE = /`[^`\n]+`/
   # 「/wiki/Ruby_(言語)」のような、対になった丸括弧はURLに含める。
   URL = %r{(?:https?://|/pages/)(?:[^\s<>"'`）」、。()]|\([^\s<>"'`）」、。()]*\))+}
-  PATTERN = /\[(?<text>[^\]\n]*)\]\(\s*<?(?<linked>#{URL.source}?)>?(?:\s+["'][^\n]*?["'])?\s*\)|(?<bare>#{URL.source})/
+  # 画面では「[[名前]]」が「/pages/名前」へのリンクになる。
+  WIKI_LINK = /(?<!\\)\[\[(?<wiki>(?=[^\]\n]*[^\s\]])(?:\\[^\n]|(?!\]\])[^\\\n])+)\]\](?!\()/
+  PATTERN = /#{WIKI_LINK.source}|\[(?<text>[^\]\n]*)\]\(\s*<?(?<linked>#{URL.source}?)>?(?:\s+["'][^\n]*?["'])?\s*\)|(?<bare>#{URL.source})/
 
   def self.scan(text, place: nil)
-    text.to_s.gsub(CODE, '').to_enum(:scan, PATTERN).filter_map do
+    body = CurriculumMarkdown.new(text.to_s.lines(chomp: true)).lines_without_code.join("\n")
+    body.gsub(INLINE_CODE, '').to_enum(:scan, PATTERN).filter_map do
       match = Regexp.last_match
-      url = match[:linked] || match[:bare].sub(/[\].,]+\z/, '')
-      link = Link.new(url:, text: match[:text].presence || url, place:)
+      url = match_url(match)
+      link = Link.new(url:, text: match[:wiki] || match[:text].presence || url, place:)
       link unless LOCAL_HOSTS.include?(link.host)
     end
   end
+
+  def self.match_url(match)
+    return "/pages/#{ERB::Util.url_encode(match[:wiki])}" if match[:wiki]
+
+    match[:linked] || match[:bare].sub(/[\].,]+\z/, '')
+  end
+  private_class_method :match_url
 
   def initialize(content)
     @side = CurriculumDiff::Side.new(content)

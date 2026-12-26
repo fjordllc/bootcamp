@@ -104,6 +104,17 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_includes filing.content.to_s, '新しい本文'
   end
 
+  test 'tells how many items could not be read from the PDF' do
+    practices(:practice64).update!(description: "[資料](/pages/#{pages(:page1).id})")
+    filing = create_filing('届出', '2026-04-01')
+    login('komagata')
+
+    post admin_course_filing_material_pages_path(filing),
+         params: { file: upload(material_pdf(pages: 1, destinations: { practices(:practice64).id => 1 }).string) }
+    follow_redirect!
+    assert_includes response.body, "この資料のうち#{filing.curriculum.practices.size}件は読み取れず"
+  end
+
   test 'exercise document and appendix have answers and linked Docs' do
     page = pages(:page1)
     practice = practices(:practice64)
@@ -163,6 +174,8 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     put admin_course_filing_snapshot_path(filing), params: { lock_version: version }
     assert_equal ['届出', false], [filing.reload.title, filing.submitted?]
 
+    post admin_course_filing_submission_path(filing), params: { lock_version: filing.lock_version, compared_version: '0-0' }
+    assert_not filing.reload.submitted?
     post admin_course_filing_submission_path(filing), params: { lock_version: filing.lock_version }
     assert_predicate filing.reload, :submitted?
   end
@@ -197,6 +210,8 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_select 'script' do |scripts|
       assert(scripts.all? { |script| script['nonce'] == nonce })
     end
+    assert_includes response.headers['Content-Security-Policy'], 'frame-src https://www.youtube.com'
+    assert_no_match(/frame-src[^;]*('self'|https:[ ;])/, response.headers['Content-Security-Policy'])
     get paper_course_document_path
     assert_nil response.headers['Content-Security-Policy']
   end

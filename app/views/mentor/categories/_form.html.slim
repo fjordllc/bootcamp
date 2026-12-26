@@ -16,7 +16,7 @@
       .row
         .col-md-6.col-xs-12
           = f.label :learning_hours, '講義時間（時間）', class: 'a-form-label'
-          = f.number_field :learning_hours, min: 0, step: 0.5, class: 'a-text-input js-warning-form'
+          = f.number_field :learning_hours, min: 0, max: Category::MAX_LEARNING_HOURS, step: 0.5, class: 'a-text-input js-warning-form'
           .a-form-help
             p 給付金コースの申請書類（様式第4号）に使います。
     .form-item

@@ -67,6 +67,32 @@ class CourseFilingTest < ActiveSupport::TestCase
     assert same_day.update(submitted_at: Time.current)
   end
 
+  test 'submit is stopped when the compared filing changed' do
+    filing = create_filing('今回', '2026-10-01')
+    compared_version = filing.previous.version
+    assert @submitted.withdraw
+
+    filing = CourseFiling.find(filing.id)
+    assert_raises(ActiveRecord::StaleObjectError) { filing.submit(compared_version) }
+    assert_not filing.reload.submitted?
+    assert CourseFiling.find(filing.id).submit(nil)
+  end
+
+  test 'only the last submitted filing can be withdrawn' do
+    last = create_filing('今回', '2026-10-01', submitted_at: Time.current)
+
+    assert_not @submitted.withdraw
+    assert last.withdraw
+    assert @submitted.withdraw
+  end
+
+  test 'saves Docs referred to by wiki links only' do
+    page = pages(:page1).dup.tap { |copy| copy.update!(slug: 'wiki-only') }
+    @practice.update!(description: '[[wiki-only]]を読む')
+
+    assert_equal [page.id], current_content['pages'].pluck('id')
+  end
+
   test 'filing loaded before submission cannot overwrite or delete the submitted one' do
     filing = create_filing('今回', '2026-10-01')
     old, other = Array.new(2) { CourseFiling.find(filing.id) }
@@ -75,13 +101,6 @@ class CourseFilingTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StaleObjectError) { old.update!(content: { 'categories' => [] }) }
     assert_raises(ActiveRecord::StaleObjectError) { other.destroy }
     assert_equal filing.content, filing.reload.content
-  end
-
-  test 'replaced_pages replaces only the pages of the same document' do
-    @submitted.pages = { '1' => 1, 'page-2' => 2, 'exercise-1' => 3 }
-
-    assert_equal({ '1' => 5, 'exercise-1' => 3 }, @submitted.replaced_pages({ '1' => 5 }))
-    assert_equal({ '1' => 1, 'page-2' => 2, 'exercise-4' => 6 }, @submitted.replaced_pages({ 'exercise-4' => 6 }))
   end
 
   test 'page before the change takes over the page entered by hand last time' do
@@ -144,7 +163,6 @@ class CourseFilingTest < ActiveSupport::TestCase
     assert_equal [5, 80], [rows.first.exercise_before, rows.last.page_before]
     assert_includes filing.suggested_items, '7'
     assert_predicate filing.supplement, :missing_exercise_pages?
-    assert_includes filing.page_names, "page-#{page.id}"
   end
 
   private

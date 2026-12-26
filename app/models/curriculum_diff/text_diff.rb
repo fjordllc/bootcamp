@@ -47,11 +47,9 @@ class CurriculumDiff::TextDiff
     changed.slice_when { |a, b| lines[(a + 1)...b].any? { |_, text| text.present? } }.map { |indexes| (indexes.first..indexes.last).to_a }
   end
 
+  # 変更した場所より前にある、いちばん近い見出し
   def heading(previous_lines)
-    previous_lines.reverse_each do |_, text|
-      match = HEADING.match(text)
-      return match[:text] if match
-    end
-    nil
+    texts = previous_lines.reject { |mark, _| mark == '-' }.map(&:last)
+    CurriculumMarkdown.new(texts).lines_without_code.reverse_each.lazy.filter_map { |text| text[HEADING, :text] }.first
   end
 end

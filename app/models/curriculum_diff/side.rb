@@ -65,6 +65,10 @@ class CurriculumDiff::Side
     reference_books.sum { |book| book['price'] }
   end
 
+  def learning_hours_entered?
+    categories.values.any? { |category| category['learning_hours'] }
+  end
+
   def learning_hours_total
     categories.values.sum { |category| category['learning_hours'].to_f }
   end

@@ -102,7 +102,8 @@ main.page-main
         ul.form-actions__items
           - if draft
             li.form-actions__item.is-main
-              = button_to '提出済みにする', admin_course_filing_submission_path(@course_filing), params: { lock_version: @course_filing.lock_version }, class: 'a-button is-lg is-primary is-block', data: { confirm: '提出済みにすると内容を変えられなくなります。よろしいですか？' }
+              - versions = { lock_version: @course_filing.lock_version, compared_version: @course_filing.previous&.version }
+              = button_to '提出済みにする', admin_course_filing_submission_path(@course_filing), params: versions, class: 'a-button is-lg is-primary is-block', data: { confirm: '提出済みにすると内容を変えられなくなります。よろしいですか？' }
             li.form-actions__item.is-muted
               = link_to '削除', admin_course_filing_path(@course_filing, lock_version: @course_filing.lock_version), method: :delete, data: { confirm: '本当によろしいですか？' }, class: 'a-button is-sm is-muted-text'
           - elsif @course_filing.latest_submitted?

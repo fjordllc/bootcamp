@@ -39,6 +39,35 @@ class CourseFiling < ApplicationRecord
     ATTRIBUTE_NAMES.fetch(attribute.to_s) { super }
   end
 
+  # 提出と取り消しは後の届出の比較元を左右するため、全件をロックして1つずつ行う。
+  def self.with_history_lock
+    # 待っている間に変わった内容を見るため、ロックの前に取った検索結果は使わない。
+    uncached do
+      transaction do
+        lock.order(:id).pluck(:id)
+        yield
+      end
+    end
+  end
+
+  # 画面で比べていた届出が変わっていたら、提出しない。
+  def submit(compared_version)
+    self.class.with_history_lock do
+      raise ActiveRecord::StaleObjectError.new(self, 'submit') if compared_version != previous&.version
+
+      update(submitted_at: Time.current)
+    end
+  end
+
+  # 後の届出の比較元が変わらないよう、最後に提出したものだけ取り消せる。
+  def withdraw
+    self.class.with_history_lock { latest_submitted? && update(submitted_at: nil) }
+  end
+
+  def version
+    "#{id}-#{lock_version}"
+  end
+
   def submitted?
     submitted_at.present?
   end
@@ -60,19 +89,6 @@ class CourseFiling < ApplicationRecord
 
   def links
     @links ||= CurriculumLinks.new(content)
-  end
-
-  # PDFから読み取るページ番号の名前
-  def page_names
-    curriculum.practices.keys.map(&:to_s) + curriculum.pages.keys.map { |id| "page-#{id}" } +
-      curriculum.exercises.map { |practice| "exercise-#{practice['id']}" }
-  end
-
-  # 教材と演習の資料は別のPDFなので、読み取った資料の分だけを入れ替える。
-  def replaced_pages(new_pages)
-    exercise, material = new_pages.keys.partition { |name| exercise_page?(name) }
-    kept = pages.reject { |name, _| exercise_page?(name) ? exercise.any? : material.any? }
-    kept.merge(new_pages)
   end
 
   # プラクティスが載っている教材のページ。手で入れたページを優先する。
@@ -128,10 +144,6 @@ class CourseFiling < ApplicationRecord
     return unless later.exists?
 
     errors.add(:base, 'この届出より後の届出が提出済みです。後の届出の比較元が変わるため、提出済みにできません')
-  end
-
-  def exercise_page?(name)
-    name.start_with?('exercise-')
   end
 
   def keep_submitted_filing

@@ -6,17 +6,15 @@ class Admin::CourseFilings::SubmissionsController < AdminController
   before_action :set_course_filing
 
   def create
-    if @course_filing.submitted? || @course_filing.update(submitted_at: Time.current)
+    if @course_filing.submitted? || @course_filing.submit(params[:compared_version].presence)
       redirect_to admin_course_filing_path(@course_filing), notice: '提出済みにしました。次の変更届はこの内容と比べます。'
     else
       redirect_to admin_course_filing_path(@course_filing), alert: @course_filing.errors.full_messages.to_sentence
     end
   end
 
-  # 後の届出の比較元が変わらないよう、最後に提出したものだけ取り消せる。
   def destroy
-    if @course_filing.latest_submitted?
-      @course_filing.update!(submitted_at: nil)
+    if @course_filing.withdraw
       redirect_to admin_course_filing_path(@course_filing), notice: '提出済みを取り消しました。'
     else
       redirect_to admin_course_filing_path(@course_filing), alert: '最後に提出した変更届だけ取り消せます。'
