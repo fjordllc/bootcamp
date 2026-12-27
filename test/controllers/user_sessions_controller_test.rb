@@ -52,6 +52,30 @@ class UserSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'ユーザー名かパスワードが違います。'
   end
 
+  test 'GitHub login rejects a hibernated user and shows a comeback link' do
+    previous_test_mode = OmniAuth.config.test_mode
+    previous_github_mock = OmniAuth.config.mock_auth[:github]
+    github_id = '10533'
+    users(:kyuukai).update!(github_id: github_id)
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.add_mock(:github, uid: github_id)
+
+    get '/auth/github/callback'
+
+    assert_nil session[:user_id]
+    assert_redirected_to login_path
+
+    follow_redirect!
+
+    assert_login_page
+    assert_select '.flash.is-alert .flash__message', text: '休会中です。休会復帰ページから手続きをお願いします。' do
+      assert_select "a[href='#{new_comeback_path}']", text: '休会復帰ページ'
+    end
+  ensure
+    OmniAuth.config.mock_auth[:github] = previous_github_mock
+    OmniAuth.config.test_mode = previous_test_mode
+  end
+
   private
 
   def assert_login_page

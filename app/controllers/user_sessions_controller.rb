@@ -24,8 +24,7 @@ class UserSessionsController < ApplicationController
       elsif @user.training_completed?
         logout_with_alert('研修終了したユーザーです。')
       elsif @user.hibernated?
-        link = view_context.link_to '休会復帰ページ', new_comeback_path, target: '_blank', rel: 'noopener'
-        logout_with_alert("休会中です。#{link}から手続きをお願いします。")
+        logout_with_alert(hibernation_login_alert)
       else
         redirect_back_or_to root_url, notice: 'ログインしました。'
       end
@@ -69,8 +68,9 @@ class UserSessionsController < ApplicationController
   end
 
   def assign_flash_and_session(result)
+    alert = result[:hibernated] ? hibernation_login_alert : result[:alert]
     flash[:notice] = result[:notice] if result[:notice]
-    flash[:alert] = result[:alert] if result[:alert]
+    flash[:alert] = alert if alert
     session[:user_id] = result[:user_id] if result[:user_id]
   end
 
