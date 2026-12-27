@@ -26,6 +26,8 @@ class Authentication::Github
       { path: root_path, alert: 'ログインに失敗しました。先にアカウントを作成後、GitHub連携を行ってください。' }
     elsif user.retired_on?
       { path: retirement_path }
+    elsif user.training_completed?
+      { path: login_path, alert: '研修終了したユーザーです。' }
     elsif user.hibernated?
       { path: login_path, hibernated: true }
     else
