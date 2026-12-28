@@ -7,6 +7,17 @@ module StripeHelper
     wait_and_fill_stripe_field('cvc', cvc)
   end
 
+  def without_stripe_js
+    stripe_js_url = 'https://js.stripe.com/**'
+    block_stripe_js = ->(route, _request) { route.abort }
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.route(stripe_js_url, block_stripe_js)
+      yield
+    ensure
+      playwright_page.unroute(stripe_js_url, handler: block_stripe_js)
+    end
+  end
+
   private
 
   def wait_and_fill_stripe_field(field_name, value)
