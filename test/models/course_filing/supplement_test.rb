@@ -12,8 +12,10 @@ class CourseFiling::SupplementTest < ActiveSupport::TestCase
 
   test 'long? counts blank lines and wrapped lines' do
     assert_predicate row('', "a#{"\n" * 10}b"), :long?
-    assert_not row('', lines(10, 'a' * 50)).long?
-    assert_predicate row('', lines(6, 'a' * 51)), :long?
+    ['a' * 76, 'あ' * 38].each do |full_line|
+      assert_not row('', lines(10, full_line)).long?
+      assert_predicate row('', lines(6, "#{full_line}a")), :long?
+    end
   end
 
   private

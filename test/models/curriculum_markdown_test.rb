@@ -46,6 +46,13 @@ class CurriculumMarkdownTest < ActiveSupport::TestCase
     end
   end
 
+  test 'plain_inline counts backslashes before marks' do
+    { '\\\\`**x**` y' => '\\\\**x** y', '\\`**x**\\`' => '\\`x\\`', '\\\\**x**' => '\\\\x', '\\\\[a](/b)' => '\\\\a（/b）',
+      '\\\\\\[a](/b)' => '\\\\\\[a](/b)' }.each do |markdown, plain|
+      assert_equal plain, CurriculumMarkdown.plain_inline(markdown)
+    end
+  end
+
   test 'plain_inline keeps text that is not a mark' do
     ['2 ** 3 ** 4', '配列[0](1つ目 の値)', '\\[a](b)', 'snake_case * 2', '- [ ] 項目'].each do |text|
       assert_equal text, CurriculumMarkdown.plain_inline(text)

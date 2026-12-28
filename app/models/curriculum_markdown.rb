@@ -9,10 +9,12 @@ class CurriculumMarkdown
   HEADING = /\A\#{1,6}\s+(?<text>.+)\z/
   IMAGE = /!\[(?<alt>[^\[\]\n]*)\]\((?<src>[^()\s]+)(?:\s+"[^"\n]*")?\)/
   LINK = /\[(?<text>(?:!\[[^\[\]\n]*\]\([^()\n]*\)|[^\[\]\n])*)\]\(\s*<?(?<url>(?:[^\s<>()]|\([^\s<>()]*\))+)>?(?:\s+"[^"\n]*")?\s*\)/
-  CODE = /(?<![`\\])(?<tick>`+)(?!`)(?<code>.+?)(?<!`)\k<tick>(?!`)/
+  # 「\」で打ち消された記号。「\」が続く数の偶奇を間違えないよう、2文字ずつ読む。
+  ESCAPED = /(?<escaped>\\[[:punct:]`])/
+  CODE = /(?<!`)(?<tick>`+)(?!`)(?<code>.+?)(?<!`)\k<tick>(?!`)/
   HTML_TAG = %r{(?<html></?[a-zA-Z](?:"[^"\n]*"|'[^'\n]*'|[^"'<>\n])*>)}
-  TOKEN = /#{CODE.source}|#{HTML_TAG.source}|(?<!\\)(?:#{IMAGE.source}|#{LINK.source})/
-  STRONG = /(?<!\\)\*\*(?=\S)(?<strong>.+?)(?<=\S)\*\*/
+  TOKEN = /#{ESCAPED.source}|#{CODE.source}|#{HTML_TAG.source}|#{IMAGE.source}|#{LINK.source}/
+  STRONG = /\*\*(?=\S)(?<strong>.+?)(?<=\S)\*\*/
 
   class << self
     # 印刷する書類で読めるよう、強調やリンクの記号を外す。リンク先の変更も見えるように、URLは残す。
@@ -29,7 +31,8 @@ class CurriculumMarkdown
     private
 
     def plain_token(match)
-      return match[:html] if match[:html]
+      kept = match[:escaped] || match[:html]
+      return kept if kept
       return match[:code].sub(/\A (.*\S.*) \z/, '\1') if match[:code]
       return match[:alt].present? ? "画像「#{match[:alt]}」（#{match[:src]}）" : "画像（#{match[:src]}）" if match[:src]
 
