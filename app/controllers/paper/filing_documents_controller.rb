@@ -5,8 +5,8 @@ class Paper::FilingDocumentsController < PaperController
   include EnforcedContentSecurityPolicy
 
   # 本文に埋め込める外部サイト。このサイト自身を許すと、埋め込んだDocsのスクリプトから書類を操作できてしまう。
-  FRAME_HOSTS = %w[https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com
-                   https://hatenablog-parts.com].freeze
+  FRAME_HOSTS = %w[https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com
+                   https://player.vimeo.com https://hatenablog-parts.com].freeze
 
   # 受講生も編集できるDocsの本文を載せるため、本文に書かれたスクリプトは実行させない。
   # 許すのはnonceの付いたこのサイトのスクリプトだけ。Xの投稿は、外部のスクリプトを読まずに文章のまま載せる。

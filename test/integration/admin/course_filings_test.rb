@@ -237,7 +237,7 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_select 'script' do |scripts|
       assert(scripts.all? { |script| script['nonce'] == nonce })
     end
-    assert_includes response.headers['Content-Security-Policy'], 'frame-src https://www.youtube.com'
+    assert_includes response.headers['Content-Security-Policy'], 'frame-src https://www.youtube.com https://youtube.com '
     assert_no_match(/frame-src[^;]*('self'|https:[ ;])/, response.headers['Content-Security-Policy'])
     get paper_course_document_path
     assert_nil response.headers['Content-Security-Policy']
