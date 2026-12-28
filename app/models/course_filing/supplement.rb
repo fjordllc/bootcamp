@@ -5,7 +5,7 @@ class CourseFiling::Supplement
   Row = Data.define(:number, :page_before, :page_after, :exercise_before, :exercise_after, :major, :minor, :kind, :label, :before, :after) do
     # 印刷でおよそ何行になるか
     def long?
-      [before, after].sum { |text| text.lines.sum { |line| (line.size / LINE_SIZE.to_f).ceil } } > MAX_KEPT_LINES
+      [before, after].sum { |text| text.lines(chomp: true).sum { |line| (line.size / LINE_SIZE.to_f).ceil.clamp(1..) } } > MAX_KEPT_LINES
     end
   end
   LINE_SIZE = 50

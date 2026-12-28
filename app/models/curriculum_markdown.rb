@@ -9,15 +9,29 @@ class CurriculumMarkdown
   HEADING = /\A\#{1,6}\s+(?<text>.+)\z/
   IMAGE = /!\[(?<alt>[^\[\]\n]*)\]\((?<src>[^()\s]+)(?:\s+"[^"\n]*")?\)/
   LINK = /\[(?<text>(?:!\[[^\[\]\n]*\]\([^()\n]*\)|[^\[\]\n])*)\]\(\s*<?(?<url>(?:[^\s<>()]|\([^\s<>()]*\))+)>?(?:\s+"[^"\n]*")?\s*\)/
-  INLINE = /`(?<code>[^`\n]+)`|(?<!\\)(?:#{IMAGE.source}|#{LINK.source}|\*\*(?=\S)(?<strong>.+?)(?<=\S)\*\*)/
+  CODE = /(?<![`\\])(?<tick>`+)(?!`)(?<code>.+?)(?<!`)\k<tick>(?!`)/
+  HTML_TAG = %r{(?<html></?[a-zA-Z](?:"[^"\n]*"|'[^'\n]*'|[^"'<>\n])*>)}
+  TOKEN = /#{CODE.source}|#{HTML_TAG.source}|(?<!\\)(?:#{IMAGE.source}|#{LINK.source})/
+  STRONG = /(?<!\\)\*\*(?=\S)(?<strong>.+?)(?<=\S)\*\*/
 
-  # 印刷する書類で読めるよう、強調やリンクの記号を外す。リンク先の変更も見えるように、URLは残す。
-  def self.plain_inline(text)
-    text.gsub(INLINE) do
-      match = Regexp.last_match
-      next match[:code] if match[:code]
-      next plain_inline(match[:strong]) if match[:strong]
-      next match[:alt].present? ? "画像「#{match[:alt]}」（#{match[:src]}）" : "画像（#{match[:src]}）" if match[:src]
+  class << self
+    # 印刷する書類で読めるよう、強調やリンクの記号を外す。リンク先の変更も見えるように、URLは残す。
+    # URLやHTMLの属性にある「**」を太字とみなさないよう、先に取り分けておく。目印のNULはDBの文章には入らない。
+    def plain_inline(text)
+      kept = []
+      marked = text.gsub(TOKEN) do
+        kept << plain_token(Regexp.last_match)
+        "\0#{kept.size - 1}\0"
+      end
+      marked.gsub(STRONG, '\k<strong>').gsub(/\0(\d+)\0/) { kept[Regexp.last_match(1).to_i] }
+    end
+
+    private
+
+    def plain_token(match)
+      return match[:html] if match[:html]
+      return match[:code].sub(/\A (.*\S.*) \z/, '\1') if match[:code]
+      return match[:alt].present? ? "画像「#{match[:alt]}」（#{match[:src]}）" : "画像（#{match[:src]}）" if match[:src]
 
       label = plain_inline(match[:text])
       label.blank? || label == match[:url] ? match[:url] : "#{label}（#{match[:url]}）"

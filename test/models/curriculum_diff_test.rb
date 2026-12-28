@@ -88,6 +88,13 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     end
   end
 
+  test 'finds a change after more than 10,000 lines' do
+    same = Array.new(10_001) { |i| "line#{i}" }.join("\n")
+    diff = diff_of([category(1, [practice(1, 'description' => "#{same}\nold")])], [category(1, [practice(1, 'description' => "#{same}\nnew\nadded")])])
+
+    assert_equal([%W[old new\nadded]], diff.practices.first.items.map { |item| [item.before, item.after] })
+  end
+
   test 'titles are not markdown' do
     diff = diff_of([category(1, [practice(1, 'title' => '**kwargs')])], [category(1, [practice(1, 'title' => '**args** 入門')])])
 

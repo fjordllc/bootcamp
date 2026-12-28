@@ -47,7 +47,9 @@ class CurriculumDiff::TextDiff
 
   def marked_lines
     plain_before, plain_after = [@before, @after].map { |text| plain_lines(text).each }
-    Diffy::Diff.new(@before, @after).map do |line|
+    # 1行ずつ対応させるため、変わっていない行も省かせない。
+    context = [@before, @after].sum { |text| text.count("\n") }
+    Diffy::Diff.new(@before, @after, context:).map do |line|
       old_text = plain_before.next unless line[0] == '+'
       new_text = plain_after.next unless line[0] == '-'
       Line.new(mark: line[0], text: line[1..].chomp, plain: new_text || old_text)
