@@ -42,3 +42,4 @@ ADR（Architecture Decision Record）は、何を決めたか、なぜそう決�
 | 0007 | [日常のナビゲーションと運営機能を分ける](0007-group-global-navigation.md) | 提案中 | 2026-12-02 |
 | 0008 | [学習時間を日報なしでも記録できるようにする](0008-standalone-learning-times.md) | 提案中 | 2026-12-05 |
 | 0010 | [給付金コースの変更届の書類を、届出時点の内容を保存して作る](0010-course-filing-snapshots.md) | 提案中 | 2026-12-26 |
+| 0011 | [ユーザーが書いた内容を載せる画面のCSPを、全体の設定から独立させて強制する](0011-independent-enforced-csp.md) | 提案中 | 2026-12-28 |
