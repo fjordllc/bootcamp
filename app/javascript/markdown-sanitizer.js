@@ -6,6 +6,7 @@ DOMPurify.addHook('uponSanitizeElement', (node) => {
   if (node.nodeName === 'IFRAME' && node.hasAttribute('srcdoc')) node.remove()
 })
 
+// Paper::FilingDocumentsController::FRAME_HOSTS must allow these as well.
 const ALLOWED_EMBEDS = {
   'www.youtube.com': /^\/embed\/[a-zA-Z0-9_-]+$/,
   'youtube.com': /^\/embed\/[a-zA-Z0-9_-]+$/,
@@ -44,13 +45,7 @@ export default (html) => {
   const fragment = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     ADD_TAGS: ['iframe'],
-    ADD_ATTR: [
-      'target',
-      'allow',
-      'allowfullscreen',
-      'frameborder',
-      'referrerpolicy'
-    ],
+    ADD_ATTR: ['target', 'allow', 'allowfullscreen', 'frameborder'],
     FORBID_TAGS: ['script', 'style', 'form'],
     FORBID_ATTR: ['srcdoc'],
     RETURN_DOM_FRAGMENT: true

@@ -6,10 +6,11 @@ module MarkdownHelper
   def md2html(text)
     return '' if text.nil?
 
-    html = Kramdown::Document.new(text, input: 'GFM', hard_wrap: true).to_html
-    doc = Nokogiri::HTML::DocumentFragment.parse(html)
-    # sanitizeはタグだけを外して中身の文字を残すため、先に要素ごと取り除く
-    doc.css('script, style').remove
+    markdown = Kramdown::Document.new(text, input: 'GFM', hard_wrap: true)
+    doc = Nokogiri::HTML::DocumentFragment.parse(markdown.to_html)
+    # sanitizeはタグだけを外して中身の文字を残すため、先に要素ごと取り除く。
+    # 閉じ忘れたタグは続きの本文を中身として取り込むので、そのときは文字を残す。
+    doc.css('script, style').remove unless unclosed_script_or_style?(markdown)
     doc.css('img').each do |img|
       img.remove_attribute('width')
       img.remove_attribute('height')
@@ -37,5 +38,11 @@ module MarkdownHelper
 
     html_content = md2html(markdown_content)
     ActionView::Base.full_sanitizer.sanitize(html_content).strip
+  end
+
+  private
+
+  def unclosed_script_or_style?(markdown)
+    markdown.warnings.any? { |warning| warning.match?(/no end tag for '(script|style)'/i) }
   end
 end

@@ -114,7 +114,8 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
       <iframe src="https://speakerdeck.com/player/0a1b2c"></iframe>
       <iframe src="//speakerdeck.com/player/0a1b2c"></iframe>
       <iframe src="//codepen.io/fixture/embed/abcDEF/?height=265"></iframe>
-      <iframe src="https://www.youtube-nocookie.com/embed/abc" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/abc" referrerpolicy="unsafe-url"></iframe>
+      <img src="https://example.com/image.png" referrerpolicy="unsafe-url">
       <iframe src="https://docs.google.com/document/d/abc/edit"></iframe>
       <iframe src="https://docs.google.com.evil.example/forms/d/e/a/viewform"></iframe>
       <iframe src="https://user@speakerdeck.com/player/0a1b2c"></iframe>
@@ -131,7 +132,7 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
         const doc = new DOMParser().parseFromString(new Markdown().render(markdown), 'text/html')
         const attributes = (selector, name) =>
           Array.from(doc.querySelectorAll(selector)).map(element => element.getAttribute(name))
-        done({ frames: attributes('iframe', 'src'), policies: attributes('iframe', 'referrerpolicy'),
+        done({ frames: attributes('iframe', 'src'), policies: attributes('[referrerpolicy]', 'referrerpolicy'),
                links: attributes('a', 'href') })
       })
     JS
@@ -141,7 +142,7 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
                   '//speakerdeck.com/player/0a1b2c',
                   '//codepen.io/fixture/embed/abcDEF/?height=265',
                   'https://www.youtube-nocookie.com/embed/abc'], result['frames']
-    assert_equal 'strict-origin-when-cross-origin', result['policies'].last
+    assert_empty result['policies']
     assert_equal ['https://docs.google.com/document/d/abc/edit',
                   'https://docs.google.com.evil.example/forms/d/e/a/viewform'], result['links']
   end

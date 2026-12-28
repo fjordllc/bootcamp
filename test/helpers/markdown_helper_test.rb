@@ -29,6 +29,16 @@ class MarkdownHelperTest < ActionView::TestCase
     assert_predicate html, :html_safe?
   end
 
+  test 'markdown HTML keeps the text that follows an unclosed script or style tag' do
+    ['Use <script> tag to load JS', "<script>\ntag to load JS", 'Use <style> tag to load JS'].each do |markdown|
+      html = md2html("#{markdown}\n\nnext paragraph")
+
+      assert_includes html, 'tag to load JS'
+      assert_includes html, 'next paragraph'
+      assert_no_match(/<(script|style)/, html)
+    end
+  end
+
   test 'markdown HTML preserves email formatting and sanitizes image CSS' do
     html = md2html(<<~MARKDOWN)
       # Heading

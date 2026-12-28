@@ -238,6 +238,8 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
       assert(scripts.all? { |script| script['nonce'] == nonce })
     end
     assert_includes response.headers['Content-Security-Policy'], 'frame-src https://www.youtube.com https://youtube.com '
+    assert_match(%r{frame-src[^;]* https://speakerdeck\.com/player/ https://docs\.google\.com/forms/d/e/ https://codepen\.io[ ;]},
+                 response.headers['Content-Security-Policy'])
     assert_no_match(/frame-src[^;]*('self'|https:[ ;])/, response.headers['Content-Security-Policy'])
     get paper_course_document_path
     assert_nil response.headers['Content-Security-Policy']
