@@ -39,6 +39,20 @@ class MarkdownHelperTest < ActionView::TestCase
     end
   end
 
+  test 'markdown HTML removes closed script and style contents even with an unclosed tag' do
+    closed = "<script>\n  alert(1)\n\n  alert(2)\n</script>\n\ninline <style>p { color: red }</style> text\n\n" \
+             "- item\n\n  <script>\n  alert(3)\n    alert(4)\n  </script>\n\n> <style>\n> p { color: red }\n> </style>"
+    unclosed = 'Use <script> tag to load JS'
+
+    ["#{closed}\n\n#{unclosed}", "#{unclosed}\n\n#{closed}", "#{unclosed}\n\n#{closed}".gsub("\n", "\r\n")].each do |markdown|
+      html = md2html(markdown)
+
+      assert_includes html, 'tag to load JS'
+      assert_includes html, 'inline'
+      assert_no_match(/alert|color/, html)
+    end
+  end
+
   test 'markdown HTML preserves email formatting and sanitizes image CSS' do
     html = md2html(<<~MARKDOWN)
       # Heading
