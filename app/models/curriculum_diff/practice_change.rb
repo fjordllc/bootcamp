@@ -35,8 +35,8 @@ class CurriculumDiff::PracticeChange < CurriculumDiff::Change
   end
 
   def full_text(entry)
-    text = [name, entry['description'], "終了条件\n#{entry['goal']}"]
-    text << "解答例\n#{entry['answer']}" if entry['answer'].present?
+    text = [name, plain(entry['description']), "終了条件\n#{plain(entry['goal'])}"]
+    text << "解答例\n#{plain(entry['answer'])}" if entry['answer'].present?
     text << "書籍\n#{books_text(entry)}" if entry['books'].any?
     text.compact_blank.join("\n\n")
   end

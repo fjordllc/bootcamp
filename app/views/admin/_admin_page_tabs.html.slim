@@ -36,7 +36,7 @@ nav.page-tabs aria-label="管理者メニュー"
       li.page-tabs__item
         = link_to '変更届',
           admin_course_filings_path,
-          class: "page-tabs__item-link #{current_link(/^admin-course_filings/)}"
+          class: "page-tabs__item-link #{current_link(/^admin-course_(filings|links)/)}"
       li.page-tabs__item
         = link_to 'Embedding',
           admin_embedding_status_index_path,

@@ -3,12 +3,14 @@
 # 2つの文章を行ごとに比べ、続けて変わった行を1つのまとまりにする。
 class CurriculumDiff::TextDiff
   Chunk = Data.define(:heading, :before, :after)
+  Line = Data.define(:mark, :text, :plain)
   BLANK_LINE = '（空行）'
-  HEADING = /\A\#{1,6}\s+(?<text>.+)\z/
 
-  def initialize(before, after)
+  # markdownなら、変更点を記号のない文章にする。
+  def initialize(before, after, markdown: false)
     @before = normalize(before)
     @after = normalize(after)
+    @markdown = markdown
   end
 
   def chunks
@@ -16,13 +18,19 @@ class CurriculumDiff::TextDiff
 
     lines = marked_lines
     groups(lines).filter_map do |indexes|
-      changed = lines.values_at(*indexes)
-      before, after = %w[+ -].map { |other| visible_text(changed.reject { |mark, _| mark == other }.map(&:last)) }
+      before, after = texts(lines.values_at(*indexes))
       Chunk.new(heading: heading(lines[0...indexes.first]), before:, after:) if before != after
     end
   end
 
   private
+
+  # 記号を外すと違いが見えなくなる変更は、元の書き方のまま載せる。
+  def texts(changed)
+    sides = %w[+ -].map { |other| changed.reject { |line| line.mark == other } }
+    raw, plain = %i[text plain].map { |form| sides.map { |lines| visible_text(lines.map(&form)) } }
+    plain.uniq.one? || (plain - raw).include?(BLANK_LINE) ? raw : plain
+  end
 
   # フォームからの保存では改行がCRLFになるため、改行の違いは変更とみなさない。
   def normalize(text)
@@ -38,18 +46,31 @@ class CurriculumDiff::TextDiff
   end
 
   def marked_lines
-    Diffy::Diff.new(@before, @after).map { |line| [line[0], line[1..].chomp] }
+    plain_before, plain_after = [@before, @after].map { |text| plain_lines(text).each }
+    # 1行ずつ対応させるため、変わっていない行も省かせない。
+    context = [@before, @after].sum { |text| text.count("\n") }
+    Diffy::Diff.new(@before, @after, context:).map do |line|
+      old_text = plain_before.next unless line[0] == '+'
+      new_text = plain_after.next unless line[0] == '-'
+      Line.new(mark: line[0], text: line[1..].chomp, plain: new_text || old_text)
+    end
+  end
+
+  def plain_lines(text)
+    lines = text.lines(chomp: true)
+    @markdown ? CurriculumMarkdown.new(lines).plain_lines : lines
   end
 
   # 間に空行しかない変更は、1つのまとまりにする。
   def groups(lines)
-    changed = lines.each_index.reject { |i| lines[i][0] == ' ' }
-    changed.slice_when { |a, b| lines[(a + 1)...b].any? { |_, text| text.present? } }.map { |indexes| (indexes.first..indexes.last).to_a }
+    changed = lines.each_index.reject { |i| lines[i].mark == ' ' }
+    changed.slice_when { |a, b| lines[(a + 1)...b].any? { |line| line.text.present? } }.map { |indexes| (indexes.first..indexes.last).to_a }
   end
 
   # 変更した場所より前にある、いちばん近い見出し
   def heading(previous_lines)
-    texts = previous_lines.reject { |mark, _| mark == '-' }.map(&:last)
-    CurriculumMarkdown.new(texts).lines_without_code.reverse_each.lazy.filter_map { |text| text[HEADING, :text] }.first
+    texts = previous_lines.reject { |line| line.mark == '-' }.map(&:text)
+    text = CurriculumMarkdown.new(texts).lines_without_code.reverse_each.lazy.filter_map { |line| line[CurriculumMarkdown::HEADING, :text] }.first
+    text && CurriculumMarkdown.plain_inline(text)
   end
 end

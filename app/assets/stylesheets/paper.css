@@ -72,7 +72,7 @@ img {
   table-layout: fixed;
 }
 
-.filing-document__supplement tbody {
+.filing-document__supplement tbody:not(.is-long) {
   break-inside: avoid;
 }
 

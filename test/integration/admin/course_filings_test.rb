@@ -65,6 +65,23 @@ class Admin::CourseFilingsTest < ActionDispatch::IntegrationTest
     assert_select '.is-changed', text: '<b>新しい本文</b>'
   end
 
+  test 'the tab of course filings is active on the page of external links' do
+    login('komagata')
+    get admin_course_links_path
+    assert_select '.page-tabs__item-link.is-active', text: '変更届', count: 1
+  end
+
+  test 'only long rows of the supplement can be split between pages' do
+    create_filing('前回', '2026-04-01', submitted_at: Time.current)
+    practices(:practice64).update!(goal: '短い終了条件', description: Array.new(20) { |i| "- #{i}行目" }.join("\n"))
+    filing = create_filing('今回', '2026-10-01')
+    login('komagata')
+
+    get paper_course_filing_document_path(filing, 'supplement')
+    assert_select '.filing-document__supplement tbody', count: 2
+    assert_select '.filing-document__supplement tbody.is-long', text: /19行目/, count: 1
+  end
+
   test 'materials show the saved content, not the current one' do
     filing = create_filing('届出', '2026-04-01')
     old = practices(:practice64).description
