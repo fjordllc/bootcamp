@@ -8,9 +8,7 @@ module MarkdownHelper
 
     html = Kramdown::Document.new(text, input: 'GFM', hard_wrap: true).to_html
     doc = Nokogiri::HTML::DocumentFragment.parse(html)
-    # sanitizeはタグだけを外して中身の文字を残すため、先に要素ごと取り除く。
-    # 閉じ忘れたタグは続きの本文を中身として取り込んでいるので、文字を残す。
-    doc.css('script, style').each { |element| element.remove if closed_in_source?(element, text) }
+    remove_closed_scripts_and_styles(doc, text)
     doc.css('img').each do |img|
       img.remove_attribute('width')
       img.remove_attribute('height')
@@ -42,10 +40,19 @@ module MarkdownHelper
 
   private
 
-  # Kramdownは閉じ忘れたタグを補うので、中身の直後に閉じタグがあるかを元の本文で確かめる。
-  # リストや引用の中では字下げと「>」が外れるため、空白と「>」は無視して比べる。
-  def closed_in_source?(element, source)
-    content, original = [element.text, source].map { |string| string.gsub(/[\s>]/, '').downcase }
-    original.include?("#{content}</#{element.name}")
+  # sanitizeはタグだけを外して中身の文字を残すため、先に要素ごと取り除く。
+  # ただしKramdownは、閉じ忘れたタグに続きの本文を取り込んで閉じる。そのときは文字を残すため、
+  # 中身の直後に閉じタグがあるかを元の本文で確かめる。
+  def remove_closed_scripts_and_styles(doc, source)
+    elements = doc.css('script, style')
+    return if elements.empty?
+
+    original = squeeze_for_comparison(source)
+    elements.each { |element| element.remove if original.include?("#{squeeze_for_comparison(element.text)}</#{element.name}") }
+  end
+
+  # リストや引用の中では字下げと「>」が外れるため、空白と「>」は無視して比べる
+  def squeeze_for_comparison(string)
+    string.gsub(/[\s>]/, '').downcase
   end
 end

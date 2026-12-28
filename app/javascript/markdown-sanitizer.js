@@ -57,6 +57,7 @@ export default (html) => {
     const url = parseEmbedUrl(frame.getAttribute('src') ?? '')
     if (!url) frame.remove()
     else if (!isAllowedEmbed(url)) frame.replaceWith(createEmbedLink(url))
+    else frame.setAttribute('src', url.href)
   })
   fragment.querySelectorAll('input').forEach((input) => {
     if (

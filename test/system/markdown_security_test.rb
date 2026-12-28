@@ -139,8 +139,8 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
 
     assert_equal ['https://docs.google.com/forms/d/e/1FAIp-_x/viewform?embedded=true',
                   'https://speakerdeck.com/player/0a1b2c',
-                  '//speakerdeck.com/player/0a1b2c',
-                  '//codepen.io/fixture/embed/abcDEF/?height=265',
+                  'https://speakerdeck.com/player/0a1b2c',
+                  'https://codepen.io/fixture/embed/abcDEF/?height=265',
                   'https://www.youtube-nocookie.com/embed/abc'], result['frames']
     assert_empty result['policies']
     assert_equal ['https://docs.google.com/document/d/abc/edit',
