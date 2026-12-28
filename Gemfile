@@ -62,6 +62,7 @@ gem 'omniauth-rails_csrf_protection'
 gem 'open_graph_reader'
 gem 'openssl'
 gem 'parser', '3.3.7.2'
+gem 'pdf-reader', require: false
 gem 'pg', '~> 1.4.6'
 gem 'postmark-rails'
 gem 'rack-cors', require: 'rack/cors'

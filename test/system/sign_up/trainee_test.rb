@@ -109,6 +109,42 @@ module SignUp
       assert User.find_by(email:).trainee?
     end
 
+    test 'sign up as a trainee by invoice after card payment is blocked without Stripe.js' do
+      email = 'natsumi@example.com'
+
+      without_stripe_js do
+        visit_registration_invitation 'trainee_select_a_payment_method'
+
+        within 'form[name=user]' do
+          fill_in 'user[login_name]', with: 'foo'
+          fill_in 'user[email]', with: email
+          fill_in 'user[name]', with: 'テスト 夏美'
+          fill_in 'user[name_kana]', with: 'テスト ナツミ'
+          fill_in 'user[description]', with: 'テスト夏美です。'
+          fill_in 'user[password]', with: 'testtest'
+          fill_in 'user[password_confirmation]', with: 'testtest'
+          select '学生', from: 'user[job]'
+          find('label', text: 'Mac（Intel チップ）').click
+          check 'Rubyの経験あり', allow_label_click: true
+          find('label', text: 'クレジットカード払い').click
+          first('.choices__inner').click
+          find('.choices__item--choice', text: 'Fjord inc.').click
+          find('label', text: 'アンチハラスメントポリシーに同意').click
+          find('label', text: '利用規約に同意').click
+        end
+        assert_text 'クレジットカードの入力欄を読み込めませんでした。'
+
+        click_button '参加する'
+        assert_current_path new_user_path, ignore_query: true
+        assert_nil User.find_by(email:)
+
+        find('label', text: '請求書払い').click
+        click_button '参加する'
+        assert_text '研修生登録が完了しました'
+      end
+      assert User.find_by(email:).trainee?
+    end
+
     test 'sign up as a trainee who selects a credit card for payment' do
       visit_registration_invitation 'trainee_select_a_payment_method'
 
