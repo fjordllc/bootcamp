@@ -107,6 +107,45 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
     assert(result.none? { |frame| frame['hasSrcdoc'] }, "Unexpected iframe attributes: #{result.inspect}")
   end
 
+  test 'known embeds are kept and other HTTPS embeds become links' do
+    visit_with_auth new_page_path, 'komagata'
+    markdown = <<~MARKDOWN
+      <iframe src="https://docs.google.com/forms/d/e/1FAIp-_x/viewform?embedded=true">loading</iframe>
+      <iframe src="https://speakerdeck.com/player/0a1b2c"></iframe>
+      <iframe src="//speakerdeck.com/player/0a1b2c"></iframe>
+      <iframe src="//codepen.io/fixture/embed/abcDEF/?height=265"></iframe>
+      <iframe src="https://www.youtube-nocookie.com/embed/abc" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe src="https://docs.google.com/document/d/abc/edit"></iframe>
+      <iframe src="https://docs.google.com.evil.example/forms/d/e/a/viewform"></iframe>
+      <iframe src="https://user@speakerdeck.com/player/0a1b2c"></iframe>
+      <iframe src="http://speakerdeck.com/player/0a1b2c"></iframe>
+      <iframe src="javascript:alert(1)"></iframe>
+      <iframe src="/pages"></iframe>
+      <iframe src="https://speakerdeck.com/player/0a1b2c" srcdoc="unsafe"></iframe>
+    MARKDOWN
+    # Parse in an inert document: assertions do not contact embed providers.
+    result = page.evaluate_async_script(<<~JS, markdown)
+      const markdown = arguments[0]
+      const done = arguments[arguments.length - 1]
+      import('markdown-initializer').then(({ default: Markdown }) => {
+        const doc = new DOMParser().parseFromString(new Markdown().render(markdown), 'text/html')
+        const attributes = (selector, name) =>
+          Array.from(doc.querySelectorAll(selector)).map(element => element.getAttribute(name))
+        done({ frames: attributes('iframe', 'src'), policies: attributes('iframe', 'referrerpolicy'),
+               links: attributes('a', 'href') })
+      })
+    JS
+
+    assert_equal ['https://docs.google.com/forms/d/e/1FAIp-_x/viewform?embedded=true',
+                  'https://speakerdeck.com/player/0a1b2c',
+                  '//speakerdeck.com/player/0a1b2c',
+                  '//codepen.io/fixture/embed/abcDEF/?height=265',
+                  'https://www.youtube-nocookie.com/embed/abc'], result['frames']
+    assert_equal 'strict-origin-when-cross-origin', result['policies'].last
+    assert_equal ['https://docs.google.com/document/d/abc/edit',
+                  'https://docs.google.com.evil.example/forms/d/e/a/viewform'], result['links']
+  end
+
   test 'downstream tweet and link card HTML is sanitized before insertion' do
     visit_with_auth new_page_path, 'komagata'
     # Local metadata responses avoid third-party HTTP requests and widget loading.

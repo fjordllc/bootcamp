@@ -8,6 +8,8 @@ module MarkdownHelper
 
     html = Kramdown::Document.new(text, input: 'GFM', hard_wrap: true).to_html
     doc = Nokogiri::HTML::DocumentFragment.parse(html)
+    # sanitizeはタグだけを外して中身の文字を残すため、先に要素ごと取り除く
+    doc.css('script, style').remove
     doc.css('img').each do |img|
       img.remove_attribute('width')
       img.remove_attribute('height')

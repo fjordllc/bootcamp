@@ -24,6 +24,8 @@ class MarkdownHelperTest < ActionView::TestCase
     assert_empty doc.css('a[href^="javascript:"], a[href^="data:"]')
     assert_includes doc.text, 'safe text'
     assert_includes doc.text, 'unsafe link'
+    assert_not_includes doc.text, 'alert(1)'
+    assert_not_includes doc.text, 'display: none'
     assert_predicate html, :html_safe?
   end
 
