@@ -30,7 +30,7 @@ css:
           th 変更前
           th 変更後
       - rows.each do |row|
-        tbody
+        tbody class=('is-long' if row.long?)
           tr
             td rowspan="2" = row.number
             td rowspan="2" = filing_pages(row.page_before, row.exercise_before)

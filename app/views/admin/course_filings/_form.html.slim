@@ -17,8 +17,8 @@
         = f.label :representative, class: 'a-form-label'
         = f.text_field :representative, class: 'a-text-input js-warning-form'
       - if course_filing.persisted? && course_filing.diff
-        h2 変更の理由
-        .a-form-help
+        h2.page-body-header__title 変更の理由
+        .a-form-help.mb-4
           p 理由を書いた項目が、様式第8号でチェックされます。
         = f.fields_for :reasons do |g|
           - CourseFiling::ITEMS.each do |number, name|
@@ -29,8 +29,8 @@
                 .a-form-help
                   p = number == '11' ? '必須の教材費が変わっています。' : 'この項目に変更があります。'
         - if course_filing.diff.practices.any?
-          h2 区分とページの修正
-          .a-form-help
+          h2.page-body-header__title 区分とページの修正
+          .a-form-help.mb-4
             p ページは、教材のPDFから読み取ります。違うときだけ入力してください。
           .admin-table
             table.admin-table__table

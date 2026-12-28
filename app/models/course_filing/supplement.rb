@@ -2,7 +2,15 @@
 
 # 変更届に付ける「補足資料」。変更した場所を、教材のページと変更前後で並べる。
 class CourseFiling::Supplement
-  Row = Data.define(:number, :page_before, :page_after, :exercise_before, :exercise_after, :major, :minor, :kind, :label, :before, :after)
+  Row = Data.define(:number, :page_before, :page_after, :exercise_before, :exercise_after, :major, :minor, :kind, :label, :before, :after) do
+    # 印刷でおよそ何行になるか
+    def long?
+      [before, after].sum { |text| text.lines.sum { |line| (line.size / LINE_SIZE.to_f).ceil } } > MAX_KEPT_LINES
+    end
+  end
+  LINE_SIZE = 50
+  # これより長い行だけ、ページの途中で分ける。
+  MAX_KEPT_LINES = 10
 
   def initialize(filing)
     @filing = filing

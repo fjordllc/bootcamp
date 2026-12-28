@@ -65,6 +65,35 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     assert_equal([['削除', "---\n+++ b\n@@ c", '']], diff.practices.first.items.map { |item| [item.kind, item.before, item.after] })
   end
 
+  test 'text added to a practice is a change of the practice' do
+    diff = diff_of([category(1, [practice(1, 'description' => 'a')])], [category(1, [practice(1, 'description' => "a\nb")])])
+
+    assert_equal ['追加'], diff.practices.first.items.map(&:kind)
+    assert_equal [%w[P1 変更]], summary(diff.practices)
+  end
+
+  test 'shows changes without markdown marks' do
+    diff = diff_of([category(1, [practice(1, 'description' => "## [準備](/a)\n\n古い[資料](/pages/1)")])],
+                   [category(1, [practice(1, 'description' => "## [準備](/a)\n\n新しい[資料](/pages/2)\n\n### 課題\n\n```sh\n# 表示\n```")])])
+
+    assert_equal([['準備（/a）', '古い資料（/pages/1）', "新しい資料（/pages/2）\n\n■ 課題\n\n\n# 表示"]],
+                 diff.practices.first.items.map { |item| [item.label, item.before, item.after] })
+  end
+
+  test 'shows markdown marks when only they are changed' do
+    [['準備', '**準備**'], ['# 準備', '## 準備'], ['', '```']].each do |before, after|
+      diff = diff_of([category(1, [practice(1, 'description' => before)])], [category(1, [practice(1, 'description' => after)])])
+
+      assert_equal([[before, after]], diff.practices.first.items.map { |item| [item.before, item.after] })
+    end
+  end
+
+  test 'titles are not markdown' do
+    diff = diff_of([category(1, [practice(1, 'title' => '**kwargs')])], [category(1, [practice(1, 'title' => '**args** 入門')])])
+
+    assert_equal '**args** 入門', diff.practices.first.items.first.after
+  end
+
   test 'detects changes of indentation and blank lines' do
     diff = diff_of([category(1, [practice(1, 'description' => 'text', 'goal' => "a\nb")])],
                    [category(1, [practice(1, 'description' => '    text', 'goal' => "a\n\nb")])])
@@ -77,6 +106,15 @@ class CurriculumDiffTest < ActiveSupport::TestCase
     diff = diff_of([category(1, [])], [category(1, [practice(1, 'description' => "a\nb")])])
 
     assert_equal([['追加', '', "P1\n\na\nb\n\n終了条件\n終了条件"]], diff.practices.first.items.map { |item| [item.kind, item.before, item.after] })
+  end
+
+  test 'shows whole text of an added page and practice without markdown marks' do
+    added = practice(1, 'description' => "## 課題\n\n**写真**を並べる", 'answer' => '`grid`を使う')
+    page = { 'id' => 1, 'title' => 'Docs', 'body' => "# 手順\n\n[例](https://a.test/)" }
+    diff = CurriculumDiff.new({ 'categories' => [category(1, [])] }, { 'categories' => [category(1, [added])], 'pages' => [page] })
+
+    assert_equal "P1\n\n■ 課題\n\n写真を並べる\n\n終了条件\n終了条件\n\n解答例\ngridを使う", diff.practices.first.items.first.after
+    assert_equal "Docs\n\n■ 手順\n\n例（https://a.test/）", diff.pages.first.items.first.after
   end
 
   test 'detects submission changes' do

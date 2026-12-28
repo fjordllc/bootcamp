@@ -3,6 +3,7 @@
 # 1件分の変更。beforeがなければ追加、afterがなければ削除を表す。
 class CurriculumDiff::Change
   Item = Data.define(:kind, :label, :before, :after)
+  MARKDOWN_LABELS = %w[本文 終了条件 解答例].freeze
 
   attr_reader :before, :after
 
@@ -20,8 +21,11 @@ class CurriculumDiff::Change
     items.any?
   end
 
+  # 項目の中で文章が増えただけのときは、項目自体の追加と間違えないよう「変更」とする。
   def kind_label
-    items.map(&:kind).uniq.join('・')
+    return '追加' if before.nil?
+
+    after.nil? ? '削除' : '変更'
   end
 
   # 新旧対照の1行ずつ。同じ項目でも離れた場所の変更は分ける。
@@ -50,10 +54,14 @@ class CurriculumDiff::Change
   def content_items
     old_values = values(before)
     values(after).flat_map do |label, new_text|
-      CurriculumDiff::TextDiff.new(old_values.fetch(label), new_text).chunks.map do |chunk|
+      CurriculumDiff::TextDiff.new(old_values.fetch(label), new_text, markdown: MARKDOWN_LABELS.include?(label)).chunks.map do |chunk|
         Item.new(kind: kind(chunk), label: chunk.heading || label, before: chunk.before, after: chunk.after)
       end
     end
+  end
+
+  def plain(markdown)
+    CurriculumMarkdown.new(markdown.to_s.lines(chomp: true)).plain_lines.join("\n").gsub(/\A\n+|\n+\z/, '')
   end
 
   def kind(chunk)

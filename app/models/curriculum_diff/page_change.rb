@@ -21,6 +21,6 @@ class CurriculumDiff::PageChange < CurriculumDiff::Change
   end
 
   def full_text(entry)
-    [entry['title'], entry['body']].join("\n\n")
+    [entry['title'], plain(entry['body'])].join("\n\n")
   end
 end

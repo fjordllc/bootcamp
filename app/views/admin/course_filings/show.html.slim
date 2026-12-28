@@ -65,6 +65,7 @@ main.page-main
                     li 演習の資料の該当ページ
                   - if @course_filing.missing_reasons.empty? && !@course_filing.supplement.missing_pages? && !@course_filing.supplement.missing_exercise_pages?
                     li ありません
+              .mt-4
                 = link_to '理由や区分を入力する', edit_admin_course_filing_path(@course_filing), class: 'a-button is-sm is-secondary'
 
       .a-card
