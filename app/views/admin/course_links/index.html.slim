@@ -1,0 +1,41 @@
+- title '教材の外部リンク'
+
+header.page-header
+  .container
+    .page-header__inner
+      .page-header__start
+        h2.page-header__title
+          | 管理ページ
+
+= render 'admin/admin_page_tabs'
+
+main.page-main
+  header.page-main-header
+    .container
+      .page-main-header__inner
+        .page-main-header__start
+          h1.page-main-header__title
+            | 教材の外部リンク
+        .page-main-header__end
+          .page-main-header-actions
+            .page-main-header-actions__items
+              .page-main-header-actions__item
+                = link_to '変更届の一覧', admin_course_filings_path, class: 'a-button is-md is-secondary is-block is-back'
+  hr.a-border
+  .page-body
+    .container.is-lg
+      .a-long-text.is-md
+        p 給付金コースのプラクティスと、そこからリンクしているDocsにある外部リンクは#{@links.external.size}件です。外部サイトは内容が変わったり消えたりしても分からないため、Docsか「フィヨルドの教科書」に置き換えると管理しやすくなります。
+      - @links.external_by_host.each do |host, links|
+        h2 #{host}（#{links.size}件）
+        .admin-table
+          table.admin-table__table
+            thead.admin-table__header
+              tr.admin-table__labels
+                th.admin-table__label 場所
+                th.admin-table__label リンク
+            tbody.admin-table__items
+              - links.each do |link|
+                tr.admin-table__item
+                  td.admin-table__item-value = link.place
+                  td.admin-table__item-value = link_to link.text, link.url, target: '_blank', rel: 'noopener'

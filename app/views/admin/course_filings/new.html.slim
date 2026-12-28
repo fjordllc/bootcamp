@@ -1,0 +1,29 @@
+- title '変更届を作る'
+
+header.page-header
+  .container
+    .page-header__inner
+      .page-header__start
+        h2.page-header__title
+          | 管理ページ
+
+= render 'admin/admin_page_tabs'
+
+main.page-main
+  header.page-main-header
+    .container
+      .page-main-header__inner
+        .page-main-header__start
+          h1.page-main-header__title
+            | 変更届を作る
+        .page-main-header__end
+          .page-main-header-actions
+            .page-main-header-actions__items
+              .page-main-header-actions__item
+                = link_to '変更届の一覧', admin_course_filings_path, class: 'a-button is-md is-secondary is-block is-back'
+  hr.a-border
+  .page-body
+    .container.is-md
+      .a-long-text.is-md
+        p 給付金コースの現在の内容で変更届を作ります。1つ前に提出した変更届と比べて、書類一式を作ります。
+      = render 'form', course_filing: @course_filing

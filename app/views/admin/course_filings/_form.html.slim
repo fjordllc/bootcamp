@@ -1,0 +1,59 @@
+= form_with model: [:admin, course_filing], local: true, class: 'form', html: { name: 'course_filing' } do |f|
+  = render 'errors', object: course_filing
+  - if course_filing.persisted?
+    = f.hidden_field :lock_version
+  .form__items
+    .form__items-inner
+      .form-item
+        = f.label :title, class: 'a-form-label is-required'
+        = f.text_field :title, class: 'a-text-input js-warning-form', placeholder: '2026年10月届出'
+      .form-item
+        = f.label :filed_on, class: 'a-form-label is-required'
+        = f.date_field :filed_on, class: 'a-text-input js-warning-form'
+      .form-item
+        = f.label :certification_number, class: 'a-form-label'
+        = f.text_field :certification_number, class: 'a-text-input js-warning-form'
+      .form-item
+        = f.label :representative, class: 'a-form-label'
+        = f.text_field :representative, class: 'a-text-input js-warning-form'
+      - if course_filing.persisted? && course_filing.diff
+        h2 変更の理由
+        .a-form-help
+          p 理由を書いた項目が、様式第8号でチェックされます。
+        = f.fields_for :reasons do |g|
+          - CourseFiling::ITEMS.each do |number, name|
+            .form-item
+              = g.label number, "（#{number}）#{name}", class: 'a-form-label'
+              = g.text_area number, value: course_filing.reasons[number], class: 'a-text-input js-warning-form', rows: 3
+              - if course_filing.suggested_items.include?(number)
+                .a-form-help
+                  p = number == '11' ? '必須の教材費が変わっています。' : 'この項目に変更があります。'
+        - if course_filing.diff.practices.any?
+          h2 区分とページの修正
+          .a-form-help
+            p ページは、教材のPDFから読み取ります。違うときだけ入力してください。
+          .admin-table
+            table.admin-table__table
+              thead.admin-table__header
+                tr.admin-table__labels
+                  th.admin-table__label プラクティス
+                  th.admin-table__label 変更の区分
+                  th.admin-table__label 変更前のページ
+                  th.admin-table__label 変更後のページ
+              tbody.admin-table__items
+                - course_filing.diff.practices.each do |change|
+                  - name = "course_filing[details][#{change.id}]"
+                  - details = course_filing.details.fetch(change.id.to_s, {})
+                  tr.admin-table__item
+                    td.admin-table__item-value = change.name
+                    td.admin-table__item-value
+                      = select_tag "#{name}[kind]", options_for_select(CourseFiling::KINDS, details['kind']), class: 'js-warning-form', 'aria-label': "#{change.name}の区分"
+                    - { 'before' => [course_filing.previous.practice_page(change.id), '変更前'], 'after' => [course_filing.pages[change.id.to_s], '変更後'] }.each do |side, (page, label)|
+                      td.admin-table__item-value
+                        = text_field_tag "#{name}[page_#{side}]", details["page_#{side}"], class: 'a-text-input js-warning-form', placeholder: page, 'aria-label': "#{change.name}の#{label}のページ"
+  .form-actions
+    ul.form-actions__items
+      li.form-actions__item.is-main
+        = f.submit (course_filing.persisted? ? '内容を保存' : '現在の内容で作る'), class: 'a-button is-lg is-primary is-block'
+      li.form-actions__item.is-sub
+        = link_to 'キャンセル', (course_filing.persisted? ? admin_course_filing_path(course_filing) : admin_course_filings_path), class: 'a-button is-sm is-text'

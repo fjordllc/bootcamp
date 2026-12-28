@@ -1,0 +1,51 @@
+- title '変更届'
+
+header.page-header
+  .container
+    .page-header__inner
+      .page-header__start
+        h2.page-header__title
+          | 管理ページ
+
+= render 'admin/admin_page_tabs'
+
+main.page-main
+  header.page-main-header
+    .container
+      .page-main-header__inner
+        .page-main-header__start
+          h1.page-main-header__title
+            | 変更届
+        .page-main-header__end
+          .page-main-header-actions
+            .page-main-header-actions__items
+              .page-main-header-actions__item
+                = link_to new_admin_course_filing_path, class: 'a-button is-md is-secondary is-block' do
+                  i.fa-regular.fa-plus
+                  span
+                    | 変更届を作る
+  hr.a-border
+  .page-body
+    .container.is-lg
+      .a-long-text.is-md
+        p = link_to '教材の外部リンクを見る', admin_course_links_path
+      - if @course_filings.empty?
+        .o-empty-message
+          .o-empty-message__icon
+            i.fa-regular.fa-face-sad-tear
+          p.o-empty-message__text
+            | 変更届はまだありません。最初に、前回届け出た内容にあたるものを1件作って提出済みにしてください。次の変更届から変更点を出せます。
+      - else
+        .admin-table
+          table.admin-table__table
+            thead.admin-table__header
+              tr.admin-table__labels
+                th.admin-table__label 名前
+                th.admin-table__label 届出日
+                th.admin-table__label 状態
+            tbody.admin-table__items
+              - @course_filings.each do |filing|
+                tr.admin-table__item(id="course_filing_#{filing.id}")
+                  td.admin-table__item-value = link_to filing.title, admin_course_filing_path(filing)
+                  td.admin-table__item-value = l filing.filed_on
+                  td.admin-table__item-value = filing.submitted? ? '提出済み' : '下書き'
