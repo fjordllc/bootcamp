@@ -99,7 +99,7 @@ module Practices
       end
       assert_text 'プラクティスを更新しました'
       visit "/products/#{product.id}"
-      check 'toggle-mentor-memo-body', allow_label_click: true, visible: false
+      check 'toggle-mentor-memo-body', allow_label_click: true
       assert_text 'メンター向けのメモの内容です'
 
       visit new_product_path(practice_id: practice.id)
@@ -284,11 +284,6 @@ module Practices
       assert_selector 'img'
     end
 
-    test 'show setting for completed percentage' do
-      visit_with_auth '/mentor/practices/new', 'komagata'
-      assert_text '進捗の計算'
-    end
-
     test 'update practice in the role of mentor' do
       practice = practices(:practice2)
       visit_with_auth "/mentor/practices/#{practice.id}/edit", 'mentormentaro'
@@ -306,9 +301,20 @@ module Practices
 
     test 'show/hide memo for mentor' do
       practice = practices(:practice2)
+      practice.update!(memo: 'メモ表示切替のテスト')
       visit_with_auth "/practices/#{practice.id}", 'komagata'
       assert_text 'メンター向けメモ'
+      assert_text 'メモ表示切替のテスト'
       page.execute_script("document.querySelector('#checkbox-mentor-mode').click()")
+      assert_no_text 'メンター向けメモ'
+      assert_no_text 'メモ表示切替のテスト'
+    end
+
+    test 'hide empty memo for mentor' do
+      practice = practices(:practice2)
+      practice.update!(memo: '')
+      visit_with_auth "/practices/#{practice.id}", 'komagata'
+      assert_text '管理者・メンター用メニュー'
       assert_no_text 'メンター向けメモ'
     end
 

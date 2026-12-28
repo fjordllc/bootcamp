@@ -18,13 +18,18 @@
       .lp-top-image-section__inner.a-card
         = image_tag('own-machine.svg', class: 'lp-top-image-section__icon', alt: 'パソコンのイラスト')
         h3.lp-card-title.text-center
-          | 自分のパソコンを<br>用意できる
+          | 学習用のパソコンを<br>用意できる
         .lp-card-description
           .a-short-text
             p
-              | Mac、Windows、Linux それぞれのOSで受講することができます。
-              | しかし、最新の OS が動く必要があります。詳しい要件、おすすめの OS については下記を参照してください。
-              | インターネット環境も必要です。
+              | これからパソコンを選ぶ方に、FBCがおすすめするのは中古のLet's note CF-SV9（メモリ16GB）とOmarchyの組み合わせです。
+              = link_to "なぜLet's noteなのか", 'https://bootcamp.fjord.jp/articles/214', class: 'lp-text-link'
+            p
+              | コースに応じて、最新のOSが動くMac、Windows、Linuxのパソコンも使えます。
+              | インターネット環境が必要です。
+            p
+              | Omarchyコースでは、台数限定で学習用PCを無料で借りられます。
+              = link_to '貸し出しの条件を確認する', omarchy_course_path(anchor: 'pc-loan'), class: 'lp-text-link'
         .lp-card-actions
           .lp-card-actions__items
             .lp-card-actions__item

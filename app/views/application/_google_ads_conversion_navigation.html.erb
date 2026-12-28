@@ -1,0 +1,26 @@
+<script>
+// コンバージョンを送ってから遷移する。gtagが無い（ステージング・広告ブロッカー等）
+// またはコールバックが返ってこない場合でも、必ずurlへ遷移する。
+function gtag_report_conversion_and_go(url, params) {
+  var done = false;
+  var go = function () {
+    if (done) return;
+    done = true;
+    if (typeof(url) != 'undefined') {
+      window.location = url;
+    }
+  };
+  if (typeof(gtag) !== 'function') {
+    go();
+    return false;
+  }
+  params.event_callback = go;
+  setTimeout(go, 1000);
+  try {
+    gtag('event', 'conversion', params);
+  } catch (e) {
+    go();
+  }
+  return false;
+}
+</script>

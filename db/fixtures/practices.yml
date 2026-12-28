@@ -799,3 +799,31 @@ practice115:
   description: "Railsコースのプラクティスをコピーしたプラクティスです。"
   goal: "goal..."
   source_id: <%= ActiveRecord::FixtureSet.identify(:practice2) %>
+
+practice116:
+  title: "Omarchyの基本操作を覚える"
+  description: "description..."
+  goal: "goal..."
+  submission: false
+  open_product: false
+
+practice117:
+  title: "ウィンドウとワークスペースを操作する"
+  description: "description..."
+  goal: "goal..."
+  submission: false
+  open_product: false
+
+practice118:
+  title: "ネットワーク・周辺機器・ファイルを扱う"
+  description: "description..."
+  goal: "goal..."
+  submission: false
+  open_product: false
+
+practice119:
+  title: "ソフトのインストールとOSの更新"
+  description: "description..."
+  goal: "goal..."
+  submission: false
+  open_product: false

@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.4.3'
+ruby '4.0.10'
 
 gem 'bootsnap', require: false
 gem 'ffi', '1.17.1'
@@ -27,7 +27,7 @@ gem 'acts-as-taggable-on'
 gem 'addressable'
 gem 'any_login'
 gem 'cocooned'
-gem 'concurrent-ruby', '1.3.4'
+gem 'concurrent-ruby', '1.3.7'
 gem 'countries', '>= 5.5.0'
 gem 'country_select'
 gem 'csv'
@@ -47,6 +47,7 @@ gem 'jquery-rails'
 gem 'kaminari'
 gem 'kramdown'
 gem 'kramdown-parser-gfm'
+gem 'mcp', '1.6.1'
 gem 'mentionable', '~> 0.3.0'
 gem 'meta-tags'
 gem 'mini_magick'
@@ -54,7 +55,7 @@ gem 'mission_control-jobs'
 gem 'mutex_m', '0.1.1'
 gem 'neighbor'
 gem 'oauth2'
-gem 'omniauth', '~> 2.1.1'
+gem 'omniauth', '~> 2.2.0'
 gem 'omniauth-discord'
 gem 'omniauth-github', '~> 2.0.1'
 gem 'omniauth-rails_csrf_protection'
@@ -94,6 +95,7 @@ group :development, :test do
   gem 'dotenv-rails'
   gem 'openapi_parser', '~> 2.3', require: false
   gem 'pry-byebug'
+  gem 'readline'
   gem 'rubocop', '~> 1.82', require: false
   gem 'rubocop-capybara', require: false
   gem 'rubocop-fjord', '~> 0.4.0', require: false

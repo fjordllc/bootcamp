@@ -122,3 +122,8 @@ category25:
   name: "Mac OS X（Reスキル）"
   slug: "mac-os-x-reskill"
   description: "Railsコースのカテゴリをコピーしたカテゴリです。"
+
+category26:
+  name: "Omarchy"
+  slug: "omarchy"
+  description: "Omarchyのセットアップと使いこなしを学ぶカテゴリーです。"

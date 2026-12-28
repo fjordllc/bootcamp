@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
 require 'application_system_test_case'
+require 'supports/registration_invitation_helper'
 
 module SignUp
   class RoleTest < ApplicationSystemTestCase
+    include RegistrationInvitationHelper
+
     setup do
+      @delivery_mode = AbstractNotifier.delivery_mode
+      AbstractNotifier.delivery_mode = :normal
       @bot_token = Discord::Server.authorize_token
       Discord::Server.authorize_token = nil
       Capybara.reset_sessions!
@@ -13,11 +18,12 @@ module SignUp
     end
 
     teardown do
+      AbstractNotifier.delivery_mode = @delivery_mode
       Discord::Server.authorize_token = @bot_token
     end
 
     test 'sign up as adviser' do
-      visit '/users/new?role=adviser'
+      visit_registration_invitation 'adviser'
 
       email = 'haruko@example.com'
 
@@ -36,10 +42,11 @@ module SignUp
       click_button 'アドバイザー登録'
       assert_text 'アドバイザー登録が完了しました'
       assert User.find_by(email:).adviser?
+      assert_user_has_notification(user: users(:komagata), kind: Notification.kinds[:signed_up], text: 'fooさん(アドバイザー)が新しく入会しました！')
     end
 
     test 'sign up as mentor' do
-      visit '/users/new?role=mentor'
+      visit_registration_invitation 'mentor'
 
       email = 'shunka@example.com'
 
@@ -59,10 +66,11 @@ module SignUp
       click_button 'メンター登録'
       assert_text 'メンター登録が完了しました'
       assert User.find_by(email:).mentor?
+      assert_user_has_notification(user: users(:komagata), kind: Notification.kinds[:signed_up], text: 'shunkaさん(メンター)が新しく入会しました！')
     end
 
     test 'sign up as adviser with company_id' do
-      visit "/users/new?role=adviser&company_id=#{companies(:company2).id}"
+      visit_registration_invitation 'adviser', company_id: companies(:company2).id
 
       email = 'fuyuko@example.com'
 
@@ -84,7 +92,7 @@ module SignUp
     end
 
     test 'job seeker option is hidden for adviser' do
-      visit '/users/new?role=adviser'
+      visit_registration_invitation 'adviser'
       assert_selector 'form[name=user]'
       assert has_no_selector? "input[name='user[job_seeker]']", visible: :all
     end

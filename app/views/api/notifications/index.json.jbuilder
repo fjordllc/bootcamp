@@ -11,4 +11,5 @@ json.notifications do
     end
   end
 end
+json.total_count @notifications.total_count if @notifications.respond_to?(:total_count)
 json.total_pages @notifications.respond_to?(:total_pages) ? @notifications.total_pages : @notifications.page(1).total_pages

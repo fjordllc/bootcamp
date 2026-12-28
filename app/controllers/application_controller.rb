@@ -5,29 +5,55 @@ class ApplicationController < ActionController::Base
   include Authentication
   include TestAuthentication if Rails.env.test?
   include PolicyHelper
-  helper_method :staging?
+  helper_method :staging?, :performance_context
   protect_from_forgery with: :exception
   before_action :require_scheduler_inheritation, if: -> { request.path_info.start_with?('/scheduler') }
   before_action :basic_auth, if: :staging?
   before_action :test_login, if: :test?
   before_action :init_user
-  before_action :allow_cross_domain_access
   before_action :require_active_user_login
   before_action :set_current_user_practice
   before_action :save_affiliate_rd_code
 
-  protected
+  private
 
-  def allow_cross_domain_access
-    response.headers['Access-Control-Allow-Origin'] = '*'
-    response.headers['Access-Control-Allow-Methods'] = '*'
+  def performance_page
+    return unless request.get? && request.format.html? && logged_in? && !inactive_login?
+
+    Performance::Pages.key_for(controller_path, action_name)
   end
 
-  private
+  def performance_session_binding
+    nonce = session[:performance_nonce] ||= SecureRandom.hex(32)
+    OpenSSL::HMAC.hexdigest('SHA256', Rails.application.key_generator.generate_key('performance-session-v1'), nonce)
+  end
+
+  def performance_context
+    return @performance_context if defined?(@performance_context)
+
+    @performance_context = nil
+    unless response.status.between?(200, 299) && Performance::Configuration.new.collection? && performance_page && Random.rand < Performance::Pages::SAMPLE_RATE
+      return
+    end
+
+    token = Performance::ReportGate.new.issue(session_binding: performance_session_binding, page: performance_page)
+    @performance_context = { page: performance_page, token: } if token
+  end
+
+  def append_info_to_payload(payload)
+    super
+    payload[:performance_eligible] = performance_page.present?
+    payload[:performance_page] = performance_page
+  end
 
   def basic_auth
     authenticate_or_request_with_http_basic do |user, password|
-      user == ENV['BASIC_AUTH_USER'] && password == ENV['BASIC_AUTH_PASSWORD']
+      configured_user = ENV['BASIC_AUTH_USER']
+      configured_password = ENV['BASIC_AUTH_PASSWORD']
+      next false unless configured_user.present? && configured_password.present? && user.is_a?(String) && password.is_a?(String)
+
+      ActiveSupport::SecurityUtils.secure_compare(user, configured_user) &
+        ActiveSupport::SecurityUtils.secure_compare(password, configured_password)
     end
   end
 

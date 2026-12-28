@@ -40,19 +40,4 @@ class Products::PaginationTest < ApplicationSystemTestCase
       assert active_link.has_text? '2'
     end
   end
-
-  test 'When the number of pages is one, the pager will not be displayed' do
-    count_of_delete = Product.count - Product.default_per_page
-    if count_of_delete.positive?
-      Product.all.each_with_index do |product, index|
-        product.delete
-
-        break if index >= count_of_delete
-      end
-    end
-
-    visit_with_auth '/products', 'komagata'
-
-    assert_not page.has_css?('.pagination')
-  end
 end

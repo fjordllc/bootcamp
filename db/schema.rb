@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -438,7 +438,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
     t.datetime "finished_at", precision: nil, null: false
     t.bigint "report_id"
     t.datetime "started_at", precision: nil, null: false
+    t.bigint "user_id"
     t.index ["report_id"], name: "index_learning_times_on_report_id"
+    t.index ["user_id"], name: "index_learning_times_on_user_id"
   end
 
   create_table "learnings", id: :serial, force: :cascade do |t|
@@ -509,9 +511,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
 
   create_table "oauth_access_grants", force: :cascade do |t|
     t.bigint "application_id", null: false
+    t.string "code_challenge"
+    t.string "code_challenge_method"
     t.datetime "created_at", precision: nil, null: false
     t.integer "expires_in", null: false
     t.text "redirect_uri", null: false
+    t.text "resource"
     t.bigint "resource_owner_id", null: false
     t.datetime "revoked_at", precision: nil
     t.string "scopes", default: "", null: false
@@ -527,6 +532,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
     t.integer "expires_in"
     t.string "previous_refresh_token", default: "", null: false
     t.string "refresh_token"
+    t.text "resource"
     t.bigint "resource_owner_id"
     t.datetime "revoked_at", precision: nil
     t.string "scopes"
@@ -540,10 +546,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
   create_table "oauth_applications", force: :cascade do |t|
     t.boolean "confidential", default: true, null: false
     t.datetime "created_at", null: false
+    t.boolean "mcp_client", default: false, null: false
     t.string "name", null: false
     t.text "redirect_uri", null: false
     t.string "scopes", default: "", null: false
     t.string "secret", null: false
+    t.boolean "trusted", default: false, null: false
     t.string "uid", null: false
     t.datetime "updated_at", null: false
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
@@ -831,7 +839,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
     t.text "description"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
-    t.index ["user_id"], name: "index_report_templates_on_user_id"
+    t.index ["user_id"], name: "index_report_templates_on_user_id", unique: true
   end
 
   create_table "reports", id: :serial, force: :cascade do |t|
@@ -1156,6 +1164,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
     t.integer "os"
     t.string "other_editor"
     t.text "other_referral_source"
+    t.boolean "pc_loan_requested", default: false, null: false
     t.boolean "pjord_comment", default: true, null: false
     t.string "profile_job"
     t.string "profile_name"
@@ -1238,6 +1247,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_020000) do
   add_foreign_key "learning_time_frames_users", "learning_time_frames"
   add_foreign_key "learning_time_frames_users", "users"
   add_foreign_key "learning_times", "reports"
+  add_foreign_key "learning_times", "users"
   add_foreign_key "linear_scales", "survey_questions"
   add_foreign_key "mentor_memos", "users"
   add_foreign_key "mentor_memos", "users", column: "author_id", on_delete: :nullify

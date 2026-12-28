@@ -27,6 +27,9 @@ class Report < ApplicationRecord
   belongs_to :user, touch: true
   alias sender user
 
+  # PostgreSQLの文字列型はNULLバイトを保存できないため、取り除いてから保存する
+  normalizes :title, :description, with: ->(value) { value.delete("\u0000") }
+
   validates :title, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 255 }
   validates :description, presence: true
   validates :user, presence: true
@@ -35,6 +38,8 @@ class Report < ApplicationRecord
   validate :limited_date_within_range
 
   after_create ReportCallbacks.new
+  # 日報の作成者を変えたら、紐づく学習時間の持ち主も合わせる
+  after_update -> { learning_times.update_all(user_id:) }, if: :saved_change_to_user_id? # rubocop:disable Rails/SkipsModelValidations
   after_destroy ReportCallbacks.new
   after_initialize :set_default_emotion, if: :new_record?
 
@@ -54,7 +59,7 @@ class Report < ApplicationRecord
 
   scope :list, lambda {
     with_avatar
-      .preload([:comments, { checks: { user: { avatar_attachment: :blob } } }])
+      .preload(comments: { user: { avatar_attachment: :blob } }, checks: { user: { avatar_attachment: :blob } })
       .default_order
   }
 
@@ -147,9 +152,7 @@ class Report < ApplicationRecord
   end
 
   def save_uniquely
-    transaction do
-      save
-    end
+    transaction { save }
   rescue ActiveRecord::RecordNotUnique
     errors.add(:base, '学習日はすでに存在します')
     false

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require 'browserless_system_test_case'
 
-class EventsTest < ApplicationSystemTestCase
+class EventsTest < BrowserlessSystemTestCase
   setup do
     @raise_server_errors = Capybara.raise_server_errors
   end
@@ -22,6 +22,11 @@ class EventsTest < ApplicationSystemTestCase
   test 'show user full name on list page' do
     visit_with_auth '/events', 'kimura'
     assert_text 'kimura (キムラ タダシ)'
+  end
+
+  test 'Google Calendar link targets a new tab' do
+    visit_with_auth event_path(events(:event2)), 'kimura'
+    assert_link 'Googleカレンダーに追加', target: '_blank'
   end
 
   test 'show pagination' do

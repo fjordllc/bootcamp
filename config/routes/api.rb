@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  use_doorkeeper
+  use_doorkeeper do
+    controllers authorizations: 'mcp_oauth/authorizations', tokens: 'mcp_oauth/tokens'
+  end
   namespace 'api' do
+    post 'performance_reports', to: '/performance_reports#create'
     namespace 'admin' do
       resource :count, controller: 'count', only: %i(show)
       resources :inquiries, only: %i(update)
@@ -40,9 +43,11 @@ Rails.application.routes.draw do
     resources :mention_users, only: %i(index)
     resources :users, only: %i(index show update) do
       resource :support_context, only: %i(show), controller: 'users/support_contexts'
+      resource :membership, only: %i(show), controller: 'users/memberships'
     end
     get "users/tags/:tag", to: "users#index", as: :users_tag, tag: /.+/
     resources :practices, only: %i(index show update) do
+      resource :practice_quiz, only: %i(show create update destroy), controller: "practices/practice_quiz", defaults: { format: :json }
       resource :learning, only: %i(show update), controller: "practices/learning" do
         resource :completion_message, only: %i(update), controller: "practices/learning/completion_message"
       end
@@ -83,6 +88,8 @@ Rails.application.routes.draw do
       resources :comments, only: %i(create), controller: 'products/comments'
       resource :check, only: %i(create destroy), controller: 'products/check'
     end
+    resources :announcements, only: %i(index), defaults: { format: :json }
+    resources :events, only: %i(index), defaults: { format: :json }
     resources :searchables, only: %i(index)
     resources :bookmarks, only: %i(index create destroy)
     resources :report_presets, only: %i(create update)

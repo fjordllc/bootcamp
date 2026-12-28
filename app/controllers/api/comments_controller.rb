@@ -2,8 +2,10 @@
 
 class API::CommentsController < API::BaseController
   before_action :set_my_comment, only: %i[update destroy]
+  before_action :authorize_comment, only: %i[update destroy]
   before_action :set_available_emojis, only: %i[index create]
-  before_action :authorize_commentable, only: %i[index]
+  before_action :validate_commentable_type, only: %i[index create]
+  before_action :authorize_commentable, only: %i[index create]
   before_action -> { doorkeeper_authorize! :write }, only: %i[create update destroy], if: -> { doorkeeper_token.present? }
 
   COMMENT_LIMIT = 8
@@ -26,11 +28,13 @@ class API::CommentsController < API::BaseController
   end
 
   def create
+    return render_bad_request if params[:commentable_type].blank?
+
     @comment = Comment.new(comment_params)
     @comment.user = current_user
     @comment.commentable = commentable
     if @comment.save
-      render_created_comment
+      render json: comment_json(@comment), status: :created
     else
       render_validation_errors(@comment)
     end
@@ -38,7 +42,7 @@ class API::CommentsController < API::BaseController
 
   def update
     if @comment.update(comment_params)
-      request.format.json? ? render(json: comment_json(@comment), status: :ok) : head(:ok)
+      render(json: comment_json(@comment), status: :ok)
     else
       render_validation_errors(@comment)
     end
@@ -46,10 +50,14 @@ class API::CommentsController < API::BaseController
 
   def destroy
     @comment.destroy!
-    request.format.json? ? render(json: { id: @comment.id }, status: :ok) : head(:no_content)
+    render(json: { id: @comment.id }, status: :ok)
   end
 
   private
+
+  def validate_commentable_type
+    head :bad_request unless Comment.commentable_class(params[:commentable_type])
+  end
 
   def render_comments_page
     return head :bad_request unless params[:target] || params[:before]
@@ -68,7 +76,7 @@ class API::CommentsController < API::BaseController
     end
     response.set_header('X-Comment-Remaining', comment_remaining.to_s)
     render partial: 'comments/comment', collection: @comments, as: :comment,
-           locals: { user: current_user, latest_comment: nil }
+           locals: { user: current_user }
   end
 
   def authorize_commentable
@@ -78,27 +86,23 @@ class API::CommentsController < API::BaseController
     head :forbidden
   end
 
+  def authorize_comment
+    return if @comment.visible_to_user?(current_user)
+
+    head :forbidden
+  end
+
   def comment_params
     params.require(:comment).permit(:description)
   end
 
   def commentable
-    @commentable ||= params[:commentable_type].constantize.find(params[:commentable_id])
+    @commentable ||= Comment.commentable_class(params[:commentable_type]).find(params[:commentable_id])
   end
 
   def set_my_comment
     @comment = current_user.admin? || current_user.mentor? ? Comment.find_by(id: params[:id]) : current_user.comments.find_by(id: params[:id])
     render_not_found('コメントが見つかりません。') unless @comment
-  end
-
-  def render_created_comment
-    if request.format.json?
-      render json: comment_json(@comment), status: :created
-    else
-      render partial: 'comments/comment',
-             locals: { commentable:, comment: @comment, user: current_user, latest_comment: @comment },
-             status: :created
-    end
   end
 
   def comment_json(comment)

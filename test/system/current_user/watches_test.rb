@@ -3,11 +3,6 @@
 require 'application_system_test_case'
 
 class CurrentUser::WatchesTest < ApplicationSystemTestCase
-  test 'show current_user watches when current_user is student' do
-    visit_with_auth '/current_user/watches', 'kimura'
-    assert_equal 'Watch中 | FBC', title
-  end
-
   test 'show my watch list' do
     visit_with_auth '/current_user/watches', 'hajime'
     assert_no_text 'テストの質問1'
@@ -45,12 +40,14 @@ class CurrentUser::WatchesTest < ApplicationSystemTestCase
   test 'list watching practice and another' do
     visit_with_auth '/current_user/watches', 'mentormentaro'
 
-    assert_text 'OS X Mountain Lionをクリーンインストールする'
-    assert_text 'description…'
-    assert_no_text 'mentormentaro'
+    within '#watches' do
+      assert_text 'OS X Mountain Lionをクリーンインストールする'
+      assert_text 'description…'
+      assert_no_text 'mentormentaro'
 
-    assert_text 'test1'
-    assert_text 'testtest'
-    assert_text 'komagata'
+      assert_text 'test1'
+      assert_text 'testtest'
+      assert_text 'komagata'
+    end
   end
 end

@@ -122,6 +122,7 @@ ja:
         mail_notification: メール通知
         pjord_comment: AIピヨルドからのコメント
         job_seeker: 就職サポート
+        pc_loan_requested: 学習用PC貸し出し
         github_collaborator: GitHubチーム
         tag_list: タグ
         training_ends_on: 研修終了予定日
@@ -412,6 +413,7 @@ ja:
           windows_wsl2: Windows(WSL2)
           mac: Mac（Intel チップ）
           linux: Linux
+          linux_omarchy: Linux(Omarchy)
           mac_apple: Mac（Apple チップ）
         study_place:
           local: フィヨルドブートキャンプオフィス
@@ -606,13 +608,17 @@ ja:
         deny: キャンセル
       new:
         able_to: 次の許可をリクエストしています
-        title: ''
-        prompt: ''
+        title: アプリケーションとの接続
+        connection_prompt: '「%{client_name}」との接続を許可しますか？'
     errors:
       messages:
         invalid_client: アプリの認証に失敗しました
         invalid_redirect_uri: Redirect URLが無効です
         invalid_scope: スコープが無効です
+        invalid_request:
+          unknown: リクエストが無効です
+        invalid_target: リソースが無効です
+        access_denied: アクセスが拒否されました
     flash:
       applications:
         create:
@@ -630,5 +636,6 @@ ja:
       application:
         title: Oauth2 Provider
     scopes:
+      'mcp:practices:read': プラクティスの一覧・本文とメンターメモの読み取り
       read: メールアドレスを含む基本的なプロフィール情報の読み取り
       write: リソースの作成・修正・削除

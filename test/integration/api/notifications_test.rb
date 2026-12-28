@@ -23,6 +23,20 @@ class API::NotificationsTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test 'GET /api/notifications.json?status=unread with pagination returns total_count' do
+    user = users(:hatsuno)
+    expected = UserNotificationsQuery.new(user:, target: nil, status: 'unread').call.to_a.size
+    assert_operator expected, :>, 1
+
+    token = create_token('hatsuno', 'testtest')
+    get api_notifications_path(status: 'unread', page: 1, per: 1, format: :json),
+        headers: { 'Authorization' => "Bearer #{token}" }
+    assert_response :ok
+    body = response.parsed_body
+    assert_equal 1, body['notifications'].size
+    assert_equal expected, body['total_count']
+  end
+
   test 'PATCH /api/notifications/:notification_id/read_mark.json' do
     token = create_token('kimura', 'testtest')
     notification = notifications('notification_mentioned_and_unread_1')

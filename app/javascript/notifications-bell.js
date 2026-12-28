@@ -30,7 +30,7 @@ class NotificationsBell {
 
     this.targetStatus = 'unread'
     this.notifications = null
-    this.unreadNotifications = null
+    this.unreadCount = null
     this.loadNotificationsController = null
 
     this.bindEvents()
@@ -78,13 +78,13 @@ class NotificationsBell {
 
     try {
       const request = new FetchRequest('get', this.apiUrl, {
-        query: { status: 'unread' }
+        query: { status: 'unread', page: 1, per: 1 }
       })
       const response = await request.perform()
 
       if (response.ok) {
         const data = await response.json
-        this.unreadNotifications = data.notifications
+        this.unreadCount = data.total_count
         this.updateBellBadge()
       } else {
         console.warn(
@@ -113,7 +113,7 @@ class NotificationsBell {
       const query =
         this.targetStatus === 'all'
           ? { page: 1, per: 10 }
-          : { status: this.targetStatus }
+          : { status: this.targetStatus, page: 1, per: 20 }
 
       const request = new FetchRequest('get', this.apiUrl, { query, signal })
       const response = await request.perform()
@@ -145,9 +145,9 @@ class NotificationsBell {
   }
 
   updateBellBadge() {
-    if (!this.unreadNotifications) return
+    if (this.unreadCount == null) return
 
-    const count = this.unreadNotifications.length
+    const count = this.unreadCount
 
     if (count > 0) {
       const displayCount = count > 99 ? '99+' : count.toString()

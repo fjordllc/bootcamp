@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class UserSessionsControllerTest < ActionDispatch::IntegrationTest
+  test 'anonymous users can view the login page' do
+    get login_path
+
+    assert_login_page
+  end
+
+  test 'JSON requests by Accept header are not acceptable' do
+    get login_path, headers: { 'Accept' => 'application/json' }
+
+    assert_not_acceptable_without_exception
+  end
+
+  test 'JSON requests by path extension are not acceptable' do
+    get login_path(format: :json)
+
+    assert_not_acceptable_without_exception
+  end
+
+  test 'JSON requests to the resource route are not acceptable' do
+    get new_user_session_path, headers: { 'Accept' => 'application/json' }
+
+    assert_not_acceptable_without_exception
+  end
+
+  test 'unregistered format requests are not acceptable' do
+    get login_path(format: :unregistered)
+
+    assert_not_acceptable_without_exception
+  end
+
+  test 'requests accepting HTML after another format view the login page' do
+    get login_path, headers: { 'Accept' => 'application/json, text/html' }
+
+    assert_login_page
+  end
+
+  test 'requests accepting any format view the login page' do
+    get login_path, headers: { 'Accept' => '*/*' }
+
+    assert_login_page
+  end
+
+  test 'failed login still shows the login page with an alert' do
+    post user_sessions_path, params: { user: { login: 'kimura', password: 'wrong-password' } }
+
+    assert_login_page
+    assert_includes response.body, 'ユーザー名かパスワードが違います。'
+  end
+
+  private
+
+  def assert_login_page
+    assert_response :success
+    assert_equal 'text/html', response.media_type
+    assert_select 'h1.auth-form__title', text: 'ログイン'
+    assert_select "form[action='#{user_sessions_path}']"
+  end
+
+  def assert_not_acceptable_without_exception
+    assert_response :not_acceptable
+    assert_empty response.body
+  end
+end

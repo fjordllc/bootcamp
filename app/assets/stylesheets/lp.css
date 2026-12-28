@@ -38,6 +38,8 @@
 @import "./lp/blocks/lp/_lp-company-logos.css";
 @import "./lp/blocks/lp/_lp-company-names.css";
 @import "./lp/blocks/lp/_lp-movie.css";
+@import "./lp/blocks/lp/_lp-screenshot.css";
+@import "./lp/blocks/lp/_lp-emphasis.css";
 @import "./lp/blocks/lp/_lp-practices-table.css";
 @import "./lp/blocks/lp/_lp-table.css";
 @import "./lp/blocks/lp/_lp-faqs.css";
@@ -48,6 +50,7 @@
 @import "./lp/blocks/lp/_lp-category-practices.css";
 @import "./lp/blocks/lp/_lp-category-tiles.css";
 @import "./lp/blocks/lp/_lp-course-selection-grid.css";
+@import "./lp/blocks/lp/_lp-course-practices.css";
 @import "./lp/blocks/lp/_lp-mentor-books.css";
 @import "./lp/blocks/lp/_lp-mentor.css";
 @import "./lp/blocks/articles/_article.css";

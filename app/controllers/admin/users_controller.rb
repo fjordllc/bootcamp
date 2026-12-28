@@ -98,7 +98,7 @@ class Admin::UsersController < AdminController
       :organization, :os, :study_place,
       { experiences: [] }, :company_id,
       :trainee, :nda, :avatar, :hibernated_at,
-      :graduated_on, :retired_on, :job_seeker, :github_collaborator,
+      :graduated_on, :retired_on, :job_seeker, :pc_loan_requested, :github_collaborator,
       :officekey_permission, :tag_list, :training_ends_on, :training_completed_at,
       :profile_image, :profile_name, :profile_job, :mentor, :diploma_file,
       :career_path, :career_memo,

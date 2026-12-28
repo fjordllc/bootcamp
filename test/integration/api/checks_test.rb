@@ -122,7 +122,7 @@ class API::ChecksTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'mentor can check report with write scope' do
@@ -198,7 +198,7 @@ class API::ChecksTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{@mentor_read_token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'mentor can not check report with write scope but without mentor scope' do
@@ -212,7 +212,7 @@ class API::ChecksTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'returns not found when checking missing report' do
@@ -327,7 +327,7 @@ class API::ChecksTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{@mentor_read_token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   test 'mentor can not bulk check reports with write scope but without mentor scope' do
@@ -342,7 +342,7 @@ class API::ChecksTest < ActionDispatch::IntegrationTest
          headers: { Authorization: "Bearer #{token.token}" }
 
     assert_response :forbidden
-    assert_equal 'invalid_scope', response.parsed_body['error']
+    assert_equal 'insufficient_scope', response.parsed_body['error']
   end
 
   private
