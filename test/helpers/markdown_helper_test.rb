@@ -24,7 +24,33 @@ class MarkdownHelperTest < ActionView::TestCase
     assert_empty doc.css('a[href^="javascript:"], a[href^="data:"]')
     assert_includes doc.text, 'safe text'
     assert_includes doc.text, 'unsafe link'
+    assert_not_includes doc.text, 'alert(1)'
+    assert_not_includes doc.text, 'display: none'
     assert_predicate html, :html_safe?
+  end
+
+  test 'markdown HTML keeps the text that follows an unclosed script or style tag' do
+    ['Use <script> tag to load JS', "<script>\ntag to load JS", 'Use <style> tag to load JS'].each do |markdown|
+      html = md2html("#{markdown}\n\nnext paragraph")
+
+      assert_includes html, 'tag to load JS'
+      assert_includes html, 'next paragraph'
+      assert_no_match(/<(script|style)/, html)
+    end
+  end
+
+  test 'markdown HTML removes closed script and style contents even with an unclosed tag' do
+    closed = "<script>\n  alert(1)\n\n  alert(2)\n</script>\n\ninline <style>p { color: red }</style> text\n\n" \
+             "- item\n\n  <script>\n  alert(3)\n    alert(4)\n  </script>\n\n> <style>\n> p { color: red }\n> </style>"
+    unclosed = 'Use <script> tag to load JS'
+
+    ["#{closed}\n\n#{unclosed}", "#{unclosed}\n\n#{closed}", "#{unclosed}\n\n#{closed}".gsub("\n", "\r\n")].each do |markdown|
+      html = md2html(markdown)
+
+      assert_includes html, 'tag to load JS'
+      assert_includes html, 'inline'
+      assert_no_match(/alert|color/, html)
+    end
   end
 
   test 'markdown HTML preserves email formatting and sanitizes image CSS' do
