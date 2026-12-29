@@ -3,7 +3,11 @@ import DOMPurify from 'dompurify'
 // Reject srcdoc-bearing frames before DOMPurify removes the attribute, so an
 // otherwise approved src cannot turn the whole frame into an allowed embed.
 DOMPurify.addHook('uponSanitizeElement', (node) => {
-  if (node.nodeName === 'IFRAME' && node.hasAttribute('srcdoc')) node.remove()
+  if (node.nodeName !== 'IFRAME') return
+  if (node.hasAttribute('srcdoc')) node.remove()
+  // Browsers never show the content of a frame, but DOMPurify drops the whole
+  // frame when it holds HTML, as it does when </iframe> is missing.
+  else node.textContent = ''
 })
 
 // Paper::FilingDocumentsController::FRAME_HOSTS must allow these as well.
