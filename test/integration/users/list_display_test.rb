@@ -63,6 +63,15 @@ class Users::ListDisplayTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'shows users who have not entered a description yet' do
+    user = users(:hatsuno)
+    user.update_columns(description: nil, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    login('kimura')
+    get users_path
+    assert_response :success
+    assert_select '.users-item .card-list-item-title__title', text: user.login_name
+  end
+
   test 'shows retirement message on retired users list' do
     login('komagata')
     get users_path(target: 'retired')
