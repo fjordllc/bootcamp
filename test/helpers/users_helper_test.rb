@@ -9,6 +9,15 @@ class UsersHelperTest < ActionView::TestCase
     assert_includes countries['US'], %w[アラスカ州 AK]
   end
 
+  test '#desc_paragraphs' do
+    assert_equal [{ id: 0, text: 'こんにちは' }, { id: 1, text: 'よろしく' }], desc_paragraphs(User.new(description: "こんにちは\nよろしく"))
+    assert_equal [{ id: 0, text: "#{'あ' * 200}..." }], desc_paragraphs(User.new(description: 'あ' * 201))
+  end
+
+  test '#desc_paragraphs returns no paragraphs when the description is not entered' do
+    assert_empty desc_paragraphs(User.new(description: nil))
+  end
+
   test '#roles_for_select' do
     user_roles = [
       %w[全員 all],
