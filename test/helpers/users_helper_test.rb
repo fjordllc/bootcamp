@@ -37,4 +37,18 @@ class UsersHelperTest < ActionView::TestCase
     ]
     assert jobs_for_select, user_jobs
   end
+
+  test '#desc_paragraphs splits description into paragraphs by line' do
+    user = User.new(description: "1行目\n2行目\r\n3行目")
+    assert_equal [{ id: 0, text: '1行目' }, { id: 1, text: '2行目' }, { id: 2, text: '3行目' }], desc_paragraphs(user)
+  end
+
+  test '#desc_paragraphs truncates description longer than 200 characters' do
+    assert_equal [{ id: 0, text: 'あ' * 200 }], desc_paragraphs(User.new(description: 'あ' * 200))
+    assert_equal [{ id: 0, text: "#{'あ' * 200}..." }], desc_paragraphs(User.new(description: 'あ' * 201))
+  end
+
+  test '#desc_paragraphs returns no paragraphs when description is not entered yet' do
+    assert_empty desc_paragraphs(User.new(description: nil))
+  end
 end

@@ -12,6 +12,18 @@ class Users::ListDisplayTest < ActionDispatch::IntegrationTest
     assert_select 'a', text: '相談部屋'
   end
 
+  test 'lists user who has not entered description yet' do
+    user = User.new(login_name: 'later', email: 'later@example.com', name: 'テスト 後子', name_kana: 'テスト アトコ',
+                    password: 'testtest', nda: true, course: courses(:course1), profile_deferred: true)
+    user.build_discord_profile
+    user.save!
+    login('komagata')
+    get users_path(search_word: 'later')
+    assert_response :success
+    assert_select '.users-item', text: /テスト 後子/, count: 1
+    assert_select '.users-item__description p', count: 0
+  end
+
   %w[mentormentaro komagata].each do |login_name|
     test "#{login_name} can see retired and hibernated tabs" do
       login(login_name)
