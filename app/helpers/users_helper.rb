@@ -53,7 +53,9 @@ module UsersHelper
   end
 
   def desc_paragraphs(user)
-    max_description = user.description.length <= 200 ? user.description : "#{user.description[0...200]}..."
+    # 自己紹介は登録後に入力できるため、未入力（nil）のことがある
+    description = user.description.to_s
+    max_description = description.length <= 200 ? description : "#{description[0...200]}..."
     max_description.split(/\n|\r\n/).map.with_index { |text, i| { id: i, text: } }
   end
 
