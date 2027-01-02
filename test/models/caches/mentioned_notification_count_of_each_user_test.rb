@@ -3,6 +3,8 @@
 require 'test_helper'
 
 class MentionedNotificationCountOfEachUserTest < ActiveSupport::TestCase
+  include CacheHelper
+
   test 'cached count of mentioned notifications increases by 1 after creating a mentioned notification with new link' do
     receiver = users(:kimura)
 
@@ -18,5 +20,23 @@ class MentionedNotificationCountOfEachUserTest < ActiveSupport::TestCase
     assert_difference -> { Cache.mentioned_notification_count(receiver) }, -1 do
       mentioned_notification_with_unique_link.destroy!
     end
+  end
+
+  test 'cached count of mentioned notifications is refreshed after deleting cache' do
+    receiver = users(:kimura)
+    initial_count = Cache.mentioned_notification_count(receiver)
+
+    # rubocop:disable Rails/SkipsModelValidations
+    Notification.insert!({
+                           kind: Notification.kinds[:mentioned],
+                           user_id: receiver.id,
+                           sender_id: users(:machida).id,
+                           link: 'path/to/new/link'
+                         })
+    # rubocop:enable Rails/SkipsModelValidations
+
+    assert_equal initial_count, Cache.mentioned_notification_count(receiver)
+    Cache.delete_mentioned_notification_count(receiver.id)
+    assert_equal initial_count + 1, Cache.mentioned_notification_count(receiver)
   end
 end
