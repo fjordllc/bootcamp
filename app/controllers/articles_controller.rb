@@ -17,13 +17,9 @@ class ArticlesController < ApplicationController
   end
 
   def show
-    @mentor = @article.user
-    @recent_articles = sorted_articles.limit(10)
-    if @article.published? || @article.token == params[:token] || admin_or_mentor_login?
-      render layout: 'lp'
-    else
-      message = params[:token].nil? ? '管理者・メンターとしてログインしてください' : 'token が一致しませんでした'
-      redirect_to root_path, alert: message
+    respond_to do |format|
+      format.html { show_html }
+      format.any { head :not_acceptable }
     end
   end
 
@@ -66,6 +62,17 @@ class ArticlesController < ApplicationController
 
   def set_article
     @article = Article.find(params[:id])
+  end
+
+  def show_html
+    @mentor = @article.user
+    @recent_articles = sorted_articles.limit(10)
+    if @article.published? || @article.token == params[:token] || admin_or_mentor_login?
+      render :show, layout: 'lp'
+    else
+      message = params[:token].nil? ? '管理者・メンターとしてログインしてください' : 'token が一致しませんでした'
+      redirect_to root_path, alert: message
+    end
   end
 
   def list_articles
