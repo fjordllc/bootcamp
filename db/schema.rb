@@ -685,6 +685,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000002) do
 
   create_table "practices", id: :serial, force: :cascade do |t|
     t.integer "category_id"
+    t.text "comment_on_check"
     t.datetime "created_at", precision: nil
     t.text "description"
     t.text "goal"
@@ -740,6 +741,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000002) do
   create_table "products", force: :cascade do |t|
     t.text "body"
     t.bigint "checker_id"
+    t.datetime "comment_on_check_posted_at"
     t.datetime "commented_at", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "mentor_last_commented_at", precision: nil

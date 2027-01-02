@@ -163,6 +163,7 @@ ja:
         goal: 修了条件
         target: ターゲット
         submission: 提出物
+        comment_on_check: 合格時のコメント
         submission_answer: 模範解答
         progress: 進捗の計算
         completion_image: 修了おめでとう画像

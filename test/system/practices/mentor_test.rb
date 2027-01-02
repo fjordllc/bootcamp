@@ -193,17 +193,20 @@ module Practices
       assert_equal '提出物のテンプレート', practice.reload.template.description
     end
 
-    test 'toggles submission template field based on submission' do
+    test 'toggles submission fields based on submission' do
       visit_with_auth '/mentor/practices/new', 'komagata'
       assert_no_field 'practice_template_attributes_description'
+      assert_no_field '合格時のコメント'
 
       check '提出物がある場合はチェック', allow_label_click: true
       assert_field 'practice_template_attributes_description'
+      assert_field '合格時のコメント'
 
       fill_in 'practice_template_attributes_description', with: 'テストテンプレート'
 
       uncheck '提出物がある場合はチェック', allow_label_click: true
       assert_no_field 'practice_template_attributes_description'
+      assert_no_field '合格時のコメント'
 
       check '提出物がある場合はチェック', allow_label_click: true
       assert_field 'practice_template_attributes_description', with: 'テストテンプレート'

@@ -159,6 +159,19 @@
             data-template-form-target="preview"
           ]
 
+    .form-item.mt-7
+      .row.js-markdown-parent
+        .col-md-6.col-xs-12
+          = f.label :comment_on_check, class: 'a-form-label'
+          = f.text_area :comment_on_check,
+            class: 'a-text-input js-warning-form markdown-form__text-area js-markdown',
+            data: { preview: '.js-comment-on-check-preview' }
+          .a-form-help
+            p 提出物を合格にすると、ピヨルドが提出者へのメンションを付けてこの文面をコメントします。空欄の場合はコメントしません。
+        .col-md-6.col-xs-12
+          .a-form-label プレビュー
+          .js-comment-on-check-preview.a-long-text.is-md.markdown-form__preview
+
   .form-item
     .row.js-markdown-parent
       .col-md-6.col-xs-12
