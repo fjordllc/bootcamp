@@ -1,5 +1,5 @@
-// markdown-it 14.3.2: official self-contained UMD distribution.
-// Source: https://registry.npmjs.org/markdown-it/-/markdown-it-14.3.2.tgz
+// markdown-it 14.5.0: official self-contained UMD distribution.
+// Source: https://registry.npmjs.org/markdown-it/-/markdown-it-14.5.0.tgz
 // package/dist/markdown-it.js is preserved verbatim below.
 // Shadow UMD globals so CommonJS/AMD cannot capture the factory or pollute window.
 /*
@@ -27,7 +27,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 */
 const MarkdownIt = ((globalThis, exports, module, define) => {
-/*! markdown-it 14.3.2 https://github.com/markdown-it/markdown-it @license MIT */
+/*! markdown-it 14.5.0 https://github.com/markdown-it/markdown-it @license MIT */
 (function(global, factory) {
   typeof exports === "object" && typeof module !== "undefined" ? module.exports = factory() : typeof define === "function" && define.amd ? define([], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, 
   global.markdownit = factory());
@@ -845,32 +845,40 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   //#endregion
   //#region lib/helpers/parse_link_label.mjs
     function parseLinkLabel(state, start, disableNested) {
-    let level, found, marker, prevPos;
+    var _state$linkLabelEnds, _state$imageLabelEnds;
+    const cache = disableNested ? (_state$linkLabelEnds = state.linkLabelEnds) !== null && _state$linkLabelEnds !== void 0 ? _state$linkLabelEnds : state.linkLabelEnds =  new Map : (_state$imageLabelEnds = state.imageLabelEnds) !== null && _state$imageLabelEnds !== void 0 ? _state$imageLabelEnds : state.imageLabelEnds =  new Map;
     const max = state.posMax;
+    const cached = cache.get(start);
+    if (cached !== void 0) return cached < max ? cached : -1;
     const oldPos = state.pos;
+    let labelEnd = -1;
+    let level = 1;
     state.pos = start + 1;
-    level = 1;
     while (state.pos < max) {
-      marker = state.src.charCodeAt(state.pos);
+      var _state$linkLabelEnds2;
+      const marker = state.src.charCodeAt(state.pos);
       if (marker === 93) {
         level--;
         if (level === 0) {
-          found = true;
+          labelEnd = state.pos;
           break;
         }
       }
-      prevPos = state.pos;
+      const prevPos = state.pos;
       state.md.inline.skipToken(state);
-      if (marker === 91) {
-        if (prevPos === state.pos - 1) level++; else if (disableNested) {
-          state.pos = oldPos;
-          return -1;
-        }
+      if (marker !== 91) continue;
+      if (state.pos !== prevPos + 1) {
+        if (disableNested) break;
+        continue;
       }
+      const nestedEnd = cache.get(prevPos);
+      if (nestedEnd === -1) break;
+      const end = nestedEnd !== null && nestedEnd !== void 0 ? nestedEnd : (_state$linkLabelEnds2 = state.linkLabelEnds) === null || _state$linkLabelEnds2 === void 0 ? void 0 : _state$linkLabelEnds2.get(prevPos);
+      if (end !== void 0 && end >= 0) state.pos = end;
+      level++;
     }
-    let labelEnd = -1;
-    if (found) labelEnd = state.pos;
     state.pos = oldPos;
+    if (labelEnd >= 0 || max === state.src.length) cache.set(start, labelEnd);
     return labelEnd;
   }
   //#endregion
@@ -1298,7 +1306,9 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   //#endregion
   //#region lib/rules_core/inline.mjs
     function inline(state) {
+    var _state$env;
     const tokens = state.tokens;
+    if ((_state$env = state.env) === null || _state$env === void 0 ? void 0 : _state$env.references) state.env.referenceBudget = Math.max(1e5, state.src.length);
     for (let i = 0, l = tokens.length; i < l; i++) {
       const tok = tokens[i];
       if (tok.type === "inline") state.md.inline.parse(tok.content, state.md, state.env, tok.children);
@@ -1454,11 +1464,14 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     }
   }
   function addReplacement(replacements, tokenIdx, pos, ch) {
-    if (!replacements[tokenIdx]) replacements[tokenIdx] = [];
-    replacements[tokenIdx].push({
+    const list = replacements.get(tokenIdx);
+    if (list) list.push({
       pos: pos,
       ch: ch
-    });
+    }); else replacements.set(tokenIdx, [ {
+      pos: pos,
+      ch: ch
+    } ]);
   }
   function applyReplacements(str, replacements) {
     let result = "";
@@ -1478,7 +1491,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       single: -1,
       double: -1
     };
-    const replacements = {};
+    const replacements =  new Map;
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       const thisLevel = tokens[i].level;
@@ -1563,8 +1576,8 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
         } else if (canClose && isSingle) addReplacement(replacements, i, t.index, APOSTROPHE);
       }
     }
-    Object.keys(replacements).forEach(function(tokenIdx) {
-      tokens[tokenIdx].content = applyReplacements(tokens[tokenIdx].content, replacements[tokenIdx]);
+    replacements.forEach(function(list, tokenIdx) {
+      tokens[tokenIdx].content = applyReplacements(tokens[tokenIdx].content, list);
     });
   }
   function smartquotes(state) {
@@ -1707,8 +1720,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   StateBlock.prototype.Token = Token;
   //#endregion
   //#region lib/rules_block/table.mjs
-    var MAX_AUTOCOMPLETED_CELLS = 65536;
-  function getLine(state, line) {
+    function getLine(state, line) {
     const pos = state.bMarks[line] + state.tShift[line];
     const max = state.eMarks[line];
     return state.src.slice(pos, max);
@@ -1738,6 +1750,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     return result;
   }
   function table(state, startLine, endLine, silent) {
+    var _state$env$tableCellB;
     if (startLine + 2 > endLine) return false;
     let nextLine = startLine + 1;
     if (state.sCount[nextLine] < state.blkIndent) return false;
@@ -1773,6 +1786,8 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     const columnCount = columns.length;
     if (columnCount === 0 || columnCount !== aligns.length) return false;
     if (silent) return true;
+    if (!state.env) state.env = {};
+    state.env.tableCellBudget = (_state$env$tableCellB = state.env.tableCellBudget) !== null && _state$env$tableCellB !== void 0 ? _state$env$tableCellB : 1e5;
     const oldParentType = state.parentType;
     state.parentType = "table";
     const terminatorRules = state.md.block.ruler.getRules("blockquote");
@@ -1794,7 +1809,6 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     state.push("tr_close", "tr", -1);
     state.push("thead_close", "thead", -1);
     let tbodyLines;
-    let autocompletedCells = 0;
     for (nextLine = startLine + 2; nextLine < endLine; nextLine++) {
       if (state.sCount[nextLine] < state.blkIndent) break;
       let terminate = false;
@@ -1809,8 +1823,9 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       columns = escapedSplit(lineText);
       if (columns.length && columns[0] === "") columns.shift();
       if (columns.length && columns[columns.length - 1] === "") columns.pop();
-      autocompletedCells += columnCount - columns.length;
-      if (autocompletedCells > MAX_AUTOCOMPLETED_CELLS) break;
+      const missingCells = Math.max(0, columnCount - columns.length);
+      if (missingCells > state.env.tableCellBudget) break;
+      state.env.tableCellBudget -= missingCells;
       if (nextLine === startLine + 2) {
         const token_tbo = state.push("tbody_open", "tbody", 1);
         token_tbo.map = tbodyLines = [ startLine + 2, 0 ];
@@ -2178,131 +2193,145 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   }
   //#endregion
   //#region lib/rules_block/reference.mjs
-    function reference(state, startLine, _endLine, silent) {
+    var MAX_LABEL_LENGTH = 999;
+  function countCodePoints(str) {
+    let length = str.length;
+    for (let i = 0; i < str.length - 1; i++) {
+      const high = str.charCodeAt(i);
+      if (high < 55296 || high > 56319) continue;
+      const low = str.charCodeAt(i + 1);
+      if (low >= 56320 && low <= 57343) {
+        length--;
+        i++;
+      }
+    }
+    return length;
+  }
+  function lineEnd(state, line) {
+    return Math.min(state.eMarks[line] + 1, state.src.length);
+  }
+  function getNextLinePos(state, nextLine) {
+    const endLine = state.lineMax;
+    if (nextLine >= endLine || state.isEmpty(nextLine)) return -1;
+    let isContinuation = false;
+    if (state.sCount[nextLine] - state.blkIndent > 3) isContinuation = true;
+    if (state.sCount[nextLine] < 0) isContinuation = true;
+    if (!isContinuation) {
+      const terminatorRules = state.md.block.ruler.getRules("reference");
+      const oldParentType = state.parentType;
+      state.parentType = "reference";
+      let terminate = false;
+      for (let i = 0, l = terminatorRules.length; i < l; i++) if (terminatorRules[i](state, nextLine, endLine, true)) {
+        terminate = true;
+        break;
+      }
+      state.parentType = oldParentType;
+      if (terminate) return -1;
+    }
+    return state.bMarks[nextLine] + state.tShift[nextLine];
+  }
+  function reference(state, startLine, _endLine, silent) {
+    const src = state.src;
     let pos = state.bMarks[startLine] + state.tShift[startLine];
-    let max = state.eMarks[startLine];
     let nextLine = startLine + 1;
     if (state.sCount[startLine] - state.blkIndent >= 4) return false;
-    if (state.src.charCodeAt(pos) !== 91) return false;
-    function getNextLine(nextLine) {
-      const endLine = state.lineMax;
-      if (nextLine >= endLine || state.isEmpty(nextLine)) return null;
-      let isContinuation = false;
-      if (state.sCount[nextLine] - state.blkIndent > 3) isContinuation = true;
-      if (state.sCount[nextLine] < 0) isContinuation = true;
-      if (!isContinuation) {
-        const terminatorRules = state.md.block.ruler.getRules("reference");
-        const oldParentType = state.parentType;
-        state.parentType = "reference";
-        let terminate = false;
-        for (let i = 0, l = terminatorRules.length; i < l; i++) if (terminatorRules[i](state, nextLine, endLine, true)) {
-          terminate = true;
-          break;
-        }
-        state.parentType = oldParentType;
-        if (terminate) return null;
-      }
-      const pos = state.bMarks[nextLine] + state.tShift[nextLine];
-      const max = state.eMarks[nextLine];
-      return state.src.slice(pos, max + 1);
-    }
-    let str = state.src.slice(pos, max + 1);
-    max = str.length;
+    if (src.charCodeAt(pos) !== 91) return false;
+    let max = lineEnd(state, startLine);
+    let rawLabel = "";
     let labelEnd = -1;
-    for (pos = 1; pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
-      if (ch === 91) return false; else if (ch === 93) {
+    let segmentStart = ++pos;
+    while (pos < max) {
+      if (rawLabel.length + pos - segmentStart > MAX_LABEL_LENGTH * 2) return false;
+      let ch = src.charCodeAt(pos);
+      if (ch === 91) return false;
+      if (ch === 93) {
         labelEnd = pos;
         break;
-      } else if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
-        }
-      } else if (ch === 92) {
-        pos++;
-        if (pos < max && str.charCodeAt(pos) === 10) {
-          const lineContent = getNextLine(nextLine);
-          if (lineContent !== null) {
-            str += lineContent;
-            max = str.length;
-            nextLine++;
-          }
-        }
       }
+      if (ch === 92) ch = src.charCodeAt(++pos);
+      if (ch === 10 && pos < max) {
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) return false;
+        rawLabel += src.slice(segmentStart, max);
+        pos = segmentStart = nextPos;
+        max = lineEnd(state, nextLine++);
+        continue;
+      }
+      pos++;
     }
-    if (labelEnd < 0 || str.charCodeAt(labelEnd + 1) !== 58) return false;
-    for (pos = labelEnd + 2; pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
+    if (labelEnd < 0 || src.charCodeAt(labelEnd + 1) !== 58) return false;
+    rawLabel += src.slice(segmentStart, labelEnd);
+    if (rawLabel.length > MAX_LABEL_LENGTH && countCodePoints(rawLabel) > MAX_LABEL_LENGTH) return false;
+    pos = labelEnd + 2;
+    while (pos < max) {
+      const ch = src.charCodeAt(pos);
       if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
-        }
-      } else if (isSpace(ch)) {} else break;
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) break;
+        pos = nextPos;
+        max = lineEnd(state, nextLine++);
+      } else if (isSpace(ch)) pos++; else break;
     }
-    const destRes = state.md.helpers.parseLinkDestination(str, pos, max);
+    const destRes = state.md.helpers.parseLinkDestination(src, pos, max);
     if (!destRes.ok) return false;
     const href = state.md.normalizeLink(destRes.str);
     if (!state.md.validateLink(href)) return false;
     pos = destRes.pos;
     const destEndPos = pos;
+    const destEndMax = max;
     const destEndLineNo = nextLine;
-    const start = pos;
-    for (;pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
+    while (pos < max) {
+      const ch = src.charCodeAt(pos);
       if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
-        }
-      } else if (isSpace(ch)) {} else break;
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) break;
+        pos = nextPos;
+        max = lineEnd(state, nextLine++);
+      } else if (isSpace(ch)) pos++; else break;
     }
-    let titleRes = state.md.helpers.parseLinkTitle(str, pos, max);
+    const titleStart = pos;
+    let titleRes = state.md.helpers.parseLinkTitle(src, pos, max);
     while (titleRes.can_continue) {
-      const lineContent = getNextLine(nextLine);
-      if (lineContent === null) break;
-      str += lineContent;
-      pos = max;
-      max = str.length;
-      nextLine++;
-      titleRes = state.md.helpers.parseLinkTitle(str, pos, max, titleRes);
+      const nextPos = getNextLinePos(state, nextLine);
+      if (nextPos < 0) break;
+      pos = nextPos;
+      max = lineEnd(state, nextLine++);
+      titleRes = state.md.helpers.parseLinkTitle(src, pos, max, titleRes);
     }
     let title;
-    if (pos < max && start !== pos && titleRes.ok) {
+    if (titleStart !== destEndPos && titleRes.ok) {
       title = titleRes.str;
       pos = titleRes.pos;
     } else {
       title = "";
       pos = destEndPos;
+      max = destEndMax;
       nextLine = destEndLineNo;
     }
     while (pos < max) {
-      if (!isSpace(str.charCodeAt(pos))) break;
+      if (!isSpace(src.charCodeAt(pos))) break;
       pos++;
     }
-    if (pos < max && str.charCodeAt(pos) !== 10) {
+    if (pos < max && src.charCodeAt(pos) !== 10) {
       if (title) {
         title = "";
         pos = destEndPos;
+        max = destEndMax;
         nextLine = destEndLineNo;
         while (pos < max) {
-          if (!isSpace(str.charCodeAt(pos))) break;
+          if (!isSpace(src.charCodeAt(pos))) break;
           pos++;
         }
       }
     }
-    if (pos < max && str.charCodeAt(pos) !== 10) return false;
-    const label = normalizeReference(str.slice(1, labelEnd));
+    if (pos < max && src.charCodeAt(pos) !== 10) return false;
+    const label = normalizeReference(rawLabel);
     if (!label) return false;
     /* istanbul ignore if */    if (silent) return true;
-    if (typeof state.env.references === "undefined") state.env.references = {};
+    if (typeof state.env.references === "undefined") state.env.references = Object.defineProperty({}, 4294967294, {
+      value: void 0,
+      writable: true
+    });
     if (typeof state.env.references[label] === "undefined") state.env.references[label] = {
       title: title,
       href: href
@@ -2315,8 +2344,13 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     var html_blocks_default = [ "address", "article", "aside", "base", "basefont", "blockquote", "body", "caption", "center", "col", "colgroup", "dd", "details", "dialog", "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hr", "html", "iframe", "legend", "li", "link", "main", "menu", "menuitem", "nav", "noframes", "ol", "optgroup", "option", "p", "param", "search", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "title", "tr", "track", "ul" ];
   //#endregion
   //#region lib/common/html_re.mjs
-    var HTML_TAG_RE =  new RegExp("^(?:<[A-Za-z][A-Za-z0-9\\-]*(?:\\s+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:\\s*=\\s*(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\"))?)*\\s*\\/?>|<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>|\x3c!---?>|\x3c!--(?:[^-]|-[^-]|--[^>])*--\x3e|<[?][\\s\\S]*?[?]>|<![A-Za-z][^>]*>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>)");
-  var HTML_OPEN_CLOSE_TAG_RE =  new RegExp("^(?:<[A-Za-z][A-Za-z0-9\\-]*(?:\\s+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:\\s*=\\s*(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\"))?)*\\s*\\/?>|<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>)");
+    var attr_name = "[a-zA-Z_:][a-zA-Z0-9:._-]*";
+  var attr_value = "(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\")";
+  var ws = "[ \\t\\n\\r]";
+  var open_tag = `<[A-Za-z][A-Za-z0-9\\-]*${`(?:${ws}+${attr_name}(?:${ws}*=${ws}*${attr_value})?)`}*${ws}*\\/?>`;
+  var close_tag = `<\\/[A-Za-z][A-Za-z0-9\\-]*${ws}*>`;
+  var HTML_TAG_RE = new RegExp("^(?:" + open_tag + "|" + close_tag + "|\x3c!---?>|\x3c!--(?:[^-]|-[^-]|--[^>])*--\x3e|<[?][\\s\\S]*?[?]>|<![A-Za-z][^>]*>|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>)");
+  var HTML_OPEN_CLOSE_TAG_RE = new RegExp("^(?:" + open_tag + "|" + close_tag + ")");
   //#endregion
   //#region lib/rules_block/html_block.mjs
     var HTML_SEQUENCES = [ [ /^<(script|pre|style|textarea)(?=(\s|>|$))/i, /<\/(script|pre|style|textarea)>/i, true ], [ /^<!--/, /-->/, true ], [ /^<\?/, /\?>/, true ], [ /^<![A-Za-z]/, />/, true ], [ /^<!\[CDATA\[/, /\]\]>/, true ], [ new RegExp("^</?(" + html_blocks_default.join("|") + ")(?=(\\s|/?>|$))", "i"), /^$/, true ], [ new RegExp(HTML_OPEN_CLOSE_TAG_RE.source + "\\s*$"), /^$/, false ] ];
@@ -2526,11 +2560,17 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     this.level = 0;
     this.pending = "";
     this.pendingLevel = 0;
-    this.cache = {};
+    this.cache =  new Map;
+    this.linkLabelEnds = void 0;
+    this.imageLabelEnds = void 0;
     this.delimiters = [];
     this._prev_delimiters = [];
     this.backticks = {};
     this.backticksScanned = false;
+    this.htmlCommentEnd = src.length;
+    this.htmlCdataEnd = src.length;
+    this.htmlPiEnd = src.length;
+    this.htmlDeclarationEnd = src.length;
     this.linkLevel = 0;
   }
   StateInline.prototype.pushPending = function() {
@@ -2648,6 +2688,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     return code >= 65 && code <= 90 || code >= 97 && code <= 122 || code >= 48 && code <= 57 || code === 43 || code === 45 || code === 46;
   }
   function linkify(state, silent) {
+    if (silent) return false;
     if (!state.md.options.linkify) return false;
     if (state.linkLevel > 0) return false;
     const pos = state.pos;
@@ -2661,7 +2702,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     while (protoStart > protoMin && isSchemeChar(state.src.charCodeAt(protoStart - 1))) protoStart--;
     if (protoStart === pos || !isAsciiAlpha(state.src.charCodeAt(protoStart))) return false;
     const protoLength = pos - protoStart;
-    const link = state.md.linkify.matchAtStart(state.src.slice(protoStart));
+    const link = state.md.linkify.matchAtStart(state.src.slice(protoStart, max));
     if (!link) return false;
     let url = link.url;
     if (url.length <= protoLength) return false;
@@ -2670,18 +2711,16 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     if (urlEnd !== url.length) url = url.slice(0, urlEnd);
     const fullUrl = state.md.normalizeLink(url);
     if (!state.md.validateLink(fullUrl)) return false;
-    if (!silent) {
-      state.pending = state.pending.slice(0, -protoLength);
-      const token_o = state.push("link_open", "a", 1);
-      token_o.attrs = [ [ "href", fullUrl ] ];
-      token_o.markup = "linkify";
-      token_o.info = "auto";
-      const token_t = state.push("text", "", 0);
-      token_t.content = state.md.normalizeLinkText(url);
-      const token_c = state.push("link_close", "a", -1);
-      token_c.markup = "linkify";
-      token_c.info = "auto";
-    }
+    state.pending = state.pending.slice(0, -protoLength);
+    const token_o = state.push("link_open", "a", 1);
+    token_o.attrs = [ [ "href", fullUrl ] ];
+    token_o.markup = "linkify";
+    token_o.info = "auto";
+    const token_t = state.push("text", "", 0);
+    token_t.content = state.md.normalizeLinkText(url);
+    const token_c = state.push("link_close", "a", -1);
+    token_c.markup = "linkify";
+    token_c.info = "auto";
     state.pos += url.length - protoLength;
     return true;
   }
@@ -2761,40 +2800,49 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   }
   //#endregion
   //#region lib/rules_inline/backticks.mjs
-    function backtick(state, silent) {
-    let pos = state.pos;
-    if (state.src.charCodeAt(pos) !== 96) return false;
-    const start = pos;
-    pos++;
+    function buildLastRuns(src) {
+    const lastRuns = {};
+    let pos = 0;
+    while ((pos = src.indexOf("`", pos)) !== -1) {
+      const start = pos;
+      while (src.charCodeAt(++pos) === 96) ;
+      lastRuns[pos - start] = start;
+    }
+    return lastRuns;
+  }
+  function backtick(state, silent) {
+    var _state$backticks$open;
+    const start = state.pos;
+    if (state.src.charCodeAt(start) !== 96) return false;
     const max = state.posMax;
+    let pos = start + 1;
     while (pos < max && state.src.charCodeAt(pos) === 96) pos++;
     const marker = state.src.slice(start, pos);
     const openerLength = marker.length;
-    if (state.backticksScanned && (state.backticks[openerLength] || 0) <= start) {
-      if (!silent) state.pending += marker;
-      state.pos += openerLength;
-      return true;
+    if (!state.backticksScanned) {
+      state.backticks = buildLastRuns(state.src);
+      state.backticksScanned = true;
     }
-    let matchEnd = pos;
-    let matchStart;
-    while ((matchStart = state.src.indexOf("`", matchEnd)) !== -1) {
-      matchEnd = matchStart + 1;
-      while (matchEnd < max && state.src.charCodeAt(matchEnd) === 96) matchEnd++;
-      const closerLength = matchEnd - matchStart;
-      if (closerLength === openerLength) {
-        if (!silent) {
-          const token = state.push("code_inline", "code", 0);
-          token.markup = marker;
-          token.content = state.src.slice(pos, matchStart).replace(/\n/g, " ").replace(/^ (.+) $/, "$1");
+    if (((_state$backticks$open = state.backticks[openerLength]) !== null && _state$backticks$open !== void 0 ? _state$backticks$open : -1) >= pos) {
+      let matchEnd = pos;
+      let matchStart;
+      while ((matchStart = state.src.indexOf("`", matchEnd)) !== -1 && matchStart < max) {
+        matchEnd = matchStart + 1;
+        while (state.src.charCodeAt(matchEnd) === 96) matchEnd++;
+        if (matchEnd > max) break;
+        if (matchEnd - matchStart === openerLength) {
+          if (!silent) {
+            const token = state.push("code_inline", "code", 0);
+            token.markup = marker;
+            token.content = state.src.slice(pos, matchStart).replace(/\n/g, " ").replace(/^ (.+) $/, "$1");
+          }
+          state.pos = matchEnd;
+          return true;
         }
-        state.pos = matchEnd;
-        return true;
       }
-      state.backticks[closerLength] = matchStart;
     }
-    state.backticksScanned = true;
     if (!silent) state.pending += marker;
-    state.pos += openerLength;
+    state.pos = pos;
     return true;
   }
   //#endregion
@@ -2984,11 +3032,36 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     if (parseReference) {
       if (typeof state.env.references === "undefined") return false;
       if (pos < max && state.src.charCodeAt(pos) === 91) {
-        start = pos + 1;
-        pos = state.md.helpers.parseLinkLabel(state, pos);
-        if (pos >= 0) label = state.src.slice(start, pos++); else pos = labelEnd + 1;
-      } else pos = labelEnd + 1;
-      if (!label) label = state.src.slice(labelStart, labelEnd);
+        let end = pos + 1;
+        let escaped = false;
+        for (let length = 0; end < max && length <= 999; length++) {
+          code = state.src.charCodeAt(end);
+          if (!escaped && code === 91) break;
+          if (!escaped && code === 93) {
+            label = state.src.slice(pos + 1, end);
+            pos = end + 1;
+            break;
+          }
+          escaped = !escaped && code === 92;
+          end++;
+          if (code >= 55296 && code <= 56319 && end < max) {
+            const low = state.src.charCodeAt(end);
+            if (low >= 56320 && low <= 57343) end++;
+          }
+        }
+      }
+      if (label === void 0) pos = labelEnd + 1;
+      if (!label) {
+        if (labelEnd - labelStart > 999 * 2) return false;
+        if (labelEnd - labelStart > 999) {
+          let length = 0;
+          for (let i = labelStart; i < labelEnd; i++) {
+            if (++length > 999) return false;
+            if (state.src.codePointAt(i) > 65535) i++;
+          }
+        }
+        label = state.src.slice(labelStart, labelEnd);
+      }
       ref = state.env.references[normalizeReference(label)];
       if (!ref) {
         state.pos = oldPos;
@@ -2996,6 +3069,15 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       }
       href = ref.href;
       title = ref.title;
+      if (state.env.referenceBudget !== void 0) {
+        var _title$length;
+        const cost = href.length + ((_title$length = title === null || title === void 0 ? void 0 : title.length) !== null && _title$length !== void 0 ? _title$length : 0);
+        if (cost > state.env.referenceBudget) {
+          state.pos = oldPos;
+          return false;
+        }
+        if (!silent) state.env.referenceBudget -= cost;
+      }
     }
     if (!silent) {
       state.pos = labelStart;
@@ -3016,7 +3098,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   //#endregion
   //#region lib/rules_inline/image.mjs
     function image(state, silent) {
-    let code, content, label, pos, ref, res, title, start;
+    let code, label, pos, ref, res, title, start;
     let href = "";
     const oldPos = state.pos;
     const max = state.posMax;
@@ -3061,11 +3143,35 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     } else {
       if (typeof state.env.references === "undefined") return false;
       if (pos < max && state.src.charCodeAt(pos) === 91) {
-        start = pos + 1;
-        pos = state.md.helpers.parseLinkLabel(state, pos);
-        if (pos >= 0) label = state.src.slice(start, pos++); else pos = labelEnd + 1;
-      } else pos = labelEnd + 1;
-      if (!label) label = state.src.slice(labelStart, labelEnd);
+        let end = pos + 1;
+        let escaped = false;
+        for (let length = 0; end < max && length <= 999; length++) {
+          code = state.src.charCodeAt(end);
+          if (!escaped && code === 91) break;
+          if (!escaped && code === 93) {
+            label = state.src.slice(pos + 1, end);
+            pos = end + 1;
+            break;
+          }
+          escaped = !escaped && code === 92;
+          end++;
+          if (code >= 55296 && code <= 56319 && end < max) {
+            const low = state.src.charCodeAt(end);
+            if (low >= 56320 && low <= 57343) end++;
+          }
+        }
+      }
+      if (!label) {
+        if (labelEnd - labelStart > 999 * 2) return false;
+        if (labelEnd - labelStart > 999) {
+          let length = 0;
+          for (let i = labelStart; i < labelEnd; i++) {
+            if (++length > 999) return false;
+            if (state.src.codePointAt(i) > 65535) i++;
+          }
+        }
+        label = state.src.slice(labelStart, labelEnd);
+      }
       ref = state.env.references[normalizeReference(label)];
       if (!ref) {
         state.pos = oldPos;
@@ -3073,16 +3179,41 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       }
       href = ref.href;
       title = ref.title;
+      if (state.env.referenceBudget !== void 0) {
+        var _title$length;
+        const cost = href.length + ((_title$length = title === null || title === void 0 ? void 0 : title.length) !== null && _title$length !== void 0 ? _title$length : 0);
+        if (cost > state.env.referenceBudget) {
+          state.pos = oldPos;
+          return false;
+        }
+        if (!silent) state.env.referenceBudget -= cost;
+      }
     }
     if (!silent) {
-      content = state.src.slice(labelStart, labelEnd);
-      const tokens = [];
-      state.md.inline.parse(content, state.md, state.env, tokens);
       const token = state.push("image", "img", 0);
       const attrs = [ [ "src", href ], [ "alt", "" ] ];
       token.attrs = attrs;
-      token.children = tokens;
-      token.content = content;
+      token.children = [];
+      token.content = state.src.slice(labelStart, labelEnd);
+      if (labelStart < labelEnd) {
+        const {tokens: tokens, tokens_meta: tokens_meta, delimiters: delimiters, _prev_delimiters: _prev_delimiters, level: level, linkLevel: linkLevel} = state;
+        state.pos = labelStart;
+        state.posMax = labelEnd;
+        state.tokens = token.children;
+        state.tokens_meta = [];
+        state.delimiters = [];
+        state._prev_delimiters = [];
+        state.level = state.pendingLevel = 0;
+        state.linkLevel = 0;
+        state.md.inline.tokenize(state);
+        for (const rule of state.md.inline.ruler2.getRules("")) rule(state);
+        state.tokens = tokens;
+        state.tokens_meta = tokens_meta;
+        state.delimiters = delimiters;
+        state._prev_delimiters = _prev_delimiters;
+        state.level = state.pendingLevel = level;
+        state.linkLevel = linkLevel;
+      }
       if (title) attrs.push([ "title", title ]);
     }
     state.pos = pos;
@@ -3153,22 +3284,56 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     const lc = ch | 32;
     return lc >= 97 && lc <= 122;
   }
+  function scanSpecial(state, pos) {
+    const src = state.src;
+    if (src.startsWith("\x3c!--", pos)) {
+      const start = pos + 4;
+      if (src.startsWith(">", start)) return start + 1;
+      if (src.startsWith("->", start)) return start + 2;
+      if (start > state.htmlCommentEnd) return -1;
+      const end = src.indexOf("--\x3e", start);
+      if (end >= 0) return end + 3;
+      state.htmlCommentEnd = src.lastIndexOf("--\x3e", start - 1);
+    } else if (src.startsWith("<![CDATA[", pos)) {
+      const start = pos + 9;
+      if (start > state.htmlCdataEnd) return -1;
+      const end = src.indexOf("]]>", start);
+      if (end >= 0) return end + 3;
+      state.htmlCdataEnd = src.lastIndexOf("]]>", start - 1);
+    } else if (src.charCodeAt(pos + 1) === 63) {
+      const start = pos + 2;
+      if (start > state.htmlPiEnd) return -1;
+      const end = src.indexOf("?>", start);
+      if (end >= 0) return end + 2;
+      state.htmlPiEnd = src.lastIndexOf("?>", start - 1);
+    } else if (isLetter(src.charCodeAt(pos + 2))) {
+      const start = pos + 3;
+      if (start > state.htmlDeclarationEnd) return -1;
+      const end = src.indexOf(">", start);
+      if (end >= 0) return end + 1;
+      state.htmlDeclarationEnd = src.lastIndexOf(">", start - 1);
+    }
+    return -1;
+  }
   function html_inline(state, silent) {
     if (!state.md.options.html) return false;
     const max = state.posMax;
     const pos = state.pos;
     if (state.src.charCodeAt(pos) !== 60 || pos + 2 >= max) return false;
+    let end;
     const ch = state.src.charCodeAt(pos + 1);
-    if (ch !== 33 && ch !== 63 && ch !== 47 && !isLetter(ch)) return false;
-    const match = state.src.slice(pos).match(HTML_TAG_RE);
-    if (!match) return false;
+    if (ch === 33 || ch === 63) end = scanSpecial(state, pos); else if (ch === 47 || isLetter(ch)) {
+      const match = state.src.slice(pos).match(HTML_OPEN_CLOSE_TAG_RE);
+      end = match ? pos + match[0].length : -1;
+    } else return false;
+    if (end < 0) return false;
     if (!silent) {
       const token = state.push("html_inline", "", 0);
-      token.content = match[0];
+      token.content = state.src.slice(pos, end);
       if (isLinkOpen(token.content)) state.linkLevel++;
       if (isLinkClose(token.content)) state.linkLevel--;
     }
-    state.pos += match[0].length;
+    state.pos = end;
     return true;
   }
   //#endregion
@@ -3297,8 +3462,9 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     const len = rules.length;
     const maxNesting = state.md.options.maxNesting;
     const cache = state.cache;
-    if (typeof cache[pos] !== "undefined") {
-      state.pos = cache[pos];
+    const cached = cache.get(pos);
+    if (cached !== void 0) {
+      state.pos = cached;
       return;
     }
     let ok = false;
@@ -3312,7 +3478,7 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       }
     } else state.pos = state.posMax;
     if (!ok) state.pos++;
-    cache[pos] = state.pos;
+    cache.set(pos, state.pos);
   };
   ParserInline.prototype.tokenize = function(state) {
     const rules = this.ruler.getRules("");
@@ -3362,14 +3528,14 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     re.src_auth = `(?:(?:(?!${re.src_ZCc}|[@/\\[\\]()]).){1,50}@)?`;
     re.src_port = "(?::(?:6(?:[0-4]\\d{3}|5(?:[0-4]\\d{2}|5(?:[0-2]\\d|3[0-5])))|[1-5]?\\d{1,4}))?";
     re.src_host_terminator = `(?=$|${text_separators}|${re.src_ZPCc})(?!${opts["---"] ? "-(?!--)|" : "-|"}_|:\\d|\\.-|\\.(?!$|${re.src_ZPCc}))`;
-    re.src_path = `(?:[/?#](?:(?!${re.src_ZCc}|${text_separators}|[()[\\]{}.,"'?!\\-;]).|\\[(?:(?!${re.src_ZCc}|\\]).)*\\]|\\((?:(?!${re.src_ZCc}|[)]).)*\\)|\\{(?:(?!${re.src_ZCc}|[}]).)*\\}|\\"(?:(?!${re.src_ZCc}|["]).)+\\"|\\'(?:(?!${re.src_ZCc}|[']).)+\\'|\\'(?=${re.src_pseudo_letter}|[-])|\\.{2,}[a-zA-Z0-9%/&]|\\.(?!${re.src_ZCc}|[.]|$)|` + (opts["---"] ? "\\-(?!--(?:[^-]|$))(?:-*)|" : "\\-+|") + `,(?!${re.src_ZCc}|$)|;(?!${re.src_ZCc}|$)|\\!+(?!${re.src_ZCc}|[!]|$)|\\?(?!${re.src_ZCc}|[?]|$))+|\\/)?`;
+    re.src_path = `(?:[/?#](?:(?!${re.src_ZCc}|${text_separators}|[()[\\]{}.,"'?!\\-;]).|\\[(?:(?!${re.src_ZCc}|\\]).){0,1000}\\]|\\((?:(?!${re.src_ZCc}|[)]).){0,1000}\\)|\\{(?:(?!${re.src_ZCc}|[}]).){0,1000}\\}|\\"(?:(?!${re.src_ZCc}|["]).){1,100}\\"|\\'(?:(?!${re.src_ZCc}|[']).){1,100}\\'|\\'(?=${re.src_pseudo_letter}|[-])|\\.{2,}[a-zA-Z0-9%/&]|\\.(?!${re.src_ZCc}|[.]|$)|` + (opts["---"] ? "\\-(?!--(?:[^-]|$))(?:-*)|" : "\\-+|") + `,(?!${re.src_ZCc}|$)|;(?!${re.src_ZCc}|$)|\\!+(?!${re.src_ZCc}|[!]|$)|\\?(?!${re.src_ZCc}|[?]|$))+|\\/)?`;
     re.src_email_name = '[\\-;:&=\\+\\$,\\.a-zA-Z0-9_][\\-;:&=\\+\\$,\\"\\.a-zA-Z0-9_]{0,63}';
     re.src_xn = "xn--[a-z0-9\\-]{1,59}";
     re.src_domain_root = "(?:" + re.src_xn + `|${re.src_pseudo_letter}{1,63})`;
-    re.src_domain = "(?:" + re.src_xn + `|(?:${re.src_pseudo_letter})|(?:${re.src_pseudo_letter}(?:-|${re.src_pseudo_letter}){0,61}${re.src_pseudo_letter}))`;
-    re.src_host = `(?:(?:(?:(?:${re.src_domain})\\.)*${re.src_domain}))`;
-    re.tpl_host_fuzzy = "(?:" + re.src_ip4 + `|(?:(?:(?:${re.src_domain})\\.)+(?:%TLDS%)))`;
-    re.tpl_host_no_ip_fuzzy = `(?:(?:(?:${re.src_domain})\\.)+(?:%TLDS%))`;
+    re.src_domain = `(?:(?:${re.src_pseudo_letter})|(?:${re.src_pseudo_letter}(?:-|${re.src_pseudo_letter}){0,61}${re.src_pseudo_letter}))`;
+    re.src_host = `(?:(?:(?:(?:${re.src_domain})\\.){0,10}${re.src_domain}))`;
+    re.tpl_host_fuzzy = "(?:" + re.src_ip4 + `|(?:(?:(?:${re.src_domain})\\.){1,10}(?:%TLDS%)))`;
+    re.tpl_host_no_ip_fuzzy = `(?:(?:(?:${re.src_domain})\\.){1,10}(?:%TLDS%))`;
     re.src_host_strict = re.src_host + re.src_host_terminator;
     re.tpl_host_fuzzy_strict = re.tpl_host_fuzzy + re.src_host_terminator;
     re.src_host_port_strict = re.src_host + re.src_port + re.src_host_terminator;
@@ -3433,13 +3599,10 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
     "ftp:": "http:",
     "//": {
       validate: function(text, pos, self) {
+        if (pos >= 3 && (text[pos - 3] === ":" || text[pos - 3] === "/")) return 0;
         const tail = text.slice(pos);
-        if (!self.re.no_http) self.re.no_http = new RegExp("^" + self.re.src_auth + `(?:localhost|(?:(?:${self.re.src_domain})\\.)+${self.re.src_domain_root})` + self.re.src_port + self.re.src_host_terminator + self.re.src_path, "i");
-        if (self.re.no_http.test(tail)) {
-          if (pos >= 3 && text[pos - 3] === ":") return 0;
-          if (pos >= 3 && text[pos - 3] === "/") return 0;
-          return tail.match(self.re.no_http)[0].length;
-        }
+        if (!self.re.no_http) self.re.no_http = new RegExp("^" + self.re.src_auth + `(?:localhost|(?:(?:${self.re.src_domain})\\.){1,10}${self.re.src_domain_root})` + self.re.src_port + self.re.src_host_terminator + self.re.src_path, "i");
+        if (self.re.no_http.test(tail)) return tail.match(self.re.no_http)[0].length;
         return 0;
       }
     },
@@ -3587,10 +3750,9 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
   };
   LinkifyIt.prototype.match = function match(text) {
     const result = [];
-    const type_schemed = [];
     const type_fuzzy_link = [];
     const type_fuzzy_email = [];
-    let m, len, re;
+    let m, re;
     function choose(a, b) {
       if (!a) return b;
       if (!b) return a;
@@ -3598,18 +3760,6 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
       return a.lastIndex >= b.lastIndex ? a : b;
     }
     if (!text.length) return null;
-    if (this.re.schema_test.test(text)) {
-      re = this.re.schema_search;
-      re.lastIndex = 0;
-      while ((m = re.exec(text)) !== null) {
-        len = this.testSchemaAt(text, m[2], re.lastIndex);
-        if (len) type_schemed.push({
-          schema: m[2],
-          index: m.index + m[1].length,
-          lastIndex: m.index + m[0].length + len
-        });
-      }
-    }
     if (this.__opts__.fuzzyLink && this.__compiled__["http:"]) {
       re = this.__opts__.fuzzyIP ? this.re.link_fuzzy_global : this.re.link_no_ip_fuzzy_global;
       re.lastIndex = 0;
@@ -3628,13 +3778,33 @@ const MarkdownIt = ((globalThis, exports, module, define) => {
         lastIndex: m.index + m[0].length
       });
     }
-    const indexes = [ 0, 0, 0 ];
+    const indexes = [ 0, 0 ];
     let lastIndex = 0;
+    let schemed;
+    let schemed_pos = 0;
+    const next_schemed = () => {
+      re = this.re.schema_search;
+      for (;;) {
+        re.lastIndex = schemed_pos;
+        m = re.exec(text);
+        if (!m) return null;
+        schemed_pos = re.lastIndex;
+        const index = m.index + m[1].length;
+        if (index < lastIndex) continue;
+        const len = this.testSchemaAt(text, m[2], schemed_pos);
+        if (len) return {
+          schema: m[2],
+          index: index,
+          lastIndex: schemed_pos + len
+        };
+      }
+    };
     for (;;) {
-      const candidates = [ type_schemed[indexes[0]], type_fuzzy_email[indexes[1]], type_fuzzy_link[indexes[2]] ];
+      if (schemed === void 0 || schemed && schemed.index < lastIndex) schemed = next_schemed();
+      const candidates = [ schemed, type_fuzzy_email[indexes[0]], type_fuzzy_link[indexes[1]] ];
       const candidate = choose(choose(candidates[0], candidates[1]), candidates[2]);
       if (!candidate) break;
-      if (candidate === candidates[0]) indexes[0]++; else if (candidate === candidates[1]) indexes[1]++; else indexes[2]++;
+      if (candidate === candidates[0]) schemed = void 0; else if (candidate === candidates[1]) indexes[0]++; else indexes[1]++;
       if (candidate.index < lastIndex) continue;
       const match = new Match(text, candidate.schema, candidate.index, candidate.lastIndex);
       this.__compiled__[match.schema].normalize(match, this);
