@@ -48,7 +48,8 @@ class Mentor::CategoriesController < MentorController
     params.require(:category).permit(
       :name,
       :slug,
-      :description
+      :description,
+      :learning_hours
     )
   end
 

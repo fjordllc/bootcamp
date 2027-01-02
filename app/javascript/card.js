@@ -1,3 +1,21 @@
+const STRIPE_LOAD_ERROR_MESSAGE =
+  'クレジットカードの入力欄を読み込めませんでした。広告ブロックを無効にするか通信環境を確認して、ページを再読み込みしてください。'
+
+function requireStripeBeforeCardPayment(paysByCard) {
+  const cardErrors = document.getElementById('card-errors')
+  if (!cardErrors) return
+
+  cardErrors.textContent = STRIPE_LOAD_ERROR_MESSAGE
+  const form = document.getElementById('payment-form')
+  form.addEventListener('submit', (event) => {
+    if (!paysByCard()) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    cardErrors.scrollIntoView({ block: 'center' })
+  })
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (
     !document.querySelector(
@@ -16,6 +34,16 @@ document.addEventListener('DOMContentLoaded', () => {
   )
 
   const userRole = document.querySelector('.user-role')
+
+  const paysByCard = () =>
+    selectableCreditCardCheckBox?.checked ||
+    checkedCreditCardCheckBox ||
+    !userRole
+
+  if (typeof window.Stripe !== 'function') {
+    requireStripeBeforeCardPayment(paysByCard)
+    return null
+  }
 
   // Create a Stripe client.
   const stripe = window.Stripe(window.stripePublicKey)
@@ -74,19 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', (event) => {
     event.preventDefault()
 
-    const selectableCreditCardCheckBox = document.querySelector(
-      '.selectable-credit-card-box'
-    )
-
-    const checkedCreditCardCheckBox = document.querySelector(
-      '.checked-credit-card-box'
-    )
-
-    if (
-      selectableCreditCardCheckBox?.checked ||
-      checkedCreditCardCheckBox ||
-      !userRole
-    ) {
+    if (paysByCard()) {
       stripe.createToken(card).then((result) => {
         if (result.error) {
           // Inform the user if there was an error.
