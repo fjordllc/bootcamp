@@ -54,6 +54,23 @@ class WatchesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test 'create returns redirect for an HTML request' do
+    sign_in(:hajime)
+    report = reports(:report1)
+    params = {
+      watchable_id: report.id,
+      watchable_type: Report.name
+    }
+    referer = report_path(report)
+
+    assert_difference -> { Watch.count }, 1 do
+      post watches_path, params:,
+                         headers: { referer: referer }
+    end
+
+    assert_redirected_to referer, status: :found
+  end
+
   test 'destroy destroys a watch and replaces the watch toggle with a Turbo Stream' do
     sign_in(:hajime)
     report = reports(:report1)
