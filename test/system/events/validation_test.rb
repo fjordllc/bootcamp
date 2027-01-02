@@ -70,7 +70,7 @@ module Events
 
     test 'does not open when open_start_at > current time' do
       visit_with_auth event_path(events(:event4)), 'kimura'
-      assert_text '募集開始までお待ち下さい'
+      assert_text '募集開始までお待ちください'
     end
 
     test 'show participation link during opening' do
