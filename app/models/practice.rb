@@ -185,20 +185,18 @@ class Practice < ApplicationRecord # rubocop:todo Metrics/ClassLength
   end
 
   def learning_minute_per_user
-    user_id = 0
-    learning_minute_list = []
+    learning_seconds = <<~SQL.squish
+      (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (learning_times.finished_at - learning_times.started_at))), 0)
+      FROM learning_times
+      WHERE learning_times.report_id = reports.id)
+    SQL
+    practices_count = '(SELECT COUNT(*) FROM practices_reports WHERE practices_reports.report_id = reports.id)'
 
-    reports.not_wip.order('user_id asc').each do |report|
-      if user_id == report.user_id
-        sum_same_user = learning_minute_list.last + total_learning_minute(report)
-        learning_minute_list.pop
-        learning_minute_list << sum_same_user
-      else
-        learning_minute_list << total_learning_minute(report)
-        user_id = report.user_id
-      end
-    end
-    learning_minute_list.sort!
+    reports.not_wip
+           .pluck(:user_id, Arel.sql(learning_seconds), Arel.sql(practices_count))
+           .group_by(&:first)
+           .map { |_user_id, rows| rows.sum { |_, seconds, count| seconds.to_f / 60 / count } }
+           .sort
   end
 
   def average_learning_minute(learning_minute_list)
@@ -265,23 +263,6 @@ class Practice < ApplicationRecord # rubocop:todo Metrics/ClassLength
     return unless template
 
     template.mark_for_destruction if template.description.blank? || !submission?
-  end
-
-  def total_learning_minute(report)
-    total_time = report.learning_times.inject(0) do |sum, learning_time|
-      sum + learning_time.diff
-    end
-
-    total_minute = (total_time / 60)
-    if report.practices.size > 1
-      average_minute_per_practice(total_minute, report.practices.size)
-    else
-      total_minute
-    end
-  end
-
-  def average_minute_per_practice(minute, size)
-    minute / size
   end
 
   def convert_to_hour_minute(learning_minute_statistic)
