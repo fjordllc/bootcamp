@@ -14,6 +14,8 @@ module McpOauth
     before_action :validate_mcp_token_request, only: :create
     # rubocop:enable Rails/LexicallyScopedActionFilter
 
+    rescue_from ActiveRecord::DatabaseConnectionError, ActiveRecord::ConnectionFailed, with: :database_unavailable
+
     private
 
     def validate_mcp_token_request
@@ -41,6 +43,11 @@ module McpOauth
       return unless params[:grant_type] == 'authorization_code'
 
       Doorkeeper.config.access_grant_model.by_token(params[:code])&.then { |record| record if record.application_id == application.id }
+    end
+
+    def database_unavailable(exception)
+      Rails.logger.warn({ event: 'oauth_token_database_unavailable', error_class: exception.class.name, request_id: request.request_id }.to_json)
+      render_oauth_error('temporarily_unavailable', :service_unavailable)
     end
 
     def render_oauth_error(error, status = :bad_request)
