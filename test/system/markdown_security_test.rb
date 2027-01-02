@@ -147,6 +147,29 @@ class MarkdownSecurityTest < ApplicationSystemTestCase
                   'https://docs.google.com.evil.example/forms/d/e/a/viewform'], result['links']
   end
 
+  test 'embeds holding HTML are kept without their content' do
+    visit_with_auth new_page_path, 'komagata'
+    bodies = [
+      '<iframe src="https://www.youtube.com/embed/abc"><p onclick="alert(1)">fallback</p></iframe>',
+      %(<iframe src="https://www.youtube.com/embed/abc">\n\n## heading\n\n<b>rest</b>),
+      '<iframe src="https://www.youtube.com/embed/abc" srcdoc="unsafe"><p>fallback</p></iframe>'
+    ]
+    # Parse in an inert document: assertions do not contact video providers.
+    result = page.evaluate_async_script(<<~JS, bodies)
+      const bodies = arguments[0]
+      const done = arguments[arguments.length - 1]
+      import('markdown-initializer').then(({ default: Markdown }) => {
+        done(bodies.map((body) => {
+          const doc = new DOMParser().parseFromString(new Markdown().render(body), 'text/html')
+          return Array.from(doc.querySelectorAll('iframe')).map(frame => [frame.getAttribute('src'), frame.textContent])
+        }))
+      })
+    JS
+
+    embed = ['https://www.youtube.com/embed/abc', '']
+    assert_equal [[embed], [embed], []], result
+  end
+
   test 'downstream tweet and link card HTML is sanitized before insertion' do
     visit_with_auth new_page_path, 'komagata'
     # Local metadata responses avoid third-party HTTP requests and widget loading.
